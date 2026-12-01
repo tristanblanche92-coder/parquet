@@ -148,6 +148,54 @@ nav.tabs button{position:relative;z-index:1;height:38px;padding:0 14px;border:no
 nav.tabs button:hover{background:transparent;color:var(--acc)}
 nav.tabs button[aria-selected=true]{color:var(--accink);background:transparent}
 .tabs-ind{position:absolute;top:0;left:0;z-index:0;border-radius:999px;background:var(--acc);box-shadow:0 2px 8px light-dark(rgba(194,65,12,.25),rgba(0,0,0,.4));transition:transform .28s cubic-bezier(.3,1.25,.5,1),width .28s cubic-bezier(.3,1.25,.5,1),height .2s}
+/* ===== Paramètres : effets sur tout le site ===== */
+:root[data-text=s] .wrap{zoom:.92}:root[data-text=l] .wrap{zoom:1.1}:root[data-text=xl] .wrap{zoom:1.22}
+:root.compact .card{padding:10px 12px;margin-bottom:8px}:root.compact h1{font-size:24px;margin-bottom:10px}:root.compact h2{margin:16px 0 8px}:root.compact .board{padding:12px}
+:root.no-motion *,:root.no-motion ::before,:root.no-motion ::after{animation:none!important;transition:none!important}
+.top-r{display:flex;align-items:center;gap:8px;margin-left:auto}
+.menu-btn{width:40px;height:40px;border-radius:12px;border:none;background:rgba(0,0,0,.16);color:var(--accink);display:grid;place-items:center;cursor:pointer;flex:none}
+.menu-btn:hover{background:rgba(0,0,0,.26)}
+/* ===== Panneau Paramètres (d'après 21st.dev « Adaptive Sheet ») ===== */
+dialog.settings{position:fixed;margin:0;padding:0;border:none;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4);
+  inset:0 0 0 auto;width:min(420px,100vw);height:100dvh;max-height:100dvh;border-radius:22px 0 0 22px;display:flex;flex-direction:column}
+dialog.settings:not([open]){display:none}
+dialog.settings::backdrop{background:rgba(10,11,13,.55);backdrop-filter:blur(2px)}
+.set-grab{display:none}
+.set-head{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 10px;border-bottom:1px solid var(--line)}.set-head strong{font:700 20px 'Space Grotesk',sans-serif}
+.set-body{overflow:auto;padding:6px 18px 28px;flex:1}
+.set-sec{padding:12px 0;border-bottom:1px solid var(--line)}.set-sec:last-child{border-bottom:none}
+.set-sec h3{margin:4px 0 8px;font:700 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 0}.set-row.col{flex-direction:column;align-items:stretch;gap:8px}
+.set-txt{display:flex;flex-direction:column;min-width:0}.set-txt strong{font-size:15px}.set-txt span{font-size:12.5px;color:var(--mut)}
+.set-btns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.set-link{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font:700 15px Inter,sans-serif;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line)}
+@media(max-width:640px){
+ dialog.settings{inset:auto 0 0 0;width:100vw;height:auto;max-height:88dvh;border-radius:22px 22px 0 0}
+ .set-grab{display:flex;justify-content:center;padding:10px 0 2px;cursor:grab;touch-action:none}.set-grab span{width:44px;height:5px;border-radius:3px;background:var(--line)}
+ .set-head{padding-top:6px}
+}
+@media(prefers-reduced-motion:no-preference){
+ dialog.settings[open]{animation:setIn .3s cubic-bezier(.2,.9,.3,1)}dialog.settings.closing{animation:setOut .22s ease-in forwards}
+ @keyframes setIn{from{transform:translateX(100%)}}@keyframes setOut{to{transform:translateX(100%)}}
+ @media(max-width:640px){@keyframes setIn{from{transform:translateY(100%)}}@keyframes setOut{to{transform:translateY(100%)}}}
+}
+/* Sélecteur à pastille glissante (d'après 21st.dev « Segmented Tabs ») */
+.seg{position:relative;display:flex;padding:4px;border-radius:14px;background:var(--acc2);border:1px solid var(--accline)}
+.seg button{position:relative;z-index:1;flex:1;min-height:38px;border:none;background:none;color:var(--ink);font:600 13.5px Inter,sans-serif;cursor:pointer;border-radius:10px;padding:0 6px;transition:color .2s}
+.seg button[aria-checked=true]{color:var(--accink)}
+.seg-thumb{position:absolute;top:4px;bottom:4px;left:0;border-radius:10px;background:var(--acc);box-shadow:0 2px 8px rgba(0,0,0,.2);transition:transform .28s cubic-bezier(.3,1.25,.5,1),width .28s}
+/* Interrupteur */
+.sw{position:relative;width:50px;height:30px;flex:none;border-radius:999px;border:none;background:var(--line);cursor:pointer;transition:background .2s}
+.sw[aria-checked=true]{background:var(--acc)}
+.sw-knob{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.sw[aria-checked=true] .sw-knob{transform:translateX(20px)}
+/* Bouton soleil / lune (d'après 21st.dev « Theme Toggle ») + révélation circulaire du nouveau thème */
+.theme-tg{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.theme-tg svg{overflow:visible}.theme-tg .tg-cut{transition:cx .4s,cy .4s}.theme-tg .tg-core{transition:r .4s}.theme-tg .tg-rays{transition:opacity .3s,transform .4s;transform-origin:12px 12px}
+.theme-tg.dark .tg-cut{cx:17;cy:8}.theme-tg.dark .tg-core{r:8}.theme-tg.dark .tg-rays{opacity:0;transform:rotate(45deg) scale(.5)}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){animation:themeReveal .55s ease-out}
+@keyframes themeReveal{from{clip-path:circle(0 at var(--tx,50%) var(--ty,50%))}to{clip-path:circle(150vmax at var(--tx,50%) var(--ty,50%))}}
 /* Sous-onglets de « Ma ligue » : bande plus discrète sous la barre principale, liée à l'onglet actif */
 nav.tabs.subtabs{margin:-12px 0 20px;padding:4px;border-radius:0 0 18px 18px;background:var(--card);border-top:none}
 nav.tabs.subtabs button{height:34px;font-size:13px;padding:0 12px}
@@ -356,7 +404,7 @@ dialog.reveal::backdrop{background:rgba(10,11,13,.72)}
 </head>
 <body>
 <div class="wrap">
-  <header class="topbar"><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="lgc"><circle cx="32" cy="32" r="27"/></clipPath></defs><circle cx="32" cy="32" r="29" fill="#14161A"/><circle cx="32" cy="32" r="27" fill="#E8853D"/><g clip-path="url(#lgc)" stroke="#B4501A" stroke-width="1.6" fill="none"><path d="M0 16H64M0 26H64M0 36H64M0 46H64M0 56H64"/><path d="M14 6V16M40 16V26M22 26V36M48 36V46M30 46V56M10 56V64M52 6V16"/></g><g fill="none" stroke="#14161A" stroke-width="3" stroke-linecap="round"><path d="M32 5V59M5 32H59"/><path d="M14 11Q26 32 14 53M50 11Q38 32 50 53"/></g></svg><span>PARQUET<small>Ligue test entre amis</small></span></div><span id="who"></span></header>
+  <header class="topbar"><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="lgc"><circle cx="32" cy="32" r="27"/></clipPath></defs><circle cx="32" cy="32" r="29" fill="#14161A"/><circle cx="32" cy="32" r="27" fill="#E8853D"/><g clip-path="url(#lgc)" stroke="#B4501A" stroke-width="1.6" fill="none"><path d="M0 16H64M0 26H64M0 36H64M0 46H64M0 56H64"/><path d="M14 6V16M40 16V26M22 26V36M48 36V46M30 46V56M10 56V64M52 6V16"/></g><g fill="none" stroke="#14161A" stroke-width="3" stroke-linecap="round"><path d="M32 5V59M5 32H59"/><path d="M14 11Q26 32 14 53M50 11Q38 32 50 53"/></g></svg><span>PARQUET<small>Ligue test entre amis</small></span></div><span class="top-r"><span id="who"></span><button type="button" id="menu-btn" class="menu-btn" aria-label="Menu et paramètres" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></span></header>
   <div id="app"><p class="muted">Chargement de la ligue…</p></div>
   <p class="credit">Silhouettes de joueurs : designed by Freepik (freepik.com)</p>
 </div>
@@ -386,7 +434,14 @@ function bonusHero(b){return BONUS_IMG[b]?h('img',{class:'bhero',src:BONUS_IMG[b
 const STATS=[['pts','Pts'],['reb','Reb'],['ast','Pd'],['blk','Ctr'],['stl','Int'],['tp','3pts'],['tov','Pertes'],['fgm','Tirs ✓'],['fga','Tirs tent.']];
 const SUBSTAT=C.subStats;
 
-const S={tab:location.hash.slice(1)||'accueil',cfg:null,players:[],cat:[],dbp:[],rounds:[],claims:{},bid:null,compo:null,bids:[],compos:[],trades:[],acks:[],jr:{},uid:null,owner:false,ok:false,actAs:null,demo:false};
+/* ================= Paramètres du site (propres à cet appareil, gardés dans le navigateur) ================= */
+const PREF_DEF={theme:'auto',text:'m',motion:true,ball:true,compact:false,start:'accueil',tz:'local',reveal:true,haptic:true};
+const PREFS=(()=>{try{return{...PREF_DEF,...JSON.parse(localStorage.getItem('parquet-prefs')||'{}')}}catch(e){return{...PREF_DEF}}})();
+function applyPrefs(){const r=document.documentElement;if(PREFS.theme==='auto')delete r.dataset.theme;else r.dataset.theme=PREFS.theme;
+  r.dataset.text=PREFS.text;r.classList.toggle('no-motion',!PREFS.motion);r.classList.toggle('compact',!!PREFS.compact)}
+function setPref(k,v){PREFS[k]=v;try{localStorage.setItem('parquet-prefs',JSON.stringify(PREFS))}catch(e){}applyPrefs()}
+applyPrefs();
+const S={tab:location.hash.slice(1)||PREFS.start||'accueil',cfg:null,players:[],cat:[],dbp:[],rounds:[],claims:{},bid:null,compo:null,bids:[],compos:[],trades:[],acks:[],jr:{},uid:null,owner:false,ok:false,actAs:null,demo:false};
 let db=null,toastT;
 const app=document.getElementById('app');
 const n=v=>Number(v)||0;
@@ -551,7 +606,7 @@ function computeJournee(j){const stats=S.jr[j]?.stats||{},res={},compos={};
 /* ================= Rendu ================= */
 async function save(ref,data,ok){if(S.spect){toast('Mode spectateur : lecture seule, rien n\'est enregistré');return false}try{await ref.set(data);if(ok)toast(ok);return true}catch(e){toast(e?.code==='invalid_argument'||e?.code==='permission-denied'?"Tu n'as pas le droit de modifier ça.":e?.code==='quota_exceeded'||e?.code==='resource-exhausted'?'Base pleine : supprime des données.':"Échec de l'enregistrement, réessaie.");return false}}
 function openProfile(){if(S.tab!=='accueil')go('accueil');const d=document.getElementById('profil');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});d.querySelector('input')?.focus({preventScroll:true})}}
-const LIGUE=[['accueil','Accueil'],['mercato','Free agency'],['compo','Compo'],['echanges','Échanges'],['resultats','Résultats'],['classement','Classement']];
+const LIGUE=[['mercato','Free agency'],['compo','Compo'],['echanges','Échanges'],['resultats','Résultats'],['classement','Classement']];
 function go(t){S.tab=t;if(LIGUE.some(x=>x[0]===t))S.lastLigue=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
 function render(){if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoCalc();applySales();autoRound();autoLineups();if(!S.cfg.start&&!S.actAs&&!S.startBusy){S.startBusy=true;db.doc('league/config').set({...S.cfg,start:defaultStart()}).catch(()=>{}).finally(()=>{S.startBusy=false})}}if(S.ok&&db&&S.cfg)autoFaDone();app.replaceChildren();document.querySelector('.bnav')?.remove();{const w=document.getElementById('who');w.replaceChildren();if(myTeam()){const js=teamJersey(myTeam(),22);if(js)w.append(js);w.append(tname(myTeam())+(S.spect?' (spectateur)':S.actAs?' (mode test)':''));if(!S.actAs&&S.claims[S.uid]&&db&&S.cfg)w.append(h('button',{type:'button',class:'who-edit',onclick:openProfile},'Modifier mon profil'))}}
   /* Version claude.ai : la ligue a déménagé sur le site web */
@@ -564,11 +619,11 @@ function render(){if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoCalc();applySal
   if(S.spect&&!S.actAs)S.actAs=teams()[0]?.k||null;
   if(!myTeam()&&S.tab!=='regles'&&S.tab!=='admin'){app.append(pickTeam());return}
   if(!S.actAs&&S.claims[S.uid]&&!clubOf(myTeam())&&S.tab!=='regles'&&S.tab!=='admin'){app.append(clubForm(true));return}
-  const tabs=[...LIGUE,['saison','Saison'],['regles','Règles']];if(S.owner)tabs.push(['admin','Commissaire']);
+  const tabs=[['accueil','Accueil'],...LIGUE,['saison','Saison'],['regles','Règles']];if(S.owner)tabs.push(['admin','Commissaire']);
   if(!tabs.some(t=>t[0]===S.tab))S.tab='accueil';
-  /* Barre orange : « Ma ligue » regroupe les 6 rubriques du jeu, affichées en sous-onglets juste en dessous */
-  const inL=LIGUE.some(t=>t[0]===S.tab);const top=[['ligue','Ma ligue'],...tabs.filter(t=>!LIGUE.some(x=>x[0]===t[0]))];
-  app.append(tabsNav(top,inL?'ligue':S.tab,k=>go(k==='ligue'?(S.lastLigue||'accueil'):k),'main'));
+  /* Barre orange : Accueil, puis « Ma ligue » qui regroupe les 5 rubriques du jeu, affichées en sous-onglets juste en dessous */
+  const inL=LIGUE.some(t=>t[0]===S.tab);const top=[['accueil','Accueil'],['ligue','Ma ligue'],...tabs.filter(t=>t[0]!=='accueil'&&!LIGUE.some(x=>x[0]===t[0]))];
+  app.append(tabsNav(top,inL?'ligue':S.tab,k=>go(k==='ligue'?(S.lastLigue||'compo'):k),'main'));
   if(inL)app.append(tabsNav(LIGUE,S.tab,go,'sub'));bottomNav(tabs);
   if(S.spect){const sel=h('select',{'aria-label':'Équipe à regarder'},teams().map(t=>h('option',{value:t.k,selected:S.actAs===t.k},tname(t.k))));sel.addEventListener('change',()=>{S.actAs=sel.value;render()});
     app.append(h('div',{class:'card spect-bar'},h('div',{},h('strong',{},'👀 Mode spectateur'),h('span',{class:'small muted',style:'display:block'},'Lecture seule : tu vois la ligue du point de vue de l\'équipe choisie, sans ses offres ni sa compo secrètes.')),
@@ -994,6 +1049,7 @@ const NBA_COL={ATL:['#C8102E','#FDB927'],BOS:['#007A33','#BA9653'],BRK:['#000000
 function tBadge(t,sz){const c=NBA_COL[t]||['#5B5F66','#A9ADB4'];const z=sz||40;return h('span',{class:'tbadge','aria-hidden':'true',style:'width:'+z+'px;height:'+z+'px;background:'+c[0]+';box-shadow:inset 0 0 0 3px '+c[1]+';font-size:'+Math.round(z*.3)+'px'},ab(t))}
 /* Heure du match : donnée en heure de New York (ET), affichée à l'heure de l'appareil */
 function tipoff(d,t){const m=/^(\d+):(\d+)([ap])/.exec(t||'');if(!m)return'';let hh=n(m[1])%12+(m[3]==='p'?12:0);const [y,mo,da]=d.split('-').map(Number);
+  if(PREFS.tz==='ny')return{time:String(hh).padStart(2,'0')+':'+m[2]+' NY',next:false};
   const guess=Date.UTC(y,mo-1,da,hh+5,n(m[2]));const ny=new Date(new Date(guess).toLocaleString('en-US',{timeZone:'America/New_York'}));const want=new Date(y,mo-1,da,hh,n(m[2]));
   const real=new Date(guess+(want-ny));return{time:real.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),next:real.getDate()!==da}}
 const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -1055,7 +1111,7 @@ function tabsNav(tabs,sel,onGo,kind){sel=sel??S.tab;onGo=onGo||go;kind=kind||'ma
 /* Ballon de basket au clic sur un onglet : d'après 21st.dev « ClickTriggerParticles » (jatin-yadav05) et « Bounce easing » (Motion) —
    le ballon jaillit de l'onglet, rebondit deux fois et lâche des étincelles orange ; rien si l'appareil demande moins d'animations */
 const BALL_SVG='<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="32" r="29" fill="#E8853D" stroke="#14161A" stroke-width="3"/><g fill="none" stroke="#14161A" stroke-width="3" stroke-linecap="round"><path d="M32 3V61M3 32H61"/><path d="M12 9Q26 32 12 55M52 9Q38 32 52 55"/></g><ellipse cx="22" cy="18" rx="7" ry="4" fill="#fff" opacity=".25" transform="rotate(-30 22 18)"/></svg>';
-function ballPop(el){if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+function ballPop(el){if(PREFS.haptic&&navigator.vibrate)try{navigator.vibrate(8)}catch(e){}if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches||!PREFS.ball||document.documentElement.classList.contains('no-motion'))return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
   const b=document.createElement('span');b.className='ball-pop';b.style.left=x+'px';b.style.top=y+'px';b.setAttribute('aria-hidden','true');b.innerHTML=BALL_SVG;document.body.append(b);setTimeout(()=>b.remove(),1100);
   for(let i=0;i<10;i++){const p=document.createElement('span');p.className='ball-spark';p.setAttribute('aria-hidden','true');const a=Math.PI*2*i/10+Math.random()*.4,d=26+Math.random()*26;
     p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--dx',Math.cos(a)*d+'px');p.style.setProperty('--dy',Math.sin(a)*d+'px');p.style.background=i%3?'#F07B3F':'#FDB927';document.body.append(p);setTimeout(()=>p.remove(),700)}}
@@ -1176,7 +1232,7 @@ async function resolve(){const all=[];const vb=S.bids.filter(b=>b.validated);for
     toast('Tour '+num+' : '+won.length+' joueur(s) attribué(s), '+(all.length-won.length)+' offre(s) perdue(s).')}catch(e){toast('Attribution interrompue, relance-la')}}
 /* ---------- Animation de fin de tour : vue une fois par tour et par joueur ---------- */
 const seenKey=()=>'parquet-seen-round-'+S.uid;
-function maybeReveal(){const r=S.rounds[0],me=myTeam();if(!r||!me||S.actAs||!S.players.length||document.querySelector('dialog.reveal'))return;
+function maybeReveal(){const r=S.rounds[0],me=myTeam();if(!PREFS.reveal||!r||!me||S.actAs||!S.players.length||document.querySelector('dialog.reveal'))return;
   let seen=0;try{seen=n(localStorage.getItem(seenKey()))}catch(e){}
   if(n(r.n)<=seen)return;try{localStorage.setItem(seenKey(),String(r.n))}catch(e){}
   if(Date.now()-n(r.at)>7*864e5)return;showReveal(r)}
@@ -1230,6 +1286,61 @@ function teamStats(j,k){const ro=roster(k);const prev=S.jr[j]?.stats||{};const c
   wrap.append(h('button',{type:'button',class:'pri',style:'margin-top:8px',onclick:()=>{const doc=clone(S.jr[j])||{};doc.stats={...(doc.stats||{}),...local};save(db.doc('journees/j'+j),doc,'Stats de '+tname(k)+' enregistrées')}},'Enregistrer '+tname(k)));
   return wrap}
 
+/* ================= Menu « Paramètres » =================
+   Panneau d'après 21st.dev « Adaptive Sheet » (adit-firdaus) : feuille qui monte du bas sur téléphone (poignée à glisser pour fermer),
+   tiroir latéral sur ordinateur. Sélecteurs d'après « Segmented Tabs » (emiralbayrak038), bouton de thème d'après « Theme Toggle » (luv-jeri). */
+const isDark=()=>PREFS.theme==='dark'||(PREFS.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+function setTheme(v,from){const go2=()=>{setPref('theme',v);document.querySelectorAll('.theme-tg').forEach(b=>b.classList.toggle('dark',isDark()))};
+  if(!document.startViewTransition||!PREFS.motion||matchMedia('(prefers-reduced-motion: reduce)').matches||!from){go2();return}
+  const r=from.getBoundingClientRect();document.documentElement.style.setProperty('--tx',(r.left+r.width/2)+'px');document.documentElement.style.setProperty('--ty',(r.top+r.height/2)+'px');
+  document.startViewTransition(go2)}
+function seg(opts,val,onPick,label){const wrap=h('div',{class:'seg',role:'radiogroup','aria-label':label});const thumb=h('span',{class:'seg-thumb','aria-hidden':'true'});wrap.append(thumb);
+  const btns=opts.map(([v,l])=>h('button',{type:'button',role:'radio','aria-checked':String(v===val),onclick:e=>{btns.forEach(b=>b.setAttribute('aria-checked',String(b===e.currentTarget)));place();onPick(v,e.currentTarget)}},l));
+  wrap.append(...btns);const place=()=>{const a=btns.find(b=>b.getAttribute('aria-checked')==='true');if(!a)return;thumb.style.width=a.offsetWidth+'px';thumb.style.transform='translateX('+a.offsetLeft+'px)'};
+  requestAnimationFrame(place);return wrap}
+function sw(label,desc,val,onSet){const b=h('button',{type:'button',role:'switch','aria-checked':String(!!val),class:'sw',onclick:()=>{const v=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',String(v));onSet(v)}},h('span',{class:'sw-knob','aria-hidden':'true'}));
+  return h('div',{class:'set-row'},h('div',{class:'set-txt'},h('strong',{},label),desc?h('span',{},desc):null),b)}
+function setRow(label,desc,ctrl){return h('div',{class:'set-row col'},h('div',{class:'set-txt'},h('strong',{},label),desc?h('span',{},desc):null),ctrl)}
+function openSettings(){document.querySelector('dialog.settings')?.remove();const me=myTeam();
+  const close=()=>{d.classList.add('closing');setTimeout(()=>d.close(),PREFS.motion?220:0)};
+  const themeBtn=h('button',{type:'button',class:'theme-tg'+(isDark()?' dark':''),'aria-label':'Basculer clair / sombre',onclick:e=>setTheme(isDark()?'light':'dark',e.currentTarget)},
+    h('span',{'aria-hidden':'true',innerHTML:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><mask id="tgm"><rect width="24" height="24" fill="#fff"/><circle class="tg-cut" cx="24" cy="4" r="8" fill="#000"/></mask><circle class="tg-core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#tgm)"/><g class="tg-rays"><path d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M4.6 19.4L6 18M18 6l1.4-1.4"/></g></svg>'}));
+  const sec=(t,...kids)=>h('section',{class:'set-sec'},h('h3',{},t),...kids);
+  const acct=S.spect?[h('p',{class:'small muted'},'Tu visites la ligue en spectateur (lecture seule).'),h('button',{type:'button',class:'pri',onclick:fbLogout},'Se connecter avec Google')]
+    :[S.fb?h('p',{class:'small muted'},'Connecté avec '+(S.fbUser?.email||'ton compte Google')+(S.owner?' · commissaire':'')):S.demo?h('p',{class:'small muted'},'Mode démo (données gardées dans ce navigateur).'):null,
+      me?h('div',{class:'set-btns'},h('button',{type:'button',class:'sec',onclick:()=>{close();setTimeout(openProfile,250)}},'Mon profil (pseudo, photo)'),
+        h('button',{type:'button',class:'sec',onclick:()=>{close();setTimeout(()=>{go('accueil');const c=document.getElementById('club');if(c){c.open=true;c.scrollIntoView({behavior:'smooth'})}},250)}},'Mon équipe (nom, maillot, stade)')):null,
+      S.fb?h('button',{type:'button',class:'link',style:'align-self:flex-start',onclick:fbLogout},'Se déconnecter'):null];
+  const d=h('dialog',{class:'settings','aria-label':'Paramètres'},
+    h('div',{class:'set-grab','aria-hidden':'true'},h('span',{})),
+    h('div',{class:'set-head'},h('strong',{},'Paramètres'),h('span',{style:'display:flex;gap:6px'},themeBtn,h('button',{type:'button',class:'ico set-x','aria-label':'Fermer',onclick:close},'✕'))),
+    h('div',{class:'set-body'},
+      sec('Apparence',
+        setRow('Thème',null,seg([['auto','Auto'],['light','Clair'],['dark','Sombre']],PREFS.theme,(v,el)=>{setTheme(v,el)},'Thème')),
+        setRow('Taille du texte',null,seg([['s','A−'],['m','A'],['l','A+'],['xl','A++']],PREFS.text,v=>setPref('text',v),'Taille du texte')),
+        sw('Affichage compact','Cartes plus serrées, plus d\'infos à l\'écran',PREFS.compact,v=>setPref('compact',v)),
+        sw('Animations','Transitions, glissements et effets',PREFS.motion,v=>{setPref('motion',v)}),
+        sw('Ballon au clic sur les onglets','Le ballon qui rebondit avec des étincelles',PREFS.ball,v=>setPref('ball',v)),
+        sw('Vibration au toucher','Petit retour sur téléphone quand tu changes d\'onglet',PREFS.haptic,v=>setPref('haptic',v))),
+      sec('Jeu',
+        setRow('Page d\'ouverture','Ce qui s\'affiche quand tu ouvres le site',seg([['accueil','Accueil'],['compo','Compo'],['mercato','Marché'],['classement','Classement']],PREFS.start,v=>setPref('start',v),'Page d\'ouverture')),
+        setRow('Heure des matchs NBA',null,seg([['local','Chez moi'],['ny','New York']],PREFS.tz,v=>{setPref('tz',v);render()},'Heure des matchs')),
+        sw('Animation de fin de tour','Le récap animé après chaque tour d\'enchères',PREFS.reveal,v=>setPref('reveal',v))),
+      sec('Compte',...acct),
+      sec('Données',
+        h('div',{class:'set-btns'},h('button',{type:'button',class:'sec',onclick:()=>location.reload()},'Recharger les données'),
+          h('button',{type:'button',class:'sec',onclick:()=>{try{localStorage.removeItem('parquet-prefs')}catch(e){}location.reload()}},'Réinitialiser mes paramètres')),
+        h('p',{class:'small muted'},'Tes paramètres ne concernent que cet appareil. Les données de la ligue (équipes, offres, compos) sont dans la base de la ligue, pas ici.')),
+      sec('À propos',
+        h('div',{class:'set-btns'},h('button',{type:'button',class:'sec',onclick:()=>{close();setTimeout(()=>go('regles'),250)}},'Règles du jeu'),
+          h('a',{class:'sec set-link',href:'https://github.com/tristanblanche92-coder/parquet',target:'_blank',rel:'noopener'},'Code source'),
+          h('a',{class:'sec set-link',href:'https://github.com/tristanblanche92-coder/parquet/issues/new',target:'_blank',rel:'noopener'},'Signaler un problème')),
+        h('p',{class:'small muted'},'Parquet · ligue fantasy NBA entre amis. Stats : basketball-reference.com. Silhouettes : Freepik. Composants d\'interface inspirés de 21st.dev.'))));
+  /* Poignée : glisser vers le bas pour fermer (téléphone) */
+  const grab=d.querySelector('.set-grab');let y0=null;grab.addEventListener('pointerdown',e=>{y0=e.clientY;grab.setPointerCapture(e.pointerId)});
+  grab.addEventListener('pointermove',e=>{if(y0==null)return;const dy=Math.max(0,e.clientY-y0);d.style.transform='translateY('+dy+'px)'});
+  grab.addEventListener('pointerup',e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;d.style.transform='';if(dy>90)close()});
+  d.addEventListener('click',e=>{if(e.target===d)close()});d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}
 /* ================= Démarrage ================= */
 function mockDb(){const KEY='parquet-demo';let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
   const subs=new Set();const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}setTimeout(()=>subs.forEach(f=>f()),0)};
@@ -1294,6 +1405,8 @@ async function start(){let user=null;
   db.doc('compos/'+S.uid).onSnapshot(s=>{S.compo=s.exists?s.data():null;rerender()},()=>{});
   if(S.owner){db.collection('bids').onSnapshot(s=>{S.bids=s.docs.map(d=>({id:d.id,...d.data()}));rerender()},()=>{});
     db.collection('compos').onSnapshot(s=>{S.compos=s.docs.map(d=>({id:d.id,...d.data()}));rerender()},()=>{})}}
+document.getElementById('menu-btn')?.addEventListener('click',openSettings);
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(PREFS.theme==='auto')applyPrefs()});
 window.addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t&&t!==S.tab){S.tab=t;render()}});
 start().catch(()=>{db=null;render()});
 }
