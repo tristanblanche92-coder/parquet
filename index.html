@@ -128,6 +128,7 @@ dialog.sheet::backdrop{background:rgba(10,11,13,.6)}
 .seg-n{display:flex;flex-wrap:wrap;gap:6px}.seg-n button{min-width:42px;min-height:40px;border-radius:10px;border:1.5px solid var(--line,rgba(127,127,127,.3));background:none;color:inherit;font:700 15px Inter,sans-serif;cursor:pointer}.seg-n button.on{background:var(--acc);border-color:var(--acc);color:var(--accink)}
 .fmt-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fmt-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line,rgba(127,127,127,.3));background:none;color:inherit;cursor:pointer}.fmt-opt.on{border-color:var(--acc);background:var(--acc2)}.fmt-pick{margin:6px 0}
 .prof-av{width:56px;height:56px;font-size:18px}
+.ves-leagues{margin:4px 0 18px}.ves-leagues>h2{margin-top:4px}
 nav button{border-color:var(--accline)}
 nav button:hover{background:var(--acc2)}
 nav button[aria-current=page]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
@@ -480,7 +481,7 @@ const STATS=[['pts','Pts'],['reb','Reb'],['ast','Pd'],['blk','Ctr'],['stl','Int'
 const SUBSTAT=C.subStats;
 
 /* ================= Paramètres du site (propres à cet appareil, gardés dans le navigateur) ================= */
-const PREF_DEF={theme:'auto',text:'m',motion:true,ball:true,compact:false,start:'accueil',tz:'local',reveal:true,haptic:true};
+const PREF_DEF={theme:'auto',text:'m',motion:true,ball:true,compact:false,start:'recap',tz:'local',reveal:true,haptic:true};
 const PREFS=(()=>{try{return{...PREF_DEF,...JSON.parse(localStorage.getItem('parquet-prefs')||'{}')}}catch(e){return{...PREF_DEF}}})();
 function applyPrefs(){const r=document.documentElement;if(PREFS.theme==='auto')delete r.dataset.theme;else r.dataset.theme=PREFS.theme;
   r.dataset.text=PREFS.text;r.classList.toggle('no-motion',!PREFS.motion);r.classList.toggle('compact',!!PREFS.compact)}
@@ -724,7 +725,7 @@ function render(){syncFormat();if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoSt
   if(!S.ok){app.append(h('p',{class:'muted'},'Chargement de la ligue…'));return}
   if(!S.cfg){if(S.tab==='accueil'){app.append(vHome());return}app.append(S.owner?vSetup():h('div',{class:'card'},h('p',{},"La ligue n'est pas encore configurée. Le commissaire doit la lancer.")));return}
   if(S.spect&&!S.actAs)S.actAs=teams()[0]?.k||null;
-  if(S.tab==='accueil'){app.append(vHome());return}
+  if(S.tab==='accueil'){if(myTeam()&&(S.spect||clubOf(myTeam()))){S.tab='recap';try{history.replaceState(null,'','#recap')}catch(e){}}else{app.append(vHome());return}}
   if(!myTeam()&&S.tab!=='regles'&&S.tab!=='admin'){app.append(pickTeam());return}
   if(!S.actAs&&S.claims[S.uid]&&!clubOf(myTeam())&&S.tab!=='regles'&&S.tab!=='admin'){app.append(clubForm(true));return}
   const tabs=[...LIGUE,['saison','Saison'],['regles','Règles']];if(S.owner)tabs.push(['admin','Commissaire']);
@@ -842,7 +843,7 @@ function board(j,a,b){const A=result(j,a),B=result(j,b);
     h('div',{class:'bhint'},'Voir les deux 5 majeurs →'))}
 
 /* Accueil général, indépendant de la ligue : à terme on pourra y avoir plusieurs ligues. Les infos de la ligue sont dans Mon Parquet → Récap. */
-function vHome(){const me=myTeam();const hasCfg=!!S.cfg;const j=hasCfg?cur():1,js=hasCfg?jStatus(j):'upcoming';
+function vHome(embedded){const me=myTeam();const hasCfg=!!S.cfg;const j=hasCfg?cur():1,js=hasCfg?jStatus(j):'upcoming';
   const leagues=S.fb?(S.myLeagues||[{...(S.league||{id:S.lid,name:'Parquet'})}]):[{id:'parquet',name:'Parquet'}];
   if(S.joined){toast('Tu as rejoint '+S.joined+' !');S.joined=null}if(S.joinErr){toast(S.joinErr);S.joinErr=null}
   const card=L=>{const curL=!S.fb||L.id===S.lid;const admin=S.fb?leagueAdmin(L):S.owner;const watch=S.fb&&!!S.uid&&!(L.members||[]).includes(S.uid)&&(L.spectators||[]).includes(S.uid)&&!admin;const meL=curL&&!S.spect?me:null;const club=meL?clubOf(meL):null;
@@ -861,7 +862,7 @@ function vHome(){const me=myTeam();const hasCfg=!!S.cfg;const j=hasCfg?cur():1,j
       admin&&S.fb?h('button',{type:'button',class:'lc-admin',onclick:()=>openLeagueAdmin(L)},'⚙ Gérer la ligue (nom, image, invitations)'):null)};
   const need=fn=>()=>S.anon?toast('Connecte-toi avec Google (Mon profil) pour ça'):!S.fb?toast('Disponible sur le site web'):fn();
   const tile=(ico,t,d,fn)=>h('button',{type:'button',class:'hub-tile',onclick:need(fn)},h('span',{class:'ht-ico','aria-hidden':'true'},ico),h('strong',{},t),h('span',{class:'small muted'},d));
-  return h('div',{},h('h1',{},'Mes ligues'),...leagues.map(card),
+  return h(embedded?'section':'div',{class:embedded?'ves-leagues':null},h(embedded?'h2':'h1',{},'Mes ligues'),...leagues.map(card),
     h('div',{class:'hub-tiles'},
       tile('＋','Créer une saison','Lance ta propre ligue et invite tes amis',openCreateLeague),
       tile('🔗','Rejoindre une saison','Avec le lien ou le code d\'un ami',openJoinLeague),
@@ -886,7 +887,7 @@ function vRecap(){const me=myTeam(),j=cur(),m=sched(j).find(x=>x.includes(me));c
   const js=jStatus(j),jwd=windowDates(j);
   const jBanner=js==='live'?h('div',{class:'card jlive'},h('span',{class:'live-dot','aria-hidden':'true'}),h('span',{},h('strong',{},'Journée '+j+' en cours'),h('span',{class:'small muted',style:'display:block'},'Matchs NBA du '+dLabel(jwd[0])+' au '+dLabel(jwd[jwd.length-1])+' · les compos sont révélées : touche ta confrontation pour voir les deux 5.')))
     :js==='pending'?h('div',{class:'card small'},h('strong',{},'Journée '+j+' terminée côté NBA'),' : les points arrivent dès que les stats sont récupérées.'):null;
-  return h('div',{},h('h1',{},'Vestiaire'),jBanner,m?board(j,m[0],m[1]):null,stepsCard,clubForm(false),
+  return h('div',{},h('h1',{},'Vestiaire'),S.fb||S.demo?vHome(true):null,jBanner,m?board(j,m[0],m[1]):null,stepsCard,clubForm(false),
     S.cfg.deadline?h('p',{class:'small muted'},'Heure limite des compos : '+new Date(S.cfg.deadline).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):null,
     h('div',{class:'grid2'},h('div',{class:'card'},h('div',{class:'muted'},'Budget restant'),h('div',{class:'num',style:'font-size:24px;font-weight:700'},(BUDGET-payroll(me))+' M$')),
       h('div',{class:'card'},h('div',{class:'muted'},'Bonus restants'),h('div',{class:'num',style:'font-size:24px;font-weight:700'},(BONUS_N-usedBonus(cd,-1))+' / '+BONUS_N))),
@@ -1552,7 +1553,7 @@ function openSettings(){document.querySelector('dialog.settings')?.remove();cons
         sw('Ballon au clic sur les onglets','Le ballon qui rebondit avec des étincelles',PREFS.ball,v=>setPref('ball',v)),
         sw('Vibration au toucher','Petit retour sur téléphone quand tu changes d\'onglet',PREFS.haptic,v=>setPref('haptic',v))),
       sec('Jeu',
-        setRow('Page d\'ouverture','Ce qui s\'affiche quand tu ouvres le site',seg([['accueil','Mes ligues'],['recap','Vestiaire'],['resultats','Résultats'],['compo','Tactique'],['classement','Classement']],PREFS.start,v=>setPref('start',v),'Page d\'ouverture')),
+        setRow('Page d\'ouverture','Ce qui s\'affiche quand tu ouvres le site',seg([['recap','Vestiaire'],['resultats','Résultats'],['compo','Tactique'],['classement','Classement']],PREFS.start,v=>setPref('start',v),'Page d\'ouverture')),
         setRow('Heure des matchs NBA',null,seg([['local','Chez moi'],['ny','New York']],PREFS.tz,v=>{setPref('tz',v);render()},'Heure des matchs')),
         sw('Animation de fin de tour','Le récap animé après chaque tour d\'enchères',PREFS.reveal,v=>setPref('reveal',v))),
       sec('Compte',...acct),
