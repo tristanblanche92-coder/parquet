@@ -197,7 +197,12 @@ dialog.settings::backdrop{background:rgba(10,11,13,.55);backdrop-filter:blur(2px
 ::view-transition-new(root){animation:themeReveal .55s ease-out}
 @keyframes themeReveal{from{clip-path:circle(0 at var(--tx,50%) var(--ty,50%))}to{clip-path:circle(150vmax at var(--tx,50%) var(--ty,50%))}}
 /* Accueil général : carte de ligue et emplacements à venir */
-.league-card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;margin-bottom:10px;border-radius:18px;border:1.5px solid var(--accline);background:linear-gradient(135deg,var(--acc2),var(--card) 70%);color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.league-card{margin-bottom:10px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);overflow:hidden;transition:transform .15s,box-shadow .15s}.league-card.cur{border-color:var(--accline);background:linear-gradient(135deg,var(--acc2),var(--card) 70%)}
+.lc-main{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border:none;background:none;color:var(--ink);font:inherit;cursor:pointer}
+.lc-admin{display:block;width:100%;text-align:left;padding:10px 16px;border:none;border-top:1px solid var(--line);background:none;color:var(--acc);font:700 13px Inter,sans-serif;cursor:pointer}.lc-admin:hover{background:var(--acc2)}
+.lc-actions{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.lg-logo{display:grid;place-items:center;border-radius:12px;overflow:hidden;flex:none}.lg-logo img{width:100%;height:100%;object-fit:cover}.lg-logo svg{width:100%;height:100%}
+.invite-box{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--acc2);border:1px solid var(--accline)}.invite-box code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
 .league-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.15)}
 .lc-jersey{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .lc-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.lc-txt strong{font:700 19px/1.15 'Space Grotesk',sans-serif}
@@ -619,23 +624,24 @@ function computeJournee(j){const stats=S.jr[j]?.stats||{},res={},compos={};
 /* ================= Rendu ================= */
 async function save(ref,data,ok){if(S.spect){toast('Mode spectateur : lecture seule, rien n\'est enregistré');return false}try{await ref.set(data);if(ok)toast(ok);return true}catch(e){toast(e?.code==='invalid_argument'||e?.code==='permission-denied'?"Tu n'as pas le droit de modifier ça.":e?.code==='quota_exceeded'||e?.code==='resource-exhausted'?'Base pleine : supprime des données.':"Échec de l'enregistrement, réessaie.");return false}}
 function openProfile(){if(S.tab!=='accueil')go('accueil');const d=document.getElementById('profil');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});d.querySelector('input')?.focus({preventScroll:true})}}
-const LIGUE=[['recap','Récap'],['mercato','Free agency'],['compo','Compo'],['echanges','Échanges'],['resultats','Résultats'],['classement','Classement']];
+const LIGUE=[['recap','Récap'],['resultats','Résultats'],['compo','Compo'],['echanges','Échanges'],['mercato','Free agency'],['classement','Classement']];
 function go(t){S.tab=t;if(LIGUE.some(x=>x[0]===t))S.lastLigue=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
-function render(){if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoCalc();applySales();autoRound();autoLineups();if(!S.cfg.start&&!S.actAs&&!S.startBusy){S.startBusy=true;db.doc('league/config').set({...S.cfg,start:defaultStart()}).catch(()=>{}).finally(()=>{S.startBusy=false})}}if(S.ok&&db&&S.cfg)autoFaDone();app.replaceChildren();document.querySelector('.bnav')?.remove();{const w=document.getElementById('who');w.replaceChildren();if(myTeam()){const js=teamJersey(myTeam(),22);if(js)w.append(js);w.append(tname(myTeam())+(S.spect?' (spectateur)':S.actAs?' (mode test)':''));if(!S.actAs&&S.claims[S.uid]&&db&&S.cfg)w.append(h('button',{type:'button',class:'who-edit',onclick:openProfile},'Modifier mon profil'))}}
+function render(){if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoCalc();applySales();autoRound();autoLineups();if(!S.cfg.start&&!S.actAs&&!S.startBusy){S.startBusy=true;db.doc('league/config').set({...S.cfg,start:defaultStart()}).catch(()=>{}).finally(()=>{S.startBusy=false})}}if(S.ok&&db&&S.cfg)autoFaDone();app.replaceChildren();document.querySelector('.bnav')?.remove();{const bs=document.querySelector('.brand small');if(bs)bs.textContent=S.league?.name&&S.league.name!=='Parquet'?S.league.name:'Ligue entre amis';const w=document.getElementById('who');w.replaceChildren();if(myTeam()){const js=teamJersey(myTeam(),22);if(js)w.append(js);w.append(tname(myTeam())+(S.spect?' (spectateur)':S.actAs?' (mode test)':''));if(!S.actAs&&S.claims[S.uid]&&db&&S.cfg)w.append(h('button',{type:'button',class:'who-edit',onclick:openProfile},'Modifier mon profil'))}}
   /* Version claude.ai : la ligue a déménagé sur le site web */
   if(window.claude?.use)app.append(h('a',{class:'move-banner',href:'https://tristanblanche92-coder.github.io/parquet/',target:'_blank',rel:'noopener'},
     h('span',{class:'mb-ico','aria-hidden':'true'},'🏀'),h('span',{},h('strong',{},'Parquet a déménagé !'),h('small',{},'La ligue continue sur le nouveau site : connecte-toi avec Google et clique sur « Reprendre » ton équipe. Ce qui est fait ici n\'y sera plus repris.')),h('span',{class:'mb-go','aria-hidden':'true'},'→')));
   if(!db&&S.needLogin){app.append(loginScreen());return}
   if(!db){app.append(h('div',{class:'card'},h('p',{},S.fb?"Impossible d'accéder aux données de la ligue. Recharge la page ; si ça persiste, préviens le commissaire.":"Impossible d'accéder aux données de la ligue. Vérifie que tu es connecté et que le commissaire t'a donné l'accès Contributeur.")));return}
   if(!S.ok){app.append(h('p',{class:'muted'},'Chargement de la ligue…'));return}
-  if(!S.cfg){app.append(S.owner?vSetup():h('div',{class:'card'},h('p',{},"La ligue n'est pas encore configurée. Le commissaire doit la lancer.")));return}
+  if(!S.cfg){if(S.fb&&S.tab==='accueil'){app.append(vHome());return}app.append(S.owner?vSetup():h('div',{class:'card'},h('p',{},"La ligue n'est pas encore configurée. Le commissaire doit la lancer.")));return}
   if(S.spect&&!S.actAs)S.actAs=teams()[0]?.k||null;
+  if(S.fb&&S.tab==='accueil'&&(!myTeam()||!clubOf(myTeam()))&&!S.spect){app.append(vHome());return}
   if(!myTeam()&&S.tab!=='regles'&&S.tab!=='admin'){app.append(pickTeam());return}
   if(!S.actAs&&S.claims[S.uid]&&!clubOf(myTeam())&&S.tab!=='regles'&&S.tab!=='admin'){app.append(clubForm(true));return}
   const tabs=[['accueil','Accueil'],...LIGUE,['saison','Saison'],['regles','Règles']];if(S.owner)tabs.push(['admin','Commissaire']);
   if(!tabs.some(t=>t[0]===S.tab))S.tab='accueil';
   /* Barre orange : Accueil, puis « Ma ligue » qui regroupe les 5 rubriques du jeu, affichées en sous-onglets juste en dessous */
-  const inL=LIGUE.some(t=>t[0]===S.tab);const top=[['accueil','Accueil'],['ligue','Ma ligue'],...tabs.filter(t=>t[0]!=='accueil'&&!LIGUE.some(x=>x[0]===t[0]))];
+  const inL=LIGUE.some(t=>t[0]===S.tab);const top=[['accueil','Accueil'],['ligue','Mon Parquet'],...tabs.filter(t=>t[0]!=='accueil'&&!LIGUE.some(x=>x[0]===t[0]))];
   app.append(tabsNav(top,inL?'ligue':S.tab,k=>go(k==='ligue'?(S.lastLigue||'recap'):k),'main'));
   if(inL)app.append(tabsNav(LIGUE,S.tab,go,'sub'));bottomNav(tabs);
   if(S.spect){const sel=h('select',{'aria-label':'Équipe à regarder'},teams().map(t=>h('option',{value:t.k,selected:S.actAs===t.k},tname(t.k))));sel.addEventListener('change',()=>{S.actAs=sel.value;render()});
@@ -644,8 +650,8 @@ function render(){if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoCalc();applySal
   else if(S.actAs)app.append(h('div',{class:'card warn row small'},h('span',{},'Mode test : tu joues pour '+tname(S.actAs)+'.'),h('button',{type:'button',class:'link',onclick:()=>{S.actAs=null;render()}},'Revenir à mon équipe')));
   setTimeout(maybeReveal,0);app.append(({accueil:vHome,recap:vRecap,mercato:vMercato,compo:vCompo,echanges:vTrades,resultats:vResultats,classement:vClassement,saison:vSaison,regles:vRules,admin:vAdmin})[S.tab]())}
 
-function vSetup(){const names=['Ari','Tito','Tibo','Tristan','Bourhane','Rod'].map(v=>h('input',{value:v,'aria-label':'Nom d\'équipe'}));
-  return h('div',{},h('h1',{},'Lancer la ligue'),h('p',{class:'muted'},'Six équipes, dix journées en aller-retour.'),h('div',{class:'grid2'},names),
+function vSetup(){const names=(S.lid&&S.lid!=='parquet'?['Équipe 1','Équipe 2','Équipe 3','Équipe 4','Équipe 5','Équipe 6']:['Ari','Tito','Tibo','Tristan','Bourhane','Rod']).map(v=>h('input',{value:v,'aria-label':'Nom d\'équipe'}));
+  return h('div',{},h('h1',{},'Lancer '+(S.league?.name||'la ligue')),h('p',{class:'muted'},'Six équipes, dix journées en aller-retour. Donne un nom à chaque équipe (le prénom de chaque ami par exemple) : chacun choisira la sienne en rejoignant la ligue.'),h('div',{class:'grid2'},names),
     h('button',{type:'button',class:'pri',style:'margin-top:12px',onclick:()=>{const t=names.map((i,x)=>({k:'t'+x,n:i.value.trim().slice(0,30)||('Équipe '+(x+1))}));save(db.doc('league/config'),{teams:t,journee:1,deadline:'',mercatoOpen:true},'Ligue créée')}},'Créer la ligue'))}
 
 function pickTeam(){const live=Object.values(S.claims).filter(c=>!isDemo(c));const taken=new Set(live.filter(c=>!c.migrated).map(c=>c.team));
@@ -723,20 +729,29 @@ function board(j,a,b){const A=result(j,a),B=result(j,b);
     h('div',{class:'sc',style:'margin-top:12px'},side(b,B,false),h('div',{class:'bmid'},h('div',{class:'venue'},venueIcon(),h('span',{},stadeOf(a)||'Stade de '+tname(a))),h('div',{class:'big num'},(B?B.total:'–')+' – '+(A?A.total:'–'))),side(a,A,true)),
     h('div',{class:'bhint'},'Voir les deux 5 majeurs →'))}
 
-/* Accueil général, indépendant de la ligue : à terme on pourra y avoir plusieurs ligues. Les infos de la ligue sont dans Ma ligue → Récap. */
-function vHome(){const me=myTeam(),j=cur(),js=jStatus(j),ro=roster(me);const club=clubOf(me);
-  const tag={live:'Journée '+j+' en cours',done:'Journée '+j+' terminée',pending:'Journée '+j+' : en attente des stats',upcoming:'Journée '+j+' à venir'}[js];
-  const leagueCard=h('button',{type:'button',class:'league-card',onclick:()=>go('recap')},
-    h('span',{class:'lc-jersey'},teamJersey(me,46)||h('span',{class:'pod-av'},initials(tname(me)))),
-    h('span',{class:'lc-txt'},h('span',{class:'lc-league'},'PARQUET · LIGUE ENTRE AMIS'),h('strong',{},club?.n||tname(me)),
-      h('span',{class:'small muted'},teams().length+' équipes · '+ro.length+' joueurs dans ton effectif'),
-      h('span',{class:'lc-status'+(js==='live'?' live':'')},js==='live'?h('span',{class:'live-dot','aria-hidden':'true'}):null,S.cfg?.mercatoOpen?'Free agency en cours · '+tag:tag)),
-    h('span',{class:'lc-go','aria-hidden':'true'},'→'));
-  return h('div',{},h('h1',{},'Salut '+mgr(me)),
-    h('h2',{},'Mes ligues'),leagueCard,
-    h('div',{class:'card soon-card'},h('strong',{},'＋ Créer ou rejoindre une autre ligue'),h('span',{class:'small muted'},'Bientôt : tu pourras jouer dans plusieurs ligues avec le même compte.')),
-    profileCard(),
-    h('div',{class:'card soon-card'},h('strong',{},'Bientôt ici'),h('span',{class:'small muted'},'Actualités NBA, matchs du soir, tes statistiques de manager… L\'accueil ne dépend d\'aucune ligue : retrouve tout ce qui concerne ta ligue dans Ma ligue → Récap.')))}
+/* Accueil général, indépendant de la ligue : à terme on pourra y avoir plusieurs ligues. Les infos de la ligue sont dans Mon Parquet → Récap. */
+function vHome(){const me=myTeam();const hasCfg=!!S.cfg;const j=hasCfg?cur():1,js=hasCfg?jStatus(j):'upcoming';
+  const leagues=S.fb?(S.myLeagues||[{...(S.league||{id:S.lid,name:'Parquet'})}]):[{id:'parquet',name:'Parquet'}];
+  if(S.joined){toast('Tu as rejoint '+S.joined+' !');S.joined=null}if(S.joinErr){toast(S.joinErr);S.joinErr=null}
+  const card=L=>{const curL=!S.fb||L.id===S.lid;const admin=S.fb?leagueAdmin(L):S.owner;const club=curL&&me?clubOf(me):null;
+    const tag={live:'Journée '+j+' en cours',done:'Journée '+j+' terminée',pending:'Journée '+j+' : en attente des stats',upcoming:'Journée '+j+' à venir'}[js];
+    const status=curL?(!hasCfg?(admin?'À configurer : donne un nom aux 6 équipes':'En attente du commissaire'):!me?'Choisis ton équipe pour jouer':(S.cfg.mercatoOpen?'Free agency en cours · ':'')+tag):(L.members||[]).length+' membre'+((L.members||[]).length>1?'s':'');
+    const open=()=>curL?go('recap'):switchLeague(L.id);
+    return h('div',{class:'league-card'+(curL?' cur':'')},
+      h('button',{type:'button',class:'lc-main',onclick:open,'aria-label':(curL?'Ouvrir ':'Entrer dans ')+(L.name||'la ligue')},
+        h('span',{class:'lc-jersey'},club?teamJersey(me,46):leagueLogo(L,46)),
+        h('span',{class:'lc-txt'},h('span',{class:'lc-league'},(L.name||'Ligue').toUpperCase()+(admin?' · COMMISSAIRE':'')+(curL&&S.fb?' · EN COURS':'')),
+          h('strong',{},club?.n||(curL&&me?tname(me):L.name||'Ligue')),
+          curL&&me&&hasCfg?h('span',{class:'small muted'},teams().length+' équipes · '+roster(me).length+' joueurs dans ton effectif'):null,
+          h('span',{class:'lc-status'+(curL&&js==='live'?' live':'')},curL&&js==='live'&&me?h('span',{class:'live-dot','aria-hidden':'true'}):null,status)),
+        h('span',{class:'lc-go','aria-hidden':'true'},'→')),
+      admin&&S.fb?h('button',{type:'button',class:'lc-admin',onclick:()=>openLeagueAdmin(L)},'⚙ Gérer la ligue (nom, photo, invitations)'):null)};
+  return h('div',{},h('h1',{},'Salut '+(me?mgr(me):(S.fbUser?.name||'').split(' ')[0]||'')),
+    h('h2',{},'Mes ligues'),...leagues.map(card),
+    S.fb&&!S.spect?h('div',{class:'lc-actions'},h('button',{type:'button',class:'pri',onclick:openCreateLeague},'＋ Créer une ligue'),h('button',{type:'button',class:'sec',onclick:openJoinLeague},'Rejoindre avec un code')):
+      h('div',{class:'card soon-card'},h('span',{class:'small muted'},S.spect?'Connecte-toi avec Google pour créer ou rejoindre une ligue.':'Créer ou rejoindre d\'autres ligues : disponible sur le site web.')),
+    me?profileCard():null,
+    h('div',{class:'card soon-card'},h('strong',{},'Bientôt ici'),h('span',{class:'small muted'},'Actualités NBA, matchs du soir, tes statistiques de manager… L\'accueil ne dépend d\'aucune ligue : tout ce qui concerne une ligue est dans Mon Parquet.')))}
 function vRecap(){const me=myTeam(),j=cur(),m=sched(j).find(x=>x.includes(me));const st=standings();const cd=myCompoDoc();const ro=roster(me);
   const todo=[];const lr=S.rounds[0];if(lr?.res?.[me]&&Date.now()-n(lr.at)<3*864e5)todo.push(['Résultat du tour '+lr.n+' : '+lr.res[me].won.length+' obtenu(s), '+lr.res[me].lost.length+' manqué(s)','mercato']);if(ro.length<MIN_ROSTER)todo.push(['Compléter ton effectif ('+ro.length+'/'+MIN_ROSTER+' joueurs)','mercato']);
   const bd0=myBidDoc();if((bd0?.offers||[]).length&&!bd0.validated)todo.push(['Valider tes offres ('+bd0.offers.length+')','mercato']);
@@ -1166,7 +1181,7 @@ function vSaison(){const box=h('div',{},h('h1',{},'Saison NBA'));
   return box}
 /* Navigation : adaptée du composant « Animated Tabs » (21st.dev, educalvolpz) — pilule orange qui glisse vers l'onglet actif, flèches/Début/Fin au clavier */
 function tabsNav(tabs,sel,onGo,kind){sel=sel??S.tab;onGo=onGo||go;kind=kind||'main';const P='navPos_'+kind;
-  const wrap=h('nav',{class:'tabs'+(kind==='sub'?' subtabs':''),role:'tablist','aria-label':kind==='sub'?'Ma ligue':'Sections'});const ind=h('span',{class:'tabs-ind','aria-hidden':'true'});wrap.append(ind);
+  const wrap=h('nav',{class:'tabs'+(kind==='sub'?' subtabs':''),role:'tablist','aria-label':kind==='sub'?'Mon Parquet':'Sections'});const ind=h('span',{class:'tabs-ind','aria-hidden':'true'});wrap.append(ind);
   const btns=tabs.map(([k,l],i)=>h('button',{type:'button',role:'tab',id:'tab-'+kind+'-'+k,'aria-selected':String(sel===k),tabIndex:sel===k?0:-1,onclick:e=>{ballPop(e.currentTarget);onGo(k)},
     onkeydown:e=>{const m={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1}[e.key];if(m==null)return;e.preventDefault();const t=tabs[(m+tabs.length)%tabs.length][0];onGo(t);setTimeout(()=>document.getElementById('tab-'+kind+'-'+t)?.focus(),0)}},l));
   wrap.append(...btns);
@@ -1453,8 +1468,61 @@ async function startFirebase(){for(const m of['app','auth','firestore'])await lo
   const f=firebase.firestore();try{f.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
   S.uid=u.uid;S.fbUser={name:u.displayName||'',email:u.email||'',photo:u.photoURL||''};
   /* Spectateur (connexion anonyme) : lecture seule, toute écriture est refusée ici et par les règles Firestore */
-  if(u.isAnonymous){S.spect=true;S.owner=false;return readOnly(f)}
-  S.owner=(window.PARQUET_ADMINS||[]).includes(u.uid);return f}
+  S.fs=f;
+  if(u.isAnonymous){S.spect=true;S.owner=false;S.lid='parquet';f.doc('leagueIndex/parquet').get().then(d=>{S.league={id:'parquet',...(d.exists?d.data():{name:'Parquet'})}}).catch(()=>{});return readOnly(f)}
+  return await openLeague(f,u)}
+/* ================= Plusieurs ligues =================
+   Annuaire : leagueIndex/<id> = { name, photo, owner (créateur = commissaire), members [uid…], createdAt }.
+   La ligue historique « parquet » garde ses données à la racine ; chaque nouvelle ligue a les siennes sous leagues/<id>/… */
+const isRootAdmin=()=>(window.PARQUET_ADMINS||[]).includes(S.uid);
+function scoped(f,pre){return{doc:p=>f.doc(pre+p),collection:c=>f.collection(pre+c)}}
+async function openLeague(f,u){const qs=new URLSearchParams(location.search);let lid=qs.get('l')||localStorage.getItem('parquet-league')||'parquet';const join=qs.get('join');
+  if(join){try{const d=await f.doc('leagueIndex/'+join).get();if(!d.exists)S.joinErr='Ce code ne correspond à aucune ligue.';
+      else{if(!(d.data().members||[]).includes(u.uid))await f.doc('leagueIndex/'+join).update({members:firebase.firestore.FieldValue.arrayUnion(u.uid)});lid=join;S.joined=d.data().name||'la ligue'}}
+    catch(e){S.joinErr='Impossible de rejoindre cette ligue.'}}
+  if(join||qs.get('l'))try{history.replaceState(null,'',location.pathname+(location.hash||''))}catch(e){}
+  let L=await f.doc('leagueIndex/'+lid).get().catch(()=>null);
+  if(lid!=='parquet'&&!L?.exists){lid='parquet';L=await f.doc('leagueIndex/parquet').get().catch(()=>null)}
+  S.lid=lid;try{localStorage.setItem('parquet-league',lid)}catch(e){}
+  S.league={id:lid,...(L?.exists?L.data():{name:'Parquet',owner:null,members:[]})};
+  S.owner=lid==='parquet'?(isRootAdmin()||S.league.owner===u.uid):S.league.owner===u.uid;
+  /* Ligue historique : l'annuaire est créé par le commissaire, et chaque joueur qui y a une équipe s'y inscrit */
+  if(lid==='parquet'){f.collection('claims').get().then(async cs=>{const uids=cs.docs.filter(d=>!d.data().migrated&&!d.id.startsWith('demo-')).map(d=>d.id);
+    if(!L?.exists&&isRootAdmin()){const doc={name:'Parquet',owner:u.uid,members:[...new Set([u.uid,...uids])],createdAt:Date.now()};await f.doc('leagueIndex/parquet').set(doc);S.league={id:'parquet',...doc};loadMyLeagues()}
+    else if(L?.exists&&uids.includes(u.uid)&&!(S.league.members||[]).includes(u.uid))await f.doc('leagueIndex/parquet').update({members:firebase.firestore.FieldValue.arrayUnion(u.uid)}).catch(()=>{})}).catch(()=>{})}
+  loadMyLeagues();
+  return lid==='parquet'?f:scoped(f,'leagues/'+lid+'/')}
+async function loadMyLeagues(){if(!S.fs||!S.uid)return;try{const q=await S.fs.collection('leagueIndex').where('members','array-contains',S.uid).get();
+  const list=q.docs.map(d=>({id:d.id,...d.data()}));if(!list.some(l=>l.id===S.lid))list.unshift({...S.league});
+  S.myLeagues=list.sort((a,b)=>(a.id===S.lid?-1:b.id===S.lid?1:n(a.createdAt)-n(b.createdAt)));if(S.tab==='accueil')render()}catch(e){S.myLeagues=[{...S.league}]}}
+function switchLeague(id){try{localStorage.setItem('parquet-league',id)}catch(e){}location.replace(location.pathname+'?l='+encodeURIComponent(id)+'#recap')}
+const leagueAdmin=L=>!!S.uid&&(L.owner===S.uid||(L.id==='parquet'&&isRootAdmin()));
+const inviteLink=id=>location.origin+location.pathname+'?join='+encodeURIComponent(id);
+function leagueLogo(L,size){const s=h('span',{class:'lg-logo',style:'width:'+size+'px;height:'+size+'px'});
+  if(typeof L?.photo==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(L.photo))s.append(h('img',{src:L.photo,alt:''}));else s.innerHTML=document.querySelector('.brand .logo')?.outerHTML||'';return s}
+function leagueSheet(title,body){document.querySelector('dialog.settings')?.remove();const d=h('dialog',{class:'settings','aria-label':title});const close=()=>{d.classList.add('closing');setTimeout(()=>d.close(),PREFS.motion?220:0)};
+  d.append(h('div',{class:'set-grab','aria-hidden':'true'},h('span',{})),h('div',{class:'set-head'},h('strong',{},title),h('button',{type:'button',class:'ico set-x','aria-label':'Fermer',onclick:close},'✕')),h('div',{class:'set-body'},body(close)));
+  d.addEventListener('click',e=>{if(e.target===d)close()});d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();return d}
+function photoPicker(cur){let photo=cur||null;const pv=h('span',{class:'lg-pv'});const draw=()=>{pv.replaceChildren(leagueLogo({photo},64))};draw();
+  const file=h('input',{type:'file',accept:'image/*',style:'display:none'});file.addEventListener('change',async()=>{const f0=file.files?.[0];if(!f0)return;try{photo=await resizePhoto(f0);draw()}catch(e){toast('Image illisible, essaie un JPG ou un PNG')}});
+  return{el:h('div',{class:'row',style:'justify-content:flex-start;gap:12px'},pv,h('button',{type:'button',class:'sec',onclick:()=>file.click()},'Choisir une photo'),h('button',{type:'button',class:'link',onclick:()=>{photo=null;draw()}},'Retirer'),file),get:()=>photo}}
+function openCreateLeague(){leagueSheet('Créer une ligue',close=>{const nm=h('input',{maxLength:40,placeholder:'Ex. : La ligue du bureau'});const ph=photoPicker(null);
+  return h('div',{class:'club-form'},h('p',{class:'small muted',style:'margin:8px 0 0'},'Tu seras le commissaire de cette ligue : tu choisis le nom des 6 équipes, tu invites tes amis avec un lien et tu gères la ligue. Ta ligue actuelle ne change pas.'),
+    h('label',{},'Nom de la ligue',nm),h('div',{class:'lbl'},'Photo de la ligue'),ph.el,
+    h('button',{type:'button',class:'pri',style:'margin-top:8px',onclick:async e=>{const name=nm.value.trim().slice(0,40);if(name.length<2)return toast('Donne un nom à ta ligue (2 caractères minimum)');
+      e.currentTarget.disabled=true;try{const id=S.fs.collection('leagueIndex').doc().id;await S.fs.doc('leagueIndex/'+id).set({name,photo:ph.get(),owner:S.uid,members:[S.uid],createdAt:Date.now()});toast('Ligue créée !');switchLeague(id)}
+      catch(err){e.currentTarget.disabled=false;toast("Échec de la création, réessaie.")}}},'Créer la ligue'))})}
+function openJoinLeague(){leagueSheet('Rejoindre une ligue',close=>{const inp=h('input',{placeholder:'Colle le lien d\'invitation ou le code'});
+  return h('div',{class:'club-form'},h('p',{class:'small muted',style:'margin:8px 0 0'},'Le commissaire de la ligue te donne un lien d\'invitation (ou son code). Colle-le ici.'),h('label',{},'Lien ou code',inp),
+    h('button',{type:'button',class:'pri',onclick:()=>{const v=inp.value.trim();const m=/[?&]join=([^&#\s]+)/.exec(v);const id=decodeURIComponent(m?m[1]:v).replace(/[^A-Za-z0-9_-]/g,'');if(!id)return toast('Code invalide');location.replace(location.pathname+'?join='+encodeURIComponent(id)+'#recap')}},'Rejoindre'))})}
+function openLeagueAdmin(L){leagueSheet('Gérer la ligue',close=>{const nm=h('input',{maxLength:40,value:L.name||''});const ph=photoPicker(L.photo);const link=inviteLink(L.id);
+  const members=(L.members||[]).length;const isCur=L.id===S.lid;
+  return h('div',{class:'club-form'},h('label',{},'Nom de la ligue',nm),h('div',{class:'lbl'},'Photo de la ligue'),ph.el,
+    h('button',{type:'button',class:'pri',onclick:async()=>{const name=nm.value.trim().slice(0,40);if(name.length<2)return toast('Donne un nom à la ligue');
+      try{await S.fs.doc('leagueIndex/'+L.id).update({name,photo:ph.get()});Object.assign(L,{name,photo:ph.get()});if(isCur)Object.assign(S.league,{name,photo:ph.get()});toast('Ligue mise à jour');close();render()}catch(e){toast("Tu n'as pas le droit de modifier cette ligue.")}}},'Enregistrer'),
+    h('div',{class:'lbl',style:'margin-top:14px'},'Inviter des amis'),h('p',{class:'small muted',style:'margin:0'},'Envoie ce lien : en l\'ouvrant et en se connectant avec Google, ton ami rejoint la ligue puis choisit son équipe.'),
+    h('div',{class:'invite-box'},h('code',{},link),h('button',{type:'button',class:'sec',onclick:()=>{navigator.clipboard?.writeText(link).then(()=>toast('Lien copié'),()=>toast('Copie impossible : sélectionne le lien'))}},'Copier')),
+    h('p',{class:'small muted'},members+' membre'+(members>1?'s':'')+' · code de la ligue : '+L.id))})}
 function readOnly(f){const no=()=>Promise.reject({code:'permission-denied'});
   const wd=d=>({id:d.id,path:d.path,get:()=>d.get(),onSnapshot:(...a)=>d.onSnapshot(...a),set:no,update:no,delete:no});
   return{doc:p=>wd(f.doc(p)),collection:c=>{const r=f.collection(c);return{path:c,get:()=>r.get(),onSnapshot:(...a)=>r.onSnapshot(...a),doc:id=>wd(r.doc(id)),add:no}}}}
