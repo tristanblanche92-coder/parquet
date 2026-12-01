@@ -212,6 +212,8 @@ table.box tr.owned td{background:var(--acc2)}
 .board .live-pill{display:inline-flex;align-items:center;gap:6px;background:var(--accink);color:var(--bad)}
 .board .bhint{margin-top:10px;font-size:12px;font-weight:700;text-align:center;opacity:.85}
 .jlive{display:flex;align-items:center;gap:10px;border:2px solid var(--bad);background:var(--soft)}
+.login-card{text-align:center;padding:28px 20px;margin-top:20px}.login-card h1{margin-bottom:8px}
+.google-btn{display:inline-flex;align-items:center;gap:10px;margin-top:14px;background:#fff;color:#1f1f1f;border:1px solid #dadce0}.g-ico{display:inline-flex}
 /* ===== Notifications (d'après 21st.dev « Sonner Toast ») ===== */
 .msg{display:flex;align-items:center;gap:10px;bottom:calc(18px + env(safe-area-inset-bottom));padding:10px 14px 10px 10px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 12px 32px rgba(0,0,0,.25);font-size:14px;cursor:pointer;width:max-content;max-width:min(92vw,440px)}
 .msg-ico{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 14px Inter,sans-serif;flex:none;background:var(--acc2);color:var(--acc)}
@@ -342,6 +344,7 @@ dialog.reveal::backdrop{background:rgba(10,11,13,.72)}
   <p class="credit">Silhouettes de joueurs : designed by Freepik (freepik.com)</p>
 </div>
 <script src="config.js"></script>
+<script src="firebase-config.js"></script>
 <script src="engine.js"></script>
 <script>
 {
@@ -398,7 +401,8 @@ const teams=()=>S.cfg?.teams||[];
 /* Profil : nom et photo choisis par chaque joueur (stockés dans son document claims) */
 /* Les documents claims « demo-<équipe> » servent au mode test du commissaire : ils ne prennent pas l'équipe et ne portent ni nom ni photo */
 const isDemo=c=>!!c&&c.id==='demo-'+c.team;
-const claimOf=k=>{const l=Object.values(S.claims).filter(c=>c.team===k);return l.find(c=>!isDemo(c))||l[0]||null};
+/* Équipes reprises de la version claude.ai : leur claims porte « migrated » tant que l'ami ne s'est pas reconnecté sur le site */
+const claimOf=k=>{const l=Object.values(S.claims).filter(c=>c.team===k);return l.find(c=>!isDemo(c)&&!c.migrated)||l.find(c=>!isDemo(c))||l[0]||null};
 /* Free agency terminée : drapeau faDone dans le claims de l'équipe (lisible par tous) */
 const faDone=k=>!!claimOf(k)?.faDone;
 /* Offres validées pour le tour en cours : drapeau public dans claims (les offres elles-mêmes restent secrètes) */
@@ -466,7 +470,8 @@ function profileCard(){const me=myTeam();const mine=S.claims[S.uid];if(S.actAs||
   return h('details',{class:'card',id:'profil',open:!(mine.name||'').trim()&&!mine.photo},h('summary',{style:'cursor:pointer;font-weight:700'},'Mon profil de manager : pseudo et photo'),
     h('div',{class:'row',style:'margin-top:12px;justify-content:flex-start;gap:14px'},pv,h('div',{style:'flex:1'},h('label',{},'Ton pseudo de manager',nm),
       h('div',{class:'row',style:'justify-content:flex-start;gap:8px;margin-top:8px'},h('button',{type:'button',class:'sec',onclick:()=>file.click()},'Choisir une photo'),photo||mine.photo?h('button',{type:'button',class:'link',onclick:()=>{photo=null;drawPv()}},'Retirer'):null),file)),
-    h('button',{type:'button',class:'pri',style:'margin-top:12px',onclick:()=>{const name=nm.value.trim().slice(0,24);{const{id:_,...rest}=mine;save(db.doc('claims/'+S.uid),{...rest,team:mine.team,name,photo:photo||null,faDone:!!mine.faDone},'Profil enregistré')}}},'Enregistrer mon profil'))}
+    h('button',{type:'button',class:'pri',style:'margin-top:12px',onclick:()=>{const name=nm.value.trim().slice(0,24);{const{id:_,...rest}=mine;save(db.doc('claims/'+S.uid),{...rest,team:mine.team,name,photo:photo||null,faDone:!!mine.faDone},'Profil enregistré')}}},'Enregistrer mon profil'),
+    S.fb?h('p',{class:'small muted',style:'margin:10px 0 0'},'Connecté avec '+(S.fbUser?.email||'ton compte Google')+' · ',h('button',{type:'button',class:'link',onclick:fbLogout},'Se déconnecter')):null)}
 const myTeam=()=>S.actAs||S.claims[S.uid]?.team||null;
 const myKey=()=>S.actAs?'demo-'+S.actAs:S.uid;
 const pl=id=>S.players.find(p=>p.id===id);
@@ -527,11 +532,12 @@ function computeJournee(j){const stats=S.jr[j]?.stats||{},res={},compos={};
   return{res,compos}}
 
 /* ================= Rendu ================= */
-async function save(ref,data,ok){try{await ref.set(data);if(ok)toast(ok);return true}catch(e){toast(e?.code==='invalid_argument'?"Tu n'as pas le droit de modifier ça.":e?.code==='quota_exceeded'?'Base pleine : supprime des données.':"Échec de l'enregistrement, réessaie.");return false}}
+async function save(ref,data,ok){try{await ref.set(data);if(ok)toast(ok);return true}catch(e){toast(e?.code==='invalid_argument'||e?.code==='permission-denied'?"Tu n'as pas le droit de modifier ça.":e?.code==='quota_exceeded'||e?.code==='resource-exhausted'?'Base pleine : supprime des données.':"Échec de l'enregistrement, réessaie.");return false}}
 function openProfile(){if(S.tab!=='accueil')go('accueil');const d=document.getElementById('profil');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});d.querySelector('input')?.focus({preventScroll:true})}}
 function go(t){S.tab=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
-function render(){if(S.ok&&S.owner&&db&&S.cfg){autoCalc();applySales();autoRound();autoLineups();if(!S.cfg.start&&!S.actAs&&!S.startBusy){S.startBusy=true;db.doc('league/config').set({...S.cfg,start:defaultStart()}).catch(()=>{}).finally(()=>{S.startBusy=false})}}if(S.ok&&db&&S.cfg)autoFaDone();app.replaceChildren();document.querySelector('.bnav')?.remove();{const w=document.getElementById('who');w.replaceChildren();if(myTeam()){const js=teamJersey(myTeam(),22);if(js)w.append(js);w.append(tname(myTeam())+(S.actAs?' (mode test)':''));if(!S.actAs&&S.claims[S.uid]&&db&&S.cfg)w.append(h('button',{type:'button',class:'who-edit',onclick:openProfile},'Modifier mon profil'))}}
-  if(!db){app.append(h('div',{class:'card'},h('p',{},"Impossible d'accéder aux données de la ligue. Vérifie que tu es connecté et que le commissaire t'a donné l'accès Contributeur.")));return}
+function render(){if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoCalc();applySales();autoRound();autoLineups();if(!S.cfg.start&&!S.actAs&&!S.startBusy){S.startBusy=true;db.doc('league/config').set({...S.cfg,start:defaultStart()}).catch(()=>{}).finally(()=>{S.startBusy=false})}}if(S.ok&&db&&S.cfg)autoFaDone();app.replaceChildren();document.querySelector('.bnav')?.remove();{const w=document.getElementById('who');w.replaceChildren();if(myTeam()){const js=teamJersey(myTeam(),22);if(js)w.append(js);w.append(tname(myTeam())+(S.actAs?' (mode test)':''));if(!S.actAs&&S.claims[S.uid]&&db&&S.cfg)w.append(h('button',{type:'button',class:'who-edit',onclick:openProfile},'Modifier mon profil'))}}
+  if(!db&&S.needLogin){app.append(loginScreen());return}
+  if(!db){app.append(h('div',{class:'card'},h('p',{},S.fb?"Impossible d'accéder aux données de la ligue. Recharge la page ; si ça persiste, préviens le commissaire.":"Impossible d'accéder aux données de la ligue. Vérifie que tu es connecté et que le commissaire t'a donné l'accès Contributeur.")));return}
   if(!S.ok){app.append(h('p',{class:'muted'},'Chargement de la ligue…'));return}
   if(!S.cfg){app.append(S.owner?vSetup():h('div',{class:'card'},h('p',{},"La ligue n'est pas encore configurée. Le commissaire doit la lancer.")));return}
   if(!myTeam()&&S.tab!=='regles'&&S.tab!=='admin'){app.append(pickTeam());return}
@@ -546,9 +552,14 @@ function vSetup(){const names=['Ari','Tito','Tibo','Tristan','Bourhane','Rod'].m
   return h('div',{},h('h1',{},'Lancer la ligue'),h('p',{class:'muted'},'Six équipes, dix journées en aller-retour.'),h('div',{class:'grid2'},names),
     h('button',{type:'button',class:'pri',style:'margin-top:12px',onclick:()=>{const t=names.map((i,x)=>({k:'t'+x,n:i.value.trim().slice(0,30)||('Équipe '+(x+1))}));save(db.doc('league/config'),{teams:t,journee:1,deadline:'',mercatoOpen:true},'Ligue créée')}},'Créer la ligue'))}
 
-function pickTeam(){const taken=new Set(Object.values(S.claims).filter(c=>!isDemo(c)).map(c=>c.team));
-  return h('div',{},h('h1',{},'Qui es-tu ?'),h('p',{class:'muted'},'Choisis ton équipe une fois pour toutes.'),
-    h('div',{class:'chips'},teams().map(t=>h('button',{type:'button',class:'sec',disabled:taken.has(t.k),onclick:()=>save(db.doc('claims/'+S.uid),{team:t.k},'Bienvenue '+t.n+' !')},t.n+(taken.has(t.k)?' (pris)':'')))),
+function pickTeam(){const live=Object.values(S.claims).filter(c=>!isDemo(c));const taken=new Set(live.filter(c=>!c.migrated).map(c=>c.team));
+  const old=new Map(live.filter(c=>c.migrated).map(c=>[c.team,c]));
+  /* Reprendre son équipe de la version claude.ai : on recopie son profil (nom, photo, club, ventes…) sous son nouveau compte ; la vue du commissaire déplace ensuite offres et compos */
+  const reclaim=t=>{const o=old.get(t.k);const{id,migrated,...rest}=o;save(db.doc('claims/'+S.uid),{...rest,team:t.k,from:id},'Bon retour, '+(o.club?.n||t.n)+' !')};
+  return h('div',{},h('h1',{},'Qui es-tu ?'),h('p',{class:'muted'},old.size?'Tu jouais déjà sur l\'ancienne version ? Reprends ton équipe : tout est conservé.':'Choisis ton équipe une fois pour toutes.'),
+    h('div',{class:'chips'},teams().map(t=>{const o=old.get(t.k);const nm=o?.club?.n||t.n;
+      return o&&!taken.has(t.k)?h('button',{type:'button',class:'pri',onclick:()=>reclaim(t)},'Reprendre '+nm+(o.name?' ('+o.name+')':''))
+        :h('button',{type:'button',class:'sec',disabled:taken.has(t.k),onclick:()=>save(db.doc('claims/'+S.uid),{team:t.k},'Bienvenue '+t.n+' !')},nm+(taken.has(t.k)?' (pris)':''))})),
     h('p',{class:'small muted',style:'margin-top:16px'},'Pas encore prêt ? ',h('button',{type:'button',class:'link',onclick:()=>go('regles')},'Lire les règles')))}
 
 /* État d'une journée selon la date américaine du jour : à venir, en cours (fenêtre de matchs), en attente des stats, terminée */
@@ -1101,6 +1112,14 @@ async function autoFaDone(){if(autoFaBusy||S.actAs||!S.cfg?.mercatoOpen)return;c
   const todo=ks.map(k=>[k,S.owner?claimOf(k):S.claims[S.uid]]).filter(([k,c])=>c&&!isDemo(c)&&!c.faDone&&roster(k).length>0&&BUDGET-payroll(k)<minC);
   if(!todo.length)return;autoFaBusy=true;
   try{for(const[k,c]of todo){const{id,...rest}=c;await db.doc('claims/'+id).set({...rest,faDone:true,faAuto:true,faAt:Date.now()});if(k===S.claims[S.uid]?.team)toast('Budget épuisé : ta free agency est terminée automatiquement')}}catch(e){}finally{autoFaBusy=false}}
+/* Migration claude.ai → site : quand un ami a repris son équipe (claims.from = ancien identifiant), la vue du commissaire
+   déplace ses offres, compos, échanges et acceptations vers son nouveau compte, puis efface les anciens documents */
+let migBusy=false;
+async function autoMigrate(){if(migBusy||S.actAs)return;const todo=Object.values(S.claims).filter(c=>c.from&&S.claims[c.from]?.migrated);if(!todo.length)return;migBusy=true;
+  try{for(const c of todo){const o=c.from,nw=c.id;
+    for(const[col,list]of[['bids',S.bids],['compos',S.compos],['trades',S.trades],['acks',S.acks]]){const d=(list||[]).find(x=>x.id===o);if(!d)continue;
+      if(!(list||[]).some(x=>x.id===nw)){const{id:_,...rest}=d;await db.doc(col+'/'+nw).set(rest)}await db.doc(col+'/'+o).delete()}
+    await db.doc('claims/'+o).delete()}}catch(e){}finally{migBusy=false}}
 /* Clôture automatique (free agency) : dès que chaque équipe a validé ses offres ou terminé sa free agency, la vue du commissaire lance le tour */
 const teamReadyFA=k=>!claimOf(k)||bidsOk(k)||faDone(k);
 const roundReady=()=>!!S.cfg?.mercatoOpen&&teams().length>0&&teams().every(t=>teamReadyFA(t.k))&&S.bids.some(b=>b.validated&&(b.offers||[]).length);
@@ -1185,10 +1204,27 @@ function mockDb(){const KEY='parquet-demo';let store={};try{store=JSON.parse(loc
   const col=c=>({path:c,doc:id=>doc(c+'/'+(id||Math.random().toString(36).slice(2,12))),add:async d=>{const r=doc(c+'/'+Math.random().toString(36).slice(2,12));await r.set(d);return r},
     get:async()=>{const d=docsIn(c);return{docs:d,size:d.length,empty:!d.length}},onSnapshot:(f)=>{const g=()=>{const d=docsIn(c);f({docs:d,size:d.length,empty:!d.length,docChanges:()=>[],metadata:{}})};subs.add(g);setTimeout(g,0);return()=>subs.delete(g)}});
   return{doc,collection:col}}
+/* Site web (GitHub Pages) : Firebase (base Firestore + connexion Google). Le SDK « compat » a la même forme que la base claude.ai
+   (db.doc(...).set/onSnapshot, db.collection(...).onSnapshot), le reste de la page n'a donc pas à changer. */
+const FB_VER='10.12.2';
+const loadScript=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.append(s)});
+async function startFirebase(){for(const m of['app','auth','firestore'])await loadScript('https://www.gstatic.com/firebasejs/'+FB_VER+'/firebase-'+m+'-compat.js');
+  if(!firebase.apps.length)firebase.initializeApp(window.FIREBASE_CONFIG);
+  const auth=firebase.auth();const u=await new Promise(res=>{const off=auth.onAuthStateChanged(x=>{off();res(x)})});
+  S.fb=true;S.auth=auth;if(!u){S.needLogin=true;return null}
+  const f=firebase.firestore();try{f.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
+  S.uid=u.uid;S.owner=(window.PARQUET_ADMINS||[]).includes(u.uid);S.fbUser={name:u.displayName||'',email:u.email||'',photo:u.photoURL||''};return f}
+async function fbLogin(){try{await S.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());location.reload()}catch(e){if(e?.code!=='auth/popup-closed-by-user'&&e?.code!=='auth/cancelled-popup-request')toast('Connexion impossible : '+(e?.message||'réessaie'))}}
+function fbLogout(){S.auth?.signOut().then(()=>location.reload())}
+function loginScreen(){return h('div',{class:'card login-card'},h('h1',{},'Bienvenue dans Parquet'),h('p',{class:'muted'},'La ligue fantasy NBA entre amis. Connecte-toi avec ton compte Google pour rejoindre ta ligue.'),
+  h('button',{type:'button',class:'pri google-btn',onclick:fbLogin},h('span',{class:'g-ico','aria-hidden':'true',innerHTML:'<svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>'}),'Se connecter avec Google'),
+  h('p',{class:'small muted',style:'margin-top:12px'},'Seuls ton nom et ton adresse servent à te reconnaître dans la ligue.'))}
 async function start(){let user=null;
-  if(window.claude?.use){db=await claude.use('db');user=await claude.use('user')}else{db=mockDb();S.demo=true}
+  if(window.claude?.use){db=await claude.use('db');user=await claude.use('user')}
+  else if(window.FIREBASE_CONFIG&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){try{db=await startFirebase()}catch(e){db=null}if(!db){render();return}}
+  else{db=mockDb();S.demo=true}
   if(!db){render();return}
-  if(S.demo){S.uid='demo-local';S.owner=true}else{S.uid=user?await user.id():null;S.owner=user?((await user.isOwner())??false):false;if(!S.uid){db=null;render();return}}
+  if(S.demo){S.uid='demo-local';S.owner=true}else if(!S.fb){S.uid=user?await user.id():null;S.owner=user?((await user.isOwner())??false):false;if(!S.uid){db=null;render();return}}
   const timer=setTimeout(()=>{if(!S.ok){S.ok=true;render();toast('La ligue met du temps à répondre…')}},10000);
   let pend=7;const ready=()=>{if(--pend<=0&&!S.ok){S.ok=true;clearTimeout(timer)}rerender()};
   let rt;const rerender=()=>{clearTimeout(rt);rt=setTimeout(()=>{const a=document.activeElement;if(a&&['INPUT','TEXTAREA','SELECT'].includes(a.tagName)&&!['accueil','classement','resultats','regles'].includes(S.tab))return;

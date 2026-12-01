@@ -1,0 +1,39 @@
+rules_version = '2';
+// Parquet — règles de sécurité Firestore (mêmes règles que la version claude.ai)
+//  - lecture réservée aux personnes connectées (compte Google) ;
+//  - chacun n'écrit que SES documents (claims, bids, compos, trades, acks) ;
+//  - offres (bids) et compos restent secrètes : seul leur auteur et le commissaire les lisent ;
+//  - tout le reste (ligue, joueurs, tours, journées, compos révélées) n'est écrit que par le commissaire.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.uid in ['ADMIN_UID']; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Données communes : lecture pour les connectés, écriture pour le commissaire
+    // (pas de règle générique : dans Firestore une seule règle qui autorise suffit, elle ouvrirait les offres secrètes)
+    match /league/{doc} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /players/{doc} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /mercato/{doc} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /journees/{doc} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /lineups/{doc} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /claims/{uid} {
+      allow read: if signedIn();
+      allow write: if isSelf(uid) || isAdmin();
+    }
+    match /bids/{uid} {
+      allow read, write: if isSelf(uid) || isAdmin();
+    }
+    match /compos/{uid} {
+      allow read, write: if isSelf(uid) || isAdmin();
+    }
+    match /trades/{uid} {
+      allow read: if signedIn();
+      allow write: if isSelf(uid) || isAdmin();
+    }
+    match /acks/{uid} {
+      allow read: if signedIn();
+      allow write: if isSelf(uid) || isAdmin();
+    }
+  }
+}
