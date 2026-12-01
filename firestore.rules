@@ -38,6 +38,12 @@ service cloud.firestore {
       allow write: if isSelf(uid) || isAdmin();
     }
 
+    // ===== Profil Parquet (pseudo + photo, commun a toutes les ligues) =====
+    match /profiles/{uid} {
+      allow read: if signedIn();
+      allow write: if isSelf(uid);
+    }
+
     // ===== Annuaire des ligues =====
     match /leagueIndex/{lid} {
       allow read: if signedIn();
