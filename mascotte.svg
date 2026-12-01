@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 340" role="img" aria-label="Mascotte Parquet : un alien gris qui fait tourner un ballon de basket">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 380" role="img" aria-label="Mascotte Parquet : un alien gris qui fait tourner un ballon de basket">
 <defs>
   <radialGradient id="skin" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#C3CAD2"/><stop offset="1" stop-color="#8E98A3"/></radialGradient>
   <radialGradient id="ball" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#F59A55"/><stop offset="1" stop-color="#C2410C"/></radialGradient>
@@ -6,27 +6,27 @@
 </defs>
 <g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
   <!-- jambes et baskets -->
-  <path d="M80 294V318M140 294V318" stroke-width="14"/><path d="M80 294V318M140 294V318" stroke="#9EA7B1" stroke-width="8"/>
-  <path d="M66 330Q66 316 78 314H88Q100 316 102 326V332H66Z" fill="#F6F4EF" stroke-width="4"/><path d="M66 330H102" stroke="#E8853D" stroke-width="4"/>
-  <path d="M154 330Q154 316 142 314H132Q120 316 118 326V332H154Z" fill="#F6F4EF" stroke-width="4"/><path d="M118 330H154" stroke="#E8853D" stroke-width="4"/>
+  <path d="M80 318V356M140 318V356" stroke-width="14"/><path d="M80 318V356M140 318V356" stroke="#9EA7B1" stroke-width="8"/>
+  <path d="M66 368Q66 354 78 352H88Q100 354 102 364V370H66Z" fill="#F6F4EF" stroke-width="4"/><path d="M66 368H102" stroke="#E8853D" stroke-width="4"/>
+  <path d="M154 368Q154 354 142 352H132Q120 354 118 364V370H154Z" fill="#F6F4EF" stroke-width="4"/><path d="M118 368H154" stroke="#E8853D" stroke-width="4"/>
   <!-- short -->
-  <path d="M70 258H150L157 298H117L110 280L103 298H63Z" fill="#14161A" stroke-width="4"/>
-  <path d="M74 264L68 294M146 264L152 294" stroke="#E8853D" stroke-width="3"/>
+  <path d="M70 282H150L157 322H117L110 304L103 322H63Z" fill="#14161A" stroke-width="4"/>
+  <path d="M74 288L68 318M146 288L152 318" stroke="#E8853D" stroke-width="3"/>
   <!-- bras gauche, main sur la hanche -->
-  <path d="M80 204Q46 226 54 246Q60 258 74 258" fill="none" stroke-width="14"/>
-  <path d="M80 204Q46 226 54 246Q60 258 74 258" fill="none" stroke="#9EA7B1" stroke-width="8"/>
+  <path d="M80 216Q46 238 54 258Q60 270 74 270" fill="none" stroke-width="14"/>
+  <path d="M80 216Q46 238 54 258Q60 270 74 270" fill="none" stroke="#9EA7B1" stroke-width="8"/>
   <!-- bras droit levé, ballon sur le doigt -->
-  <path d="M140 204Q190 190 196 140Q200 112 210 96" fill="none" stroke-width="14"/>
-  <path d="M140 204Q190 190 196 140Q200 112 210 96" fill="none" stroke="#9EA7B1" stroke-width="8"/>
+  <path d="M140 216Q192 202 197 146Q200 114 210 96" fill="none" stroke-width="14"/>
+  <path d="M140 216Q192 202 197 146Q200 114 210 96" fill="none" stroke="#9EA7B1" stroke-width="8"/>
   <circle cx="210" cy="96" r="8" fill="#9EA7B1" stroke-width="4"/>
   <path d="M212 90L214 78" stroke-width="9"/><path d="M212 90L214 78" stroke="#9EA7B1" stroke-width="4"/>
   <!-- maillot -->
-  <path d="M78 196Q110 186 142 196L150 262Q110 272 70 262Z" fill="#E8853D" stroke-width="4"/>
-  <path d="M97 191L110 210L123 191" fill="none" stroke-width="4"/>
-  <path d="M80 204L76 258M140 204L144 258" stroke="#B4501A" stroke-width="3" opacity=".8"/>
-  <text x="111" y="248" text-anchor="middle" font-family="'Arial Black','Space Grotesk',Arial,sans-serif" font-weight="900" font-size="28" fill="#14161A" stroke="none">00</text>
+  <path d="M78 208Q110 198 142 208L150 284Q110 294 70 284Z" fill="#E8853D" stroke-width="4"/>
+  <path d="M97 203L110 222L123 203" fill="none" stroke-width="4"/>
+  <path d="M80 216L76 280M140 216L144 280" stroke="#B4501A" stroke-width="3" opacity=".8"/>
+  <text x="111" y="266" text-anchor="middle" font-family="'Arial Black','Space Grotesk',Arial,sans-serif" font-weight="900" font-size="34" fill="#14161A" stroke="none">1</text>
   <!-- cou -->
-  <path d="M103 164L101 194H120L118 164Z" fill="#9EA7B1" stroke-width="4"/>
+  <path d="M103 164L101 206H120L118 164Z" fill="#9EA7B1" stroke-width="4"/>
   <!-- tête -->
   <path d="M110 16C168 16 198 50 196 92C194 128 152 160 112 174C70 160 26 128 24 92C22 50 52 16 110 16Z" fill="url(#skin)" stroke-width="5"/>
   <ellipse cx="78" cy="44" rx="22" ry="9" transform="rotate(-22 78 44)" fill="#FFF" opacity=".4" stroke="none"/>
