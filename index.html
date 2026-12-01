@@ -215,6 +215,8 @@ table.box tr.owned td{background:var(--acc2)}
 .move-banner{display:flex;align-items:center;gap:12px;margin:8px 0 14px;padding:14px 16px;border-radius:16px;background:var(--board);color:#fff;text-decoration:none;border:2px solid var(--acc);box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .move-banner strong{display:block;font:700 17px 'Space Grotesk',sans-serif;color:#F07B3F}.move-banner small{display:block;font-size:13px;opacity:.85;line-height:1.35}.move-banner>span:nth-child(2){flex:1}
 .mb-ico{font-size:28px}.mb-go{font-size:22px;font-weight:700;color:#F07B3F}.move-banner:hover{filter:brightness(1.12)}
+.spect-box{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.spect-bar{border:2px dashed var(--accline);background:var(--acc2)}.spect-bar select{width:auto;min-height:36px}
 .login-card{text-align:center;padding:28px 20px;margin-top:20px}.login-card h1{margin-bottom:8px}
 .google-btn{display:inline-flex;align-items:center;gap:10px;margin-top:14px;background:#fff;color:#1f1f1f;border:1px solid #dadce0}.g-ico{display:inline-flex}
 /* ===== Notifications (d'après 21st.dev « Sonner Toast ») ===== */
@@ -535,10 +537,10 @@ function computeJournee(j){const stats=S.jr[j]?.stats||{},res={},compos={};
   return{res,compos}}
 
 /* ================= Rendu ================= */
-async function save(ref,data,ok){try{await ref.set(data);if(ok)toast(ok);return true}catch(e){toast(e?.code==='invalid_argument'||e?.code==='permission-denied'?"Tu n'as pas le droit de modifier ça.":e?.code==='quota_exceeded'||e?.code==='resource-exhausted'?'Base pleine : supprime des données.':"Échec de l'enregistrement, réessaie.");return false}}
+async function save(ref,data,ok){if(S.spect){toast('Mode spectateur : lecture seule, rien n\'est enregistré');return false}try{await ref.set(data);if(ok)toast(ok);return true}catch(e){toast(e?.code==='invalid_argument'||e?.code==='permission-denied'?"Tu n'as pas le droit de modifier ça.":e?.code==='quota_exceeded'||e?.code==='resource-exhausted'?'Base pleine : supprime des données.':"Échec de l'enregistrement, réessaie.");return false}}
 function openProfile(){if(S.tab!=='accueil')go('accueil');const d=document.getElementById('profil');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});d.querySelector('input')?.focus({preventScroll:true})}}
 function go(t){S.tab=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
-function render(){if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoCalc();applySales();autoRound();autoLineups();if(!S.cfg.start&&!S.actAs&&!S.startBusy){S.startBusy=true;db.doc('league/config').set({...S.cfg,start:defaultStart()}).catch(()=>{}).finally(()=>{S.startBusy=false})}}if(S.ok&&db&&S.cfg)autoFaDone();app.replaceChildren();document.querySelector('.bnav')?.remove();{const w=document.getElementById('who');w.replaceChildren();if(myTeam()){const js=teamJersey(myTeam(),22);if(js)w.append(js);w.append(tname(myTeam())+(S.actAs?' (mode test)':''));if(!S.actAs&&S.claims[S.uid]&&db&&S.cfg)w.append(h('button',{type:'button',class:'who-edit',onclick:openProfile},'Modifier mon profil'))}}
+function render(){if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoCalc();applySales();autoRound();autoLineups();if(!S.cfg.start&&!S.actAs&&!S.startBusy){S.startBusy=true;db.doc('league/config').set({...S.cfg,start:defaultStart()}).catch(()=>{}).finally(()=>{S.startBusy=false})}}if(S.ok&&db&&S.cfg)autoFaDone();app.replaceChildren();document.querySelector('.bnav')?.remove();{const w=document.getElementById('who');w.replaceChildren();if(myTeam()){const js=teamJersey(myTeam(),22);if(js)w.append(js);w.append(tname(myTeam())+(S.spect?' (spectateur)':S.actAs?' (mode test)':''));if(!S.actAs&&S.claims[S.uid]&&db&&S.cfg)w.append(h('button',{type:'button',class:'who-edit',onclick:openProfile},'Modifier mon profil'))}}
   /* Version claude.ai : la ligue a déménagé sur le site web */
   if(window.claude?.use)app.append(h('a',{class:'move-banner',href:'https://tristanblanche92-coder.github.io/parquet/',target:'_blank',rel:'noopener'},
     h('span',{class:'mb-ico','aria-hidden':'true'},'🏀'),h('span',{},h('strong',{},'Parquet a déménagé !'),h('small',{},'La ligue continue sur le nouveau site : connecte-toi avec Google et clique sur « Reprendre » ton équipe. Ce qui est fait ici n\'y sera plus repris.')),h('span',{class:'mb-go','aria-hidden':'true'},'→')));
@@ -546,12 +548,16 @@ function render(){if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoCalc();applySal
   if(!db){app.append(h('div',{class:'card'},h('p',{},S.fb?"Impossible d'accéder aux données de la ligue. Recharge la page ; si ça persiste, préviens le commissaire.":"Impossible d'accéder aux données de la ligue. Vérifie que tu es connecté et que le commissaire t'a donné l'accès Contributeur.")));return}
   if(!S.ok){app.append(h('p',{class:'muted'},'Chargement de la ligue…'));return}
   if(!S.cfg){app.append(S.owner?vSetup():h('div',{class:'card'},h('p',{},"La ligue n'est pas encore configurée. Le commissaire doit la lancer.")));return}
+  if(S.spect&&!S.actAs)S.actAs=teams()[0]?.k||null;
   if(!myTeam()&&S.tab!=='regles'&&S.tab!=='admin'){app.append(pickTeam());return}
   if(!S.actAs&&S.claims[S.uid]&&!clubOf(myTeam())&&S.tab!=='regles'&&S.tab!=='admin'){app.append(clubForm(true));return}
   const tabs=[['accueil','Accueil'],['mercato','Free agency'],['compo','Compo'],['echanges','Échanges'],['resultats','Résultats'],['classement','Classement'],['saison','Saison'],['regles','Règles']];if(S.owner)tabs.push(['admin','Commissaire']);
   if(!tabs.some(t=>t[0]===S.tab))S.tab='accueil';
   app.append(tabsNav(tabs));bottomNav(tabs);
-  if(S.actAs)app.append(h('div',{class:'card warn row small'},h('span',{},'Mode test : tu joues pour '+tname(S.actAs)+'.'),h('button',{type:'button',class:'link',onclick:()=>{S.actAs=null;render()}},'Revenir à mon équipe')));
+  if(S.spect){const sel=h('select',{'aria-label':'Équipe à regarder'},teams().map(t=>h('option',{value:t.k,selected:S.actAs===t.k},tname(t.k))));sel.addEventListener('change',()=>{S.actAs=sel.value;render()});
+    app.append(h('div',{class:'card spect-bar'},h('div',{},h('strong',{},'👀 Mode spectateur'),h('span',{class:'small muted',style:'display:block'},'Lecture seule : tu vois la ligue du point de vue de l\'équipe choisie, sans ses offres ni sa compo secrètes.')),
+      h('div',{class:'row',style:'gap:8px;flex-wrap:wrap;justify-content:flex-start;margin-top:8px'},h('label',{class:'inl small'},'Équipe',sel),h('button',{type:'button',class:'link',onclick:fbLogout},'Se connecter avec Google'))))}
+  else if(S.actAs)app.append(h('div',{class:'card warn row small'},h('span',{},'Mode test : tu joues pour '+tname(S.actAs)+'.'),h('button',{type:'button',class:'link',onclick:()=>{S.actAs=null;render()}},'Revenir à mon équipe')));
   setTimeout(maybeReveal,0);app.append(({accueil:vHome,mercato:vMercato,compo:vCompo,echanges:vTrades,resultats:vResultats,classement:vClassement,saison:vSaison,regles:vRules,admin:vAdmin})[S.tab]())}
 
 function vSetup(){const names=['Ari','Tito','Tibo','Tristan','Bourhane','Rod'].map(v=>h('input',{value:v,'aria-label':'Nom d\'équipe'}));
@@ -1219,12 +1225,21 @@ async function startFirebase(){for(const m of['app','auth','firestore'])await lo
   const auth=firebase.auth();const u=await new Promise(res=>{const off=auth.onAuthStateChanged(x=>{off();res(x)})});
   S.fb=true;S.auth=auth;if(!u){S.needLogin=true;return null}
   const f=firebase.firestore();try{f.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
-  S.uid=u.uid;S.owner=(window.PARQUET_ADMINS||[]).includes(u.uid);S.fbUser={name:u.displayName||'',email:u.email||'',photo:u.photoURL||''};return f}
+  S.uid=u.uid;S.fbUser={name:u.displayName||'',email:u.email||'',photo:u.photoURL||''};
+  /* Spectateur (connexion anonyme) : lecture seule, toute écriture est refusée ici et par les règles Firestore */
+  if(u.isAnonymous){S.spect=true;S.owner=false;return readOnly(f)}
+  S.owner=(window.PARQUET_ADMINS||[]).includes(u.uid);return f}
+function readOnly(f){const no=()=>Promise.reject({code:'permission-denied'});
+  const wd=d=>({id:d.id,path:d.path,get:()=>d.get(),onSnapshot:(...a)=>d.onSnapshot(...a),set:no,update:no,delete:no});
+  return{doc:p=>wd(f.doc(p)),collection:c=>{const r=f.collection(c);return{path:c,get:()=>r.get(),onSnapshot:(...a)=>r.onSnapshot(...a),doc:id=>wd(r.doc(id)),add:no}}}}
+async function fbSpectate(){try{await S.auth.signInAnonymously();location.reload()}catch(e){toast('Mode spectateur indisponible : '+(e?.message||'réessaie'))}}
 async function fbLogin(){try{await S.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());location.reload()}catch(e){if(e?.code!=='auth/popup-closed-by-user'&&e?.code!=='auth/cancelled-popup-request')toast('Connexion impossible : '+(e?.message||'réessaie'))}}
 function fbLogout(){S.auth?.signOut().then(()=>location.reload())}
 function loginScreen(){return h('div',{class:'card login-card'},h('h1',{},'Bienvenue dans Parquet'),h('p',{class:'muted'},'La ligue fantasy NBA entre amis. Connecte-toi avec ton compte Google pour rejoindre ta ligue.'),
   h('button',{type:'button',class:'pri google-btn',onclick:fbLogin},h('span',{class:'g-ico','aria-hidden':'true',innerHTML:'<svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>'}),'Se connecter avec Google'),
-  h('p',{class:'small muted',style:'margin-top:12px'},'Seuls ton nom et ton adresse servent à te reconnaître dans la ligue.'))}
+  h('p',{class:'small muted',style:'margin-top:12px'},'Seuls ton nom et ton adresse servent à te reconnaître dans la ligue.'),
+  h('div',{class:'spect-box'},h('strong',{},'Tu ne joues pas ?'),h('span',{class:'small muted'},'Visite la ligue en spectateur : tu vois tout ce qui est public (équipes, effectifs, classement, résultats, compos révélées), sans pouvoir rien modifier.'),
+    h('button',{type:'button',class:'sec',onclick:fbSpectate},'👀 Visiter en spectateur')))}
 async function start(){let user=null;
   if(window.claude?.use){db=await claude.use('db');user=await claude.use('user')}
   else if(window.FIREBASE_CONFIG&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){try{db=await startFirebase()}catch(e){db=null}if(!db){render();return}}
