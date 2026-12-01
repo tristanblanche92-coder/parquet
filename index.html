@@ -204,6 +204,7 @@ dialog.settings::backdrop{background:rgba(10,11,13,.55);backdrop-filter:blur(2px
 .lc-actions{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
 .lg-logo{display:grid;place-items:center;border-radius:12px;overflow:hidden;flex:none}.lg-logo img{width:100%;height:100%;object-fit:cover}.lg-logo svg{width:100%;height:100%}
 .invite-box{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--acc2);border:1px solid var(--accline)}.invite-box code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.danger-zone{margin-top:18px;padding:12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 7%,transparent)}.danger-zone .lbl{color:var(--bad)}button.danger{background:var(--bad);color:#fff;border:0;border-radius:10px;padding:0 14px;min-height:40px;font-weight:700;cursor:pointer}button.danger:disabled{opacity:.45;cursor:not-allowed}
 .league-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.15)}
 .lc-jersey{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .hello{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.hello h1{margin-bottom:6px}
@@ -1594,7 +1595,25 @@ function openLeagueAdmin(L){leagueSheet('Gérer la ligue',close=>{const nm=h('in
       try{await S.fs.doc('leagueIndex/'+L.id).update({name,photo:ph.get()});Object.assign(L,{name,photo:ph.get()});if(isCur)Object.assign(S.league,{name,photo:ph.get()});toast('Ligue mise à jour');close();render()}catch(e){toast("Tu n'as pas le droit de modifier cette ligue.")}}},'Enregistrer'),
     h('div',{class:'lbl',style:'margin-top:14px'},'Inviter des amis'),h('p',{class:'small muted',style:'margin:0'},'Envoie ce lien : en l\'ouvrant et en se connectant avec Google, ton ami rejoint la ligue puis choisit son équipe.'),
     h('div',{class:'invite-box'},h('code',{},link),h('button',{type:'button',class:'sec',onclick:()=>{navigator.clipboard?.writeText(link).then(()=>toast('Lien copié'),()=>toast('Copie impossible : sélectionne le lien'))}},'Copier')),
-    h('p',{class:'small muted'},members+' membre'+(members>1?'s':'')+' · code de la ligue : '+L.id))})}
+    h('p',{class:'small muted'},members+' membre'+(members>1?'s':'')+' · code de la ligue : '+L.id),
+    L.id!=='parquet'&&L.owner===S.uid?delLeagueBox(L):null)})}
+/* Supprimer une ligue (créateur seulement) : on efface ses données puis sa fiche dans l'annuaire */
+const LEAGUE_COLS=['league','players','mercato','journees','lineups','claims','bids','compos','trades','acks'];
+function delLeagueBox(L){const box=h('div',{class:'danger-zone'});
+  const draw=()=>box.replaceChildren(h('div',{class:'lbl'},'Zone dangereuse'),h('p',{class:'small muted',style:'margin:0 0 8px'},'Supprimer la ligue efface définitivement les équipes, les effectifs, les tactiques et les résultats, pour tous les membres.'),
+    h('button',{type:'button',class:'danger',onclick:ask},'Supprimer la ligue'));
+  const ask=()=>{const inp=h('input',{placeholder:L.name||'',autocomplete:'off','aria-label':'Nom de la ligue pour confirmer'});
+    const go=h('button',{type:'button',class:'danger',disabled:true,onclick:()=>doDel(go)},'Supprimer définitivement');
+    inp.addEventListener('input',()=>{go.disabled=inp.value.trim()!==(L.name||'').trim()});
+    box.replaceChildren(h('div',{class:'lbl'},'Zone dangereuse'),h('p',{class:'small',style:'margin:0 0 6px'},'Pour confirmer, tape le nom de la ligue : ',h('strong',{},L.name||'')),inp,
+      h('div',{class:'row',style:'gap:8px;margin-top:8px;flex-wrap:wrap'},go,h('button',{type:'button',class:'sec',onclick:draw},'Annuler')));inp.focus()};
+  const doDel=async btn=>{btn.disabled=true;btn.textContent='Suppression…';
+    try{const base='leagues/'+L.id+'/';for(const c of LEAGUE_COLS){const q=await S.fs.collection(base+c).get();
+        for(let i=0;i<q.docs.length;i+=400){const b=S.fs.batch();q.docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}}
+      await S.fs.doc('leagueIndex/'+L.id).delete();toast('Ligue « '+(L.name||'')+' » supprimée');
+      if(L.id===S.lid)switchLeague('parquet');else{S.myLeagues=(S.myLeagues||[]).filter(x=>x.id!==L.id);document.querySelector('dialog.settings')?.close();render()}}
+    catch(e){btn.disabled=false;btn.textContent='Supprimer définitivement';toast("Suppression impossible : "+(e?.code==='permission-denied'?"tu n'es pas le créateur de cette ligue.":'réessaie.'))}};
+  draw();return box}
 function readOnly(f){const no=()=>Promise.reject({code:'permission-denied'});
   const wd=d=>({id:d.id,path:d.path,get:()=>d.get(),onSnapshot:(...a)=>d.onSnapshot(...a),set:no,update:no,delete:no});
   return{doc:p=>wd(f.doc(p)),collection:c=>{const r=f.collection(c);return{path:c,get:()=>r.get(),onSnapshot:(...a)=>r.onSnapshot(...a),doc:id=>wd(r.doc(id)),add:no}}}}
