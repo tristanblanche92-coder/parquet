@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><clipPath id="r"><rect width="128" height="128"/></clipPath></defs>
+<rect width="128" height="128" fill="#E8853D"/>
+<g clip-path="url(#r)" stroke="#B4501A" stroke-width="2" fill="none"><path d="M0 16H128M0 32H128M0 48H128M0 64H128M0 80H128M0 96H128M0 112H128"/><path d="M30 0V16M90 0V16M10 16V32M66 16V32M114 16V32M44 32V48M100 32V48M20 48V64M76 48V64M56 64V80M110 64V80M32 80V96M88 80V96M14 96V112M70 96V112M120 96V112M46 112V128M100 112V128"/></g>
+<g fill="#D46A2A" opacity=".35"><rect y="32" width="44" height="16"/><rect x="76" y="64" width="34" height="16"/><rect x="32" y="96" width="38" height="16"/></g>
+<g fill="none" stroke="#14161A" stroke-width="5"><path d="M64 0V128"/><circle cx="64" cy="64" r="30"/></g>
+<circle cx="64" cy="64" r="12" fill="#14161A"/><circle cx="64" cy="64" r="6" fill="#F6F4EF"/>
+<g fill="none" stroke="#14161A" stroke-width="5"><path d="M0 34Q30 64 0 94M128 34Q98 64 128 94"/></g></svg>
