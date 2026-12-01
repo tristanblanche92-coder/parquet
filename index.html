@@ -615,6 +615,29 @@ function defaultCompo(k){const ro=roster(k).map(p=>p.id);const pick=Array(5),use
 const autoBusy={};
 async function autoCalc(){for(const[k,d]of Object.entries(S.jr)){const j=n(k);if(!d?.autoAt||autoBusy[j])continue;if(d.at&&n(d.at)>=n(d.autoAt))continue;
   autoBusy[j]=true;try{const{res,compos}=computeJournee(j);const doc=clone(d)||{};delete doc.id;doc.res=res;doc.compos=compos;doc.at=Date.now();await db.doc('journees/j'+j).set(doc);toast('Journée '+j+' calculée automatiquement')}catch(e){}finally{autoBusy[j]=false}}}
+/* Stats des journées : le site les tire lui-même des feuilles de match NBA (season.json, mis à jour chaque heure), chez le commissaire.
+   Une journée est prête quand sa dernière date (heure de New York) est passée et que tous ses matchs ont leur feuille (ou dès le lendemain, si un match manque). */
+let statsBusy=false;
+const nyToday=()=>{const ny=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'}));return isoD(new Date(Date.UTC(ny.getFullYear(),ny.getMonth(),ny.getDate())))};
+const dayAfter=s=>isoD(new Date(Date.parse(s+'T00:00:00Z')+864e5));
+function windowDone(dates,today){const last=dates[dates.length-1];if(!last||last>=today)return false;if(dayAfter(last)<today)return true;
+  return dates.every(d=>(S.season?.[d]||[]).every(g=>g.pv?.length&&g.ph?.length))}
+function seasonLines(dates){const g={};for(const d of dates)for(const x of S.season?.[d]||[])for(const r of[...(x.pv||[]),...(x.ph||[])]){
+  const[id,,min,pts,reb,ast,stl,blk,fgm,fga,tp,tov,pf]=r;if(!(n(min)>0||n(pts)||n(reb)||n(ast)))continue;
+  (g[id]=g[id]||[]).push({date:d,st:{played:true,pts:n(pts),reb:n(reb),ast:n(ast),blk:n(blk),stl:n(stl),tp:n(tp),tov:n(tov),fgm:n(fgm),fga:n(fga),...(n(pf)>=6?{ex:true}:{})}})}
+  for(const k in g)g[k].sort((a,b)=>a.date<b.date?-1:1);return g}
+async function autoStats(){if(statsBusy||S.actAs||!S.jrOk||!S.composOk||!S.players.length)return;const today=nyToday();
+  const todo=[];for(let j=1;j<=NB_J;j++){if(S.jr[j]?.autoAt)continue;const dates=windowDates(j);if(dates.length&&dates[dates.length-1]<today)todo.push([j,dates])}
+  if(!todo.length)return;statsBusy=true;let jn=cur(),cfg=S.cfg;
+  try{if(!S.season||Date.now()-(S.seasonAt||0)>15*60e3){const s=await fetch('season.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);if(s){S.season=s;S.seasonAt=Date.now()}}
+    for(const[j,dates]of todo){if(!S.season||!windowDone(dates,today))continue;const lines=seasonLines(dates),stats={};
+      for(const t of teams()){const ch=compoFor(j,t.k).choice||{};for(const p of roster(t.k)){const g=lines[p.id];if(!g){stats[p.id]={played:false};continue}
+        const pick=g.find(x=>x.date===ch[p.id])||g[0];stats[p.id]={...pick.st,date:pick.date}}}
+      const doc=S.jr[j]?clone(S.jr[j]):{};delete doc.id;Object.assign(doc,{stats,autoAt:Date.now(),autoSrc:'season.json',window:dates});
+      await db.doc('journees/j'+j).set(doc);
+      if(jn===j&&j<NB_J){const nd=windowDates(j+1);cfg={...cfg,journee:j+1,deadline:nd[0]?nd[0]+'T23:00':(cfg.deadline||'')};await db.doc('league/config').set(cfg);jn=j+1}
+      toast('Stats de la journée '+j+' récupérées')}}
+  catch(e){}finally{setTimeout(()=>{statsBusy=false},60e3)}}
 function computeJournee(j){const stats=S.jr[j]?.stats||{},res={},compos={};
   for(const[a,b]of sched(j)){if(!a||!b||!roster(a).length||!roster(b).length)continue;const A=compoFor(j,a),B=compoFor(j,b);compos[a]=A;compos[b]=B;
     const ids=k=>roster(k).map(p=>p.id);const m=E.match({roster:ids(a),compo:A},{roster:ids(b),compo:B},stats,catsOf);
@@ -626,7 +649,7 @@ async function save(ref,data,ok){if(S.spect){toast('Mode spectateur : lecture se
 function openProfile(){if(S.tab!=='accueil')go('accueil');const d=document.getElementById('profil');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});d.querySelector('input')?.focus({preventScroll:true})}}
 const LIGUE=[['recap','Récap'],['resultats','Résultats'],['compo','Compo'],['echanges','Échanges'],['mercato','Free agency'],['classement','Classement']];
 function go(t){S.tab=t;if(LIGUE.some(x=>x[0]===t))S.lastLigue=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
-function render(){if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoCalc();applySales();autoRound();autoLineups();if(!S.cfg.start&&!S.actAs&&!S.startBusy){S.startBusy=true;db.doc('league/config').set({...S.cfg,start:defaultStart()}).catch(()=>{}).finally(()=>{S.startBusy=false})}}if(S.ok&&db&&S.cfg)autoFaDone();app.replaceChildren();document.querySelector('.bnav')?.remove();{const bs=document.querySelector('.brand small');if(bs)bs.textContent=S.league?.name&&S.league.name!=='Parquet'?S.league.name:'Ligue entre amis';const w=document.getElementById('who');w.replaceChildren();if(myTeam()){const js=teamJersey(myTeam(),22);if(js)w.append(js);w.append(tname(myTeam())+(S.spect?' (spectateur)':S.actAs?' (mode test)':''));if(!S.actAs&&S.claims[S.uid]&&db&&S.cfg)w.append(h('button',{type:'button',class:'who-edit',onclick:openProfile},'Modifier mon profil'))}}
+function render(){if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoStats();autoCalc();applySales();autoRound();autoLineups();if(!S.cfg.start&&!S.actAs&&!S.startBusy){S.startBusy=true;db.doc('league/config').set({...S.cfg,start:defaultStart()}).catch(()=>{}).finally(()=>{S.startBusy=false})}}if(S.ok&&db&&S.cfg)autoFaDone();app.replaceChildren();document.querySelector('.bnav')?.remove();{const bs=document.querySelector('.brand small');if(bs)bs.textContent=S.league?.name&&S.league.name!=='Parquet'?S.league.name:'Ligue entre amis';const w=document.getElementById('who');w.replaceChildren();if(myTeam()){const js=teamJersey(myTeam(),22);if(js)w.append(js);w.append(tname(myTeam())+(S.spect?' (spectateur)':S.actAs?' (mode test)':''));if(!S.actAs&&S.claims[S.uid]&&db&&S.cfg)w.append(h('button',{type:'button',class:'who-edit',onclick:openProfile},'Modifier mon profil'))}}
   /* Version claude.ai : la ligue a déménagé sur le site web */
   if(window.claude?.use)app.append(h('a',{class:'move-banner',href:'https://tristanblanche92-coder.github.io/parquet/',target:'_blank',rel:'noopener'},
     h('span',{class:'mb-ico','aria-hidden':'true'},'🏀'),h('span',{},h('strong',{},'Parquet a déménagé !'),h('small',{},'La ligue continue sur le nouveau site : connecte-toi avec Google et clique sur « Reprendre » ton équipe. Ce qui est fait ici n\'y sera plus repris.')),h('span',{class:'mb-go','aria-hidden':'true'},'→')));
@@ -1557,14 +1580,14 @@ async function start(){let user=null;
   pend++;fetch('players.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(a=>{S.cat=(Array.isArray(a)?a:[]).map(p=>({id:p.id,name:p.n,base:p.c,avg:p.a,gp:p.g||0,stats:p.s||null,photo:!!p.e,spr:p.x??null,nba:p.t,rk:p.r||0,pos:p.pos||'',cats:p.k||'GFC',inj:p.i||null}));if(!S.cat.length)toast('Liste des joueurs NBA indisponible');merge();ready()});
   coll('players',d=>{S.dbp=d;merge()});
   coll('claims',d=>{S.claims={};d.forEach(x=>S.claims[x.id]=x)});
-  coll('journees',d=>{S.jr={};d.forEach(x=>{const m=/^j(\d+)$/.exec(x.id);if(m)S.jr[n(m[1])]=x})});
+  coll('journees',d=>{S.jrOk=true;S.jr={};d.forEach(x=>{const m=/^j(\d+)$/.exec(x.id);if(m)S.jr[n(m[1])]=x})});
   coll('trades',d=>{S.trades=d});
   db.collection('lineups').onSnapshot(s=>{S.lineups={};s.docs.forEach(d=>S.lineups[d.id]=d.data());rerender()},()=>{});
   coll('acks',d=>{S.acks=d});
   db.doc('bids/'+S.uid).onSnapshot(s=>{S.bid=s.exists?s.data():null;rerender()},()=>{});
   db.doc('compos/'+S.uid).onSnapshot(s=>{S.compo=s.exists?s.data():null;rerender()},()=>{});
   if(S.owner){db.collection('bids').onSnapshot(s=>{S.bids=s.docs.map(d=>({id:d.id,...d.data()}));rerender()},()=>{});
-    db.collection('compos').onSnapshot(s=>{S.compos=s.docs.map(d=>({id:d.id,...d.data()}));rerender()},()=>{})}}
+    db.collection('compos').onSnapshot(s=>{S.composOk=true;S.compos=s.docs.map(d=>({id:d.id,...d.data()}));rerender()},()=>{})}}
 document.getElementById('menu-btn')?.addEventListener('click',openSettings);
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(PREFS.theme==='auto')applyPrefs()});
 window.addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t&&t!==S.tab){S.tab=t;render()}});
