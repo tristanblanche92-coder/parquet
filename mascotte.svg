@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 340" role="img" aria-label="Mascotte Parquet : un alien gris qui fait tourner un ballon de basket">
+<defs>
+  <radialGradient id="skin" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#C3CAD2"/><stop offset="1" stop-color="#8E98A3"/></radialGradient>
+  <radialGradient id="ball" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#F59A55"/><stop offset="1" stop-color="#C2410C"/></radialGradient>
+  <clipPath id="bc"><circle cx="214" cy="52" r="25"/></clipPath>
+</defs>
+<g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+  <!-- jambes et baskets -->
+  <path d="M80 294V318M140 294V318" stroke-width="14"/><path d="M80 294V318M140 294V318" stroke="#9EA7B1" stroke-width="8"/>
+  <path d="M66 330Q66 316 78 314H88Q100 316 102 326V332H66Z" fill="#F6F4EF" stroke-width="4"/><path d="M66 330H102" stroke="#E8853D" stroke-width="4"/>
+  <path d="M154 330Q154 316 142 314H132Q120 316 118 326V332H154Z" fill="#F6F4EF" stroke-width="4"/><path d="M118 330H154" stroke="#E8853D" stroke-width="4"/>
+  <!-- short -->
+  <path d="M70 258H150L157 298H117L110 280L103 298H63Z" fill="#14161A" stroke-width="4"/>
+  <path d="M74 264L68 294M146 264L152 294" stroke="#E8853D" stroke-width="3"/>
+  <!-- bras gauche, main sur la hanche -->
+  <path d="M80 204Q46 226 54 246Q60 258 74 258" fill="none" stroke-width="14"/>
+  <path d="M80 204Q46 226 54 246Q60 258 74 258" fill="none" stroke="#9EA7B1" stroke-width="8"/>
+  <!-- bras droit levé, ballon sur le doigt -->
+  <path d="M140 204Q190 190 196 140Q200 112 210 96" fill="none" stroke-width="14"/>
+  <path d="M140 204Q190 190 196 140Q200 112 210 96" fill="none" stroke="#9EA7B1" stroke-width="8"/>
+  <circle cx="210" cy="96" r="8" fill="#9EA7B1" stroke-width="4"/>
+  <path d="M212 90L214 78" stroke-width="9"/><path d="M212 90L214 78" stroke="#9EA7B1" stroke-width="4"/>
+  <!-- maillot -->
+  <path d="M78 196Q110 186 142 196L150 262Q110 272 70 262Z" fill="#E8853D" stroke-width="4"/>
+  <path d="M97 191L110 210L123 191" fill="none" stroke-width="4"/>
+  <path d="M80 204L76 258M140 204L144 258" stroke="#B4501A" stroke-width="3" opacity=".8"/>
+  <text x="111" y="248" text-anchor="middle" font-family="'Arial Black','Space Grotesk',Arial,sans-serif" font-weight="900" font-size="28" fill="#14161A" stroke="none">00</text>
+  <!-- cou -->
+  <path d="M103 164L101 194H120L118 164Z" fill="#9EA7B1" stroke-width="4"/>
+  <!-- tête -->
+  <path d="M110 16C168 16 198 50 196 92C194 128 152 160 112 174C70 160 26 128 24 92C22 50 52 16 110 16Z" fill="url(#skin)" stroke-width="5"/>
+  <ellipse cx="78" cy="44" rx="22" ry="9" transform="rotate(-22 78 44)" fill="#FFF" opacity=".4" stroke="none"/>
+  <path d="M92 36Q110 30 128 36M98 46Q110 42 122 46" fill="none" stroke-width="2.5" opacity=".55"/>
+  <!-- yeux -->
+  <path d="M40 86C54 70 94 74 104 102C92 120 56 118 40 86Z" fill="#14161A" stroke-width="3"/>
+  <path d="M182 84C166 66 124 72 116 102C128 122 166 118 182 84Z" fill="#14161A" stroke-width="3"/>
+  <circle cx="80" cy="90" r="7" fill="#FFF" stroke="none"/><circle cx="91" cy="103" r="2.8" fill="#FFF" stroke="none"/>
+  <circle cx="141" cy="89" r="8" fill="#FFF" stroke="none"/><circle cx="130" cy="104" r="3" fill="#FFF" stroke="none"/>
+  <path d="M52 120Q72 130 94 122M126 122Q150 132 170 118" fill="none" stroke-width="2.5" opacity=".7"/>
+  <!-- nez et bouche -->
+  <circle cx="106" cy="130" r="1.8" fill="#14161A"/><circle cx="115" cy="130" r="1.8" fill="#14161A"/>
+  <path d="M84 142Q114 166 142 136Q118 152 84 142Z" fill="#14161A" stroke-width="3.5"/>
+  <path d="M120 147L123 153L128 146" fill="#FFF" stroke-width="1.5"/>
+  <!-- ballon qui tourne -->
+  <circle cx="214" cy="52" r="25" fill="url(#ball)" stroke-width="4"/>
+  <g clip-path="url(#bc)" fill="none" stroke-width="3"><path d="M214 24V80M186 52H242M197 30Q209 52 197 74M231 30Q219 52 231 74"/></g>
+  <path d="M204 38Q210 32 218 31" fill="none" stroke="#FFF" stroke-width="3" opacity=".45"/>
+  <path d="M178 40Q176 24 192 16M250 64Q252 80 236 88" fill="none" stroke="#E8853D" stroke-width="3.5"/>
+  <path d="M174 54Q170 46 172 40M254 50Q258 58 256 64" fill="none" stroke-width="2.5" opacity=".6"/>
+</g>
+</svg>
