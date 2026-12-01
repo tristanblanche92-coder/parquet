@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parquet – Tests du moteur</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F4EF,#121316);--ink:light-dark(#14161A,#F2F1EC);--mut:light-dark(#5B5F66,#A9ADB4);--line:light-dark(#E6E2D8,#2C2F35);--good:light-dark(#166534,#4ADE80);--bad:light-dark(#B91C1C,#F87171)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:24px max(16px,4vw)}
+h1{font-size:24px;margin:0 0 6px}.sum{font-weight:700;margin:0 0 16px}
+li{list-style:none;padding:6px 0;border-bottom:1px solid var(--line)}ul{padding:0}
+.ok{color:var(--good)}.ko{color:var(--bad)}.d{color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap"><h1>Tests du moteur de calcul</h1><p class="sum" id="sum">Exécution…</p><ul id="list"></ul></div>
+<script src="config.js"></script>
+<script src="engine.js"></script>
+<script src="engine.test.js"></script>
+<script>
+const r=window.PARQUET_TESTS||[],ok=r.filter(x=>x.ok).length,sum=document.getElementById('sum'),list=document.getElementById('list');
+sum.textContent=ok+' / '+r.length+' tests réussis';sum.className='sum '+(ok===r.length?'ok':'ko');
+for(const x of r){const li=document.createElement('li');const s=document.createElement('span');s.className=x.ok?'ok':'ko';s.textContent=(x.ok?'✓ ':'✗ ')+x.name;li.append(s);
+  if(!x.ok){const d=document.createElement('div');d.className='d';d.textContent=x.detail;li.append(d)}list.append(li)}
+</script>
+</body>
+</html>

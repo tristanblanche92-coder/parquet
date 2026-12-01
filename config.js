@@ -1,0 +1,95 @@
+// @ts-check
+/**
+ * Parquet — réglages du jeu, à un seul endroit.
+ * Toute valeur du règlement (budget, barème, bonus, cotes, calendrier) se change ici et nulle part ailleurs.
+ * Les valeurs marquées « à valider » dans le règlement sont des propositions de départ.
+ */
+
+/** @typedef {[seuil: number, points: number][]} Paliers */
+
+/**
+ * @typedef {Object} ParquetConfig
+ * @property {number} budget              Plafond salarial par équipe (M$)
+ * @property {number} minRoster           Nombre minimum de joueurs par effectif
+ * @property {number} bonusPerSeason      Bonus par manager sur la saison (60 % des matchs, arrondi à l'inférieur)
+ * @property {number} journees            Nombre de journées (aller-retour, ligue de 6)
+ * @property {number} starters            Nombre de titulaires qui marquent
+ * @property {number} maxTacticalSubs     Remplacements tactiques autorisés
+ * @property {('G'|'F'|'C')[]} slots      Cases de la compo : G = arrière, F = ailier, C = pivot
+ * @property {Record<'G'|'F'|'C', string>} slotLabels
+ * @property {{ reb: Paliers, ast: Paliers, blk: Paliers, stl: Paliers, tp: Paliers }} tiers  Bonus par paliers (seul le plus haut compte)
+ * @property {Paliers} turnoverMalus      Malus pertes de balle
+ * @property {number} tripleDouble        Bonus triple-double
+ * @property {{ minAttempts: number, maxPct: number, malus: number }} shooting  Malus adresse
+ * @property {number} ejectionMalus       Malus exclusion
+ * @property {number} donkeyMalus         Effet du bonus Donkey
+ * @property {number} tieBreakBonus       Point donné au vainqueur de la prolongation au banc
+ * @property {number} tradeTolerance      Écart de salaires toléré dans un échange (0.1 = 10 %)
+ * @property {number} maxSales            Joueurs revendables par équipe sur la saison
+ * @property {{ coef: number, min: number, max: number, rookie: [dernierChoix: number, cote: number][] }} cote
+ * @property {string[]} bonus             Noms des bonus
+ * @property {Record<string, string>} bonusText
+ * @property {[string, string][]} subStats  Stats possibles pour un remplacement tactique
+ * @property {[number, number][][]} rounds  Calendrier aller (5 journées, indices d'équipes) ; le retour inverse domicile/extérieur
+ */
+
+/** @type {Readonly<ParquetConfig>} */
+const PARQUET_CONFIG = Object.freeze({
+  budget: 165,
+  minRoster: 10,
+  bonusPerSeason: 6,
+  journees: 10,
+  starters: 5,
+  maxTacticalSubs: 5,
+  slots: ['G', 'G', 'F', 'F', 'C'],
+  slotLabels: { G: 'Arrière', F: 'Ailier', C: 'Pivot' },
+  tiers: {
+    reb: [[10, 2], [15, 4], [20, 6], [25, 8], [30, 15]],
+    ast: [[10, 3], [15, 6], [20, 10], [25, 15], [30, 20]],
+    blk: [[3, 2], [5, 6], [10, 12]],
+    stl: [[3, 2], [5, 6], [8, 10]],
+    tp: [[5, 2], [8, 5], [10, 10]],
+  },
+  turnoverMalus: [[5, 3], [8, 10]],
+  tripleDouble: 5,
+  shooting: { minAttempts: 12, maxPct: 0.35, malus: 5 },
+  ejectionMalus: 10,
+  donkeyMalus: 10,
+  tieBreakBonus: 1,
+  // Échanges : la masse salariale donnée et reçue doit être équivalente, écart max 10 % du plus gros des deux côtés
+  tradeTolerance: 0.1,
+  // Ventes : nombre maximum de joueurs qu'une équipe peut revendre sur la saison (salaire rendu, joueur libre)
+  maxSales: 3,
+  cote: {
+    coef: 0.032, min: 1, max: 40,
+    // Rookies : cote selon le rang à la draft (choix 1 à 4 : 12 M$, etc.) ; au-delà du dernier seuil : min
+    rookie: [[4, 12], [10, 7], [20, 4], [30, 2]],
+  },
+  bonus: ['Paul', 'Euro Step', 'Wilt Chamberlain', 'Donkey', 'Coach Thibs', 'No no no'],
+  bonusText: {
+    'Paul': 'La performance du meilleur joueur adverse est annulée.',
+    'Euro Step': 'Un remplaçant choisi compte en plus des 5 titulaires.',
+    'Wilt Chamberlain': "Le score d'un joueur choisi est doublé.",
+    'Donkey': "−10 points pour l'adversaire.",
+    'Coach Thibs': "Annule les remplacements tactiques de l'adversaire.",
+    'No no no': "Le bonus de l'adversaire se retourne contre lui.",
+  },
+  // Nom affiché (les clés internes restent inchangées pour ne pas casser les compos déjà enregistrées)
+  bonusName: { 'Paul': 'Pas comme eux', 'No no no': 'Not in my house' },
+  bonusFlavor: {
+    'Paul': 'Un joueur « différent » rejoint ton équipe et vient la renforcer.',
+    'Euro Step': "Ton 6e homme réussit ses appuis décalés et s'ajoute à ton 5.",
+    'Wilt Chamberlain': 'Un colosse sorti des années 60 débarque pour salir la feuille de stats.',
+    'Donkey': "Podcast, coups de poing et sénilité : le joueur d'en face pète les plombs, exclusion !",
+    'Coach Thibs': "Le coach d'en face se transforme en pingouin ! Une rotation serrée, que ça de vrai !",
+    'No no no': 'Un grand monsieur à la voix grave fait signe que ce sera non.',
+  },
+  subStats: [['pts', 'points'], ['reb', 'rebonds'], ['ast', 'passes'], ['blk', 'contres'], ['stl', 'interceptions'], ['tp', 'paniers à 3 pts']],
+  rounds: [
+    [[0, 5], [1, 4], [2, 3]], [[0, 4], [5, 3], [1, 2]], [[0, 3], [4, 2], [5, 1]],
+    [[0, 2], [3, 1], [4, 5]], [[0, 1], [2, 5], [3, 4]],
+  ],
+});
+
+if (typeof window !== 'undefined') /** @type {any} */ (window).PARQUET_CONFIG = PARQUET_CONFIG;
+if (typeof module !== 'undefined') module.exports = PARQUET_CONFIG;
