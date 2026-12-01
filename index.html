@@ -1488,7 +1488,7 @@ async function openLeague(f,u){const qs=new URLSearchParams(location.search);let
   S.owner=lid==='parquet'?(isRootAdmin()||S.league.owner===u.uid):S.league.owner===u.uid;
   /* Ligue historique : l'annuaire est créé par le commissaire, et chaque joueur qui y a une équipe s'y inscrit */
   if(lid==='parquet'){f.collection('claims').get().then(async cs=>{const uids=cs.docs.filter(d=>!d.data().migrated&&!d.id.startsWith('demo-')).map(d=>d.id);
-    if(!L?.exists&&isRootAdmin()){const doc={name:'Parquet',owner:u.uid,members:[...new Set([u.uid,...uids])],createdAt:Date.now()};await f.doc('leagueIndex/parquet').set(doc);S.league={id:'parquet',...doc};loadMyLeagues()}
+    if(!L?.exists&&isRootAdmin()){const all=[...new Set([u.uid,...uids])];await f.doc('leagueIndex/parquet').set({name:'Parquet',owner:u.uid,members:[u.uid],createdAt:Date.now()});await f.doc('leagueIndex/parquet').update({members:all});const doc={name:'Parquet',owner:u.uid,members:all};S.league={id:'parquet',...doc};loadMyLeagues()}
     else if(L?.exists&&uids.includes(u.uid)&&!(S.league.members||[]).includes(u.uid))await f.doc('leagueIndex/parquet').update({members:firebase.firestore.FieldValue.arrayUnion(u.uid)}).catch(()=>{})}).catch(()=>{})}
   loadMyLeagues();
   return lid==='parquet'?f:scoped(f,'leagues/'+lid+'/')}
