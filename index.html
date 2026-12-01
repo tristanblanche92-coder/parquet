@@ -67,9 +67,9 @@ th{font-size:12px;color:var(--mut)}th:first-child,td:first-child{text-align:left
 .av img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
 .sil{display:block;color:var(--ink)}.sil svg{width:100%;height:100%;display:block}
 .sh-top .ph .sil{color:#F2EDE3}
-.sil.fp{position:relative}.sil.fp>*{position:absolute;inset:0;width:100%;height:100%;display:block}
-.av:has(.sil.fp),.sh-top .ph:has(.sil.fp){background:#CFCAC0}
-.sil.fp i{background:#141518;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
+.av:has(.sil.bust),.sh-top .ph:has(.sil.bust){background:light-dark(#D9D4CA,#C9C3B8);overflow:hidden;place-items:end center}
+.av .sil.bust{width:100%!important;height:100%!important;transform:translateY(4%)}.sh-top .ph .sil.bust{width:100%!important;height:100%!important;transform:translateY(3%)}
+.sil.bust svg{display:block}
 .credit{margin-top:28px;font-size:12px;color:var(--mut);text-align:center}
 .pbtn{display:flex;align-items:center;gap:12px;background:none;border:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px}
 .pbtn:hover strong{color:var(--acc)}
@@ -406,7 +406,6 @@ dialog.reveal::backdrop{background:rgba(10,11,13,.72)}
 <div class="wrap">
   <header class="topbar"><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="lgc"><circle cx="32" cy="32" r="27"/></clipPath></defs><circle cx="32" cy="32" r="29" fill="#14161A"/><circle cx="32" cy="32" r="27" fill="#E8853D"/><g clip-path="url(#lgc)" stroke="#B4501A" stroke-width="1.6" fill="none"><path d="M0 16H64M0 26H64M0 36H64M0 46H64M0 56H64"/><path d="M14 6V16M40 16V26M22 26V36M48 36V46M30 46V56M10 56V64M52 6V16"/></g><g fill="none" stroke="#14161A" stroke-width="3" stroke-linecap="round"><path d="M32 5V59M5 32H59"/><path d="M14 11Q26 32 14 53M50 11Q38 32 50 53"/></g></svg><span>PARQUET<small>Ligue test entre amis</small></span></div><span class="top-r"><span id="who"></span><button type="button" id="menu-btn" class="menu-btn" aria-label="Menu et paramètres" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></span></header>
   <div id="app"><p class="muted">Chargement de la ligue…</p></div>
-  <p class="credit">Silhouettes de joueurs : designed by Freepik (freepik.com)</p>
 </div>
 <script src="config.js"></script>
 <script src="firebase-config.js"></script>
@@ -748,16 +747,24 @@ const SIL={
    body:'<circle cx="37.5" cy="18.5" r="4.3" stroke="none"/><path d="M32.5 22.5Q38 21 42.5 25L33 38.5L28 36Z" stroke-width="1"/><path d="M28 34L35.5 37L33.5 44.5L27 44.5L24 39Z" stroke-width="1"/><circle cx="18" cy="27" r="2" stroke="none"/><ellipse cx="10.5" cy="43" rx="3.6" ry="1.7" transform="rotate(-25 10.5 43)" stroke="none"/><ellipse cx="23.5" cy="60.5" rx="3.6" ry="1.7" stroke="none"/>',
    extra:'<path d="M44 9h17" stroke="var(--acc)" stroke-width="2.4" fill="none"/><path d="M46 10l2 7M52.5 10v7M59 10l-2 7M47 14h11" stroke="var(--acc)" stroke-width="1.2" fill="none" opacity=".8"/>'+BALL(51,10)})};
 const mainCat=p=>({PG:'G',SG:'G',G:'G',SF:'F',PF:'F',F:'F',C:'C'})[p.pos]||(p.cats||'F')[0];
-/* Silhouettes du pack Freepik (licence gratuite, crédit en pied de page) : 2 poses par poste, alternées selon le joueur */
-const SIL_IMG={C:['c1','c1'],F:['c2','c2'],G:['g1','g1']};
+/* Portrait de joueur maison : buste noir (tête + haut des épaules) qui porte le haut d'un maillot générique
+   aux couleurs de son équipe NBA (couleur principale + liseré de la couleur secondaire) */
 const hashId=s=>[...(s||'')].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
-function silhouette(p,size){const k=SIL_IMG[mainCat(p)]||SIL_IMG.F;const f=k[hashId(p.id)%2];
-  const s=h('span',{class:'sil fp',style:'width:'+size+'px;height:'+size+'px'});
-  s.append(h('i',{style:'-webkit-mask-image:url(sil/'+f+'.png);mask-image:url(sil/'+f+'.png)'}),h('img',{src:'sil/'+f+'-b.png',alt:'',loading:'lazy'}));return s}
+function silhouette(p,size){const c=NBA_COL[p?.nba]||['#5B5F66','#A9ADB4'];const [j,t]=c;
+  const s=h('span',{class:'sil bust',style:'width:'+size+'px;height:'+size+'px'});
+  s.innerHTML='<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">'+
+    '<path d="M1 64C2 47 10 40.5 20 38.5L27 37h10l7 1.5C54 40.5 62 47 63 64Z" fill="#141518"/>'+
+    '<path d="M27.5 27h9v11h-9z" fill="#141518"/>'+
+    '<ellipse cx="32" cy="18.5" rx="9" ry="11" fill="#141518"/>'+
+    '<path d="M14 64L16.5 43.5Q17.5 38.8 23 37.6Q32 49 41 37.6Q46.5 38.8 47.5 43.5L50 64Z" fill="'+j+'"/>'+
+    '<path d="M23 37.6Q32 49 41 37.6" fill="none" stroke="'+t+'" stroke-width="3" stroke-linecap="round"/>'+
+    '<path d="M16.5 43.5Q17.5 38.8 23 37.6M47.5 43.5Q46.5 38.8 41 37.6" fill="none" stroke="'+t+'" stroke-width="2.6" stroke-linecap="round"/>'+
+    '<path d="M14 64L16.5 43.5M50 64L47.5 43.5" fill="none" stroke="'+t+'" stroke-width="2" opacity=".9"/></svg>';
+  return s}
 const initials=nm=>(nm||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 const SPR_N=14,SPR_W=280,SPR_H=203;
 function spriteEl(p,w,cls){const hh=Math.round(w*SPR_H/SPR_W);return h('span',{class:cls||'',role:'img','aria-label':'Photo de '+p.name,style:'display:block;width:'+w+'px;height:'+hh+'px;background:url(photos/extra.png) no-repeat;background-size:'+(w*SPR_N)+'px '+hh+'px;background-position:-'+(p.spr*w)+'px 0'})}
-function avatar(p){const box=h('span',{class:'av','aria-hidden':'true'});if(p.spr!=null){const s=spriteEl(p,64);s.style.marginTop='8px';s.style.flex='none';box.append(s);return box}if(p.photo){const im=h('img',{src:'photos/'+p.id+'.png',alt:'',loading:'lazy'});im.addEventListener('error',()=>{box.replaceChildren(silhouette(p,40))});box.append(im)}else box.append(silhouette(p,40));return box}
+function avatar(p){const box=h('span',{class:'av av-bust','aria-hidden':'true'});box.append(silhouette(p,40));return box}
 const fmt=v=>v==null?'–':String(v).replace('.',',');
 function openPlayer(id){const p=pl(id);if(!p)return;document.querySelector('dialog.sheet')?.remove();
   const st=p.stats;const own=p.owner?('Appartient à '+tname(p.owner)+' · salaire '+p.salary+' M$'):'Joueur libre';const il=injLabel(p);
@@ -1335,7 +1342,7 @@ function openSettings(){document.querySelector('dialog.settings')?.remove();cons
         h('div',{class:'set-btns'},h('button',{type:'button',class:'sec',onclick:()=>{close();setTimeout(()=>go('regles'),250)}},'Règles du jeu'),
           h('a',{class:'sec set-link',href:'https://github.com/tristanblanche92-coder/parquet',target:'_blank',rel:'noopener'},'Code source'),
           h('a',{class:'sec set-link',href:'https://github.com/tristanblanche92-coder/parquet/issues/new',target:'_blank',rel:'noopener'},'Signaler un problème')),
-        h('p',{class:'small muted'},'Parquet · ligue fantasy NBA entre amis. Stats : basketball-reference.com. Silhouettes : Freepik. Composants d\'interface inspirés de 21st.dev.'))));
+        h('p',{class:'small muted'},'Parquet · ligue fantasy NBA entre amis. Stats : basketball-reference.com. Composants d\'interface inspirés de 21st.dev.'))));
   /* Poignée : glisser vers le bas pour fermer (téléphone) */
   const grab=d.querySelector('.set-grab');let y0=null;grab.addEventListener('pointerdown',e=>{y0=e.clientY;grab.setPointerCapture(e.pointerId)});
   grab.addEventListener('pointermove',e=>{if(y0==null)return;const dy=Math.max(0,e.clientY-y0);d.style.transform='translateY('+dy+'px)'});
