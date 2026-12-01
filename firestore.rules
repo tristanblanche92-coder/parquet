@@ -7,7 +7,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.uid in ['ADMIN_UID']; }
+    function isAdmin() { return signedIn() && request.auth.uid in ['nqrlZJaVdyOoJotP5ePX4iAgR9Y2']; }
     function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
 
     // Données communes : lecture pour les connectés, écriture pour le commissaire

@@ -9,4 +9,4 @@ window.FIREBASE_CONFIG = {
   appId: '1:411136762091:web:f233ab4b26807b18e71eae',
 };
 // Commissaire(s) : identifiants Firebase des comptes qui voient toutes les offres et compos (même liste que dans firestore.rules)
-window.PARQUET_ADMINS = [];
+window.PARQUET_ADMINS = ['nqrlZJaVdyOoJotP5ePX4iAgR9Y2'];
