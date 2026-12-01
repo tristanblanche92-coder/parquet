@@ -205,6 +205,7 @@ dialog.settings::backdrop{background:rgba(10,11,13,.55);backdrop-filter:blur(2px
 .invite-box{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--acc2);border:1px solid var(--accline)}.invite-box code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
 .league-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.15)}
 .lc-jersey{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.fin-card{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--card))}.fin-card strong{color:var(--good)}
 .lc-logo{flex:none;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,.18);line-height:0}.lc-logo .lg-logo{border-radius:16px}
 .lc-name{font:700 24px/1.1 'Space Grotesk',sans-serif !important;letter-spacing:-.02em;color:var(--ink);overflow-wrap:anywhere}.league-card.cur .lc-name{color:var(--acc)}
 .lc-tags{display:flex;gap:6px;flex-wrap:wrap}.lc-tags:empty{display:none}
@@ -989,12 +990,12 @@ const teamReady=k=>roster(k).length>=MIN_ROSTER&&(faDone(k)||!S.cfg?.mercatoOpen
 const readyTeams=()=>teams().filter(t=>teamReady(t.k));
 const compoOpen=()=>!!S.cfg?.compoOpen||readyTeams().length===teams().length;
 const COURT_SVG='<svg viewBox="0 0 500 470" preserveAspectRatio="none"><g fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="496" height="466" rx="10"/><path d="M190 2a60 60 0 0 0 120 0"/><rect x="170" y="280" width="160" height="188" fill="var(--paint)"/><circle cx="250" cy="280" r="60"/><path d="M30 468V353A230 230 0 0 1 470 353V468"/><path d="M220 446h60" stroke-width="5"/><circle cx="250" cy="430" r="10" stroke="var(--acc)" stroke-width="4"/><path d="M210 430a40 40 0 0 0 80 0"/></g></svg>';
-function vCompo(){const me=myTeam(),j=cur(),ro=roster(me),lk=locked()&&!S.owner;const cd=myCompoDoc();const c=clone(cd?.j?.[j])||{st:[],bench:[],subs:[],choice:{},bonus:'',bp:''};
+function vCompo(){const me=myTeam(),j=cur(),ro=roster(me);const cd=myCompoDoc();const fin=!!cd?.j?.[j]?.final,lk=(locked()&&!S.owner)||fin;const c=clone(cd?.j?.[j])||{st:[],bench:[],subs:[],choice:{},bonus:'',bp:''};
   if(!compoOpen()){const rt=readyTeams();
     return h('div',{},h('h1',{},'Tactique'),h('div',{class:'card warn'},h('strong',{},'Les compos ouvrent quand tout le monde a terminé sa free agency.'),h('p',{class:'small',style:'margin:6px 0 0'},rt.length+' équipe(s) sur '+teams().length+' ont terminé : '+(teams().map(t=>tname(t.k)+(teamReady(t.k)?' ✓':roster(t.k).length<MIN_ROSTER?' ('+roster(t.k).length+'/'+MIN_ROSTER+' joueurs)':' (en cours)')).join(' · ')))),
       h('h2',{},'Mon effectif'),ro.length?h('div',{class:'card'},ro.map(p=>h('div',{class:'line',style:'align-items:center'},h('span',{},pbtn(p,h('span',{class:'small muted',style:'display:block'},posLabel(p)+(p.avg!=null?' · score moyen '+p.avg:'')))),h('span',{class:'num'},p.salary+' M$')))):h('p',{class:'muted'},'Aucun joueur pour l\'instant.'),
       h('button',{type:'button',class:'link',onclick:()=>go('mercato')},'Aller à la free agency'))}
-  const box=h('div',{},h('h1',{},'Tactique · journée '+j),h('p',{class:'muted'},(j%2?'Matchs NBA du lundi au mercredi.':'Matchs NBA du jeudi au dimanche.')+' Seuls les 5 titulaires marquent.'),(()=>{const wd=windowDates(j);return wd.length?h('p',{class:'small',style:'margin-top:-6px'},h('strong',{},'Fenêtre de la journée : '),dLabel(wd[0])+' → '+dLabel(wd[wd.length-1])+' (dates américaines). Pour chaque titulaire, choisis le match qui compte s\'il en joue plusieurs.'):null})(),lk?h('div',{class:'card warn'},h('strong',{},'Heure limite passée : compo verrouillée.')):null);
+  const box=h('div',{},h('h1',{},'Tactique · journée '+j),h('p',{class:'muted'},(j%2?'Matchs NBA du lundi au mercredi.':'Matchs NBA du jeudi au dimanche.')+' Seuls les 5 titulaires marquent.'),(()=>{const wd=windowDates(j);return wd.length?h('p',{class:'small',style:'margin-top:-6px'},h('strong',{},'Fenêtre de la journée : '),dLabel(wd[0])+' → '+dLabel(wd[wd.length-1])+' (dates américaines). Pour chaque titulaire, choisis le match qui compte s\'il en joue plusieurs.'):null})(),fin?h('div',{class:'card fin-card'},h('strong',{},'✓ Tactique validée pour la journée '+j),h('p',{class:'small',style:'margin:4px 0 0'},j<NB_J?'Elle ne peut plus être modifiée : tu pourras préparer ta tactique de la journée '+(j+1)+' dès qu\'elle commencera.':'Elle ne peut plus être modifiée.')):lk?h('div',{class:'card warn'},h('strong',{},'Heure limite passée : tactique verrouillée.')):null);
   if(ro.length<5){box.append(h('div',{class:'card'},h('p',{style:'margin:0'},'Il te faut au moins 5 joueurs dans ton effectif.'),h('button',{type:'button',class:'link',onclick:()=>go('mercato')},'Aller à la free agency')));return box}
   const slotName=i=>SLOT_LBL[SLOTS[i]]+(SLOTS[i]==='C'?'':' '+(i%2+1));
   /* Ce qui est déjà validé (enregistré) : la compo de la journée si elle existe, sinon le brouillon validé case par case (drafts, ignoré par le calcul) */
@@ -1088,13 +1089,20 @@ function vCompo(){const me=myTeam(),j=cur(),ro=roster(me),lk=locked()&&!S.owner;
     b?bonusIcon(b,40):h('span',{class:'bico',style:'width:40px;height:40px;display:grid;place-items:center;font:700 20px Space Grotesk,sans-serif;color:var(--mut)'},'–'),h('span',{},h('strong',{},b?BN(b):'Aucun bonus'),b&&BONUS_FLAV[b]?h('em',{class:'bflav'},BONUS_FLAV[b]):'',h('small',{},b?BONUS_TXT[b]:'Garde tes bonus pour plus tard.')))));
   drawCards();
   box.append(h('h2',{},'Bonus ('+(BONUS_N-usedB)+' restants)'),h('div',{class:'card'},bo,grid,bpWrap));drawBench();
-  box.append(h('div',{style:'margin-top:16px'},h('button',{type:'button',class:'pri',disabled:lk,onclick:()=>{
-    const ids=st.map(s=>s.value);if(ids.some(v=>!v)||new Set(ids).size<5)return toast('Choisis 5 titulaires différents');if(locked()&&!S.owner)return toast('Heure limite passée');
+  /* Valider la tactique : définitif jusqu'à la journée suivante (demande une confirmation) */
+  const finBox=h('div',{style:'margin-top:16px'});
+  const askFin=()=>{const ids=st.map(s=>s.value);if(ids.some(v=>!v)||new Set(ids).size<5)return toast('Choisis 5 titulaires différents');
+    finBox.replaceChildren(h('div',{class:'card warn'},h('strong',{},'Valider ta tactique pour la journée '+j+' ?'),h('p',{class:'small',style:'margin:6px 0 10px'},'Une fois validée, tu ne pourras plus la modifier'+(j<NB_J?' avant la journée '+(j+1):'')+' : titulaires, matchs, banc, remplacements et bonus.'),
+      h('div',{class:'row',style:'justify-content:flex-start;gap:8px'},h('button',{type:'button',class:'pri',onclick:doFin},'Oui, valider'),h('button',{type:'button',class:'sec',onclick:drawFin},'Annuler'))))};
+  const drawFin=()=>finBox.replaceChildren(fin?h('span',{}):h('button',{type:'button',class:'pri',disabled:lk,onclick:askFin},'Valider ma tactique'));
+  const doFin=()=>{
+    const ids=st.map(s=>s.value);if(ids.some(v=>!v)||new Set(ids).size<5)return toast('Choisis 5 titulaires différents');if((locked()&&!S.owner)||fin)return toast('Tactique verrouillée');
     const choice={};ids.forEach((id,i)=>{if(ch[i].value.trim())choice[id]=ch[i].value.trim().slice(0,30)});
     const sb=subs.map(s=>({o:s.o.value,s:s.s.value,v:n(s.v.value),i:s.i.value})).filter(s=>s.o&&s.i&&s.v>0);
     const bad=sb.find(s=>!canPlay(s.i,SLOTS[ids.indexOf(s.o)]));if(bad)return toast(pname(bad.i)+' ne peut pas remplacer '+pname(bad.o)+' : pas au poste de '+SLOT_LBL[SLOTS[ids.indexOf(bad.o)]].toLowerCase());
-    const all=clone(cd?.j)||{};all[j]={st:ids,bench,subs:sb,choice,bonus:bo.value,bp:(bo.value==='Euro Step'||bo.value==='Wilt Chamberlain')?bp.value:'',at:Date.now()};
-    save(db.doc('compos/'+myKey()),{team:me,j:all,drafts:{...(cd?.drafts||{}),[j]:{st:ids,choice,at:Date.now()}}},'Compo enregistrée')}},'Enregistrer ma compo')));return box}
+    const all=clone(cd?.j)||{};all[j]={st:ids,bench,subs:sb,choice,bonus:bo.value,bp:(bo.value==='Euro Step'||bo.value==='Wilt Chamberlain')?bp.value:'',at:Date.now(),final:true};
+    save(db.doc('compos/'+myKey()),{team:me,j:all,drafts:{...(cd?.drafts||{}),[j]:{st:ids,choice,at:Date.now()}}},'Tactique validée pour la journée '+j)};
+  drawFin();box.append(finBox);return box}
 
 /* ---------- Échanges ---------- */
 const isAcked=id=>S.acks.some(a=>(a.ok||[]).includes(id));
