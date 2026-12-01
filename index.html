@@ -205,6 +205,11 @@ dialog.settings::backdrop{background:rgba(10,11,13,.55);backdrop-filter:blur(2px
 .lc-status{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;margin-top:2px}.lc-status.live{color:var(--bad)}
 .lc-go{font-size:22px;font-weight:700;color:var(--acc)}
 .soon-card{display:flex;flex-direction:column;gap:4px;border-style:dashed}
+/* Classement des joueurs : sélecteur de catégorie défilant sur petit écran */
+.pl-cats{overflow-x:auto;margin-top:6px;scrollbar-width:none}.pl-cats::-webkit-scrollbar{display:none}
+.pl-cats .seg{width:max-content;min-width:100%}.pl-cats .seg button{flex:none;padding:0 12px;white-space:nowrap}
+.pl-list .av{width:38px;height:38px}.pl-name{padding:0;min-height:0;text-align:left;color:inherit;font-weight:700;font-size:15px}
+.pl-empty{justify-content:center;text-align:center}
 /* Sous-onglets de « Ma ligue » : bande plus discrète sous la barre principale, liée à l'onglet actif */
 nav.tabs.subtabs{margin:-12px 0 20px;padding:4px;border-radius:0 0 18px 18px;background:var(--card);border-top:none}
 nav.tabs.subtabs button{height:34px;font-size:13px;padding:0 12px}
@@ -1176,7 +1181,31 @@ function vClassement(){const me=myTeam();const st=standings();const played=Math.
       h('div',{class:'podium'},pod),
       h('ol',{class:'lb-list'},st.map((t,i)=>h('li',{class:t.k===me?'me':null},h('span',{class:'lb-rank num'},String(i+1)),teamAv(t.k,'pod-av sm'),
         h('span',{class:'lb-name'},h('strong',{},tname(t.k)+(t.k===me?' (toi)':'')),clubOf(t.k)?h('small',{},abbrOf(t.k)+' · '+mgr(t.k)+' · '+stadeOf(t.k)):null,h('small',{},t.j+' J · '+t.v+' V – '+t.d+' D · '+t.pf+' pour, '+t.pa+' contre')),h('span',{class:'lb-val'},h('b',{class:'num'},t.v+' V'),h('small',{},diff(t))))))),
-    h('p',{class:'small muted'},'Au nombre de victoires, comme en NBA, puis à la différence de points.'))}
+    h('p',{class:'small muted'},'Au nombre de victoires, comme en NBA, puis à la différence de points.'),
+    playersBoard(me))}
+/* Classement des joueurs de la ligue : uniquement les matchs qui ont compté chez nous (le joueur a marqué pour son équipe une journée :
+   titulaire, remplaçant entré ou Euro Step), avec les stats du match retenu ; un absent non remplacé ne compte pas */
+const PL_CATS=[['pts','Marqueurs','pts'],['ast','Passeurs','pd'],['reb','Rebondeurs','reb'],['stl','Intercepteurs','int'],['blk','Contreurs','ctr'],['tp','3 points','3pts'],['sc','Score fantasy','pts fantasy']];
+function leagueStats(){const agg={};
+  for(let j=1;j<=NB_J;j++){const d=S.jr[j];if(!d?.res)continue;
+    for(const[k,r]of Object.entries(d.res))for(const l of r.lines||[]){if(l.r==='abs')continue;const st=d.stats?.[l.p];if(!st?.played)continue;
+      const a=agg[l.p]||(agg[l.p]={p:l.p,team:k,g:0,pts:0,ast:0,reb:0,stl:0,blk:0,tp:0,sc:0});a.team=k;a.g++;
+      for(const c of['pts','ast','reb','stl','blk','tp'])a[c]+=n(st[c]);a.sc+=n(l.s)}}
+  return Object.values(agg)}
+function playersBoard(me){S.plCat=S.plCat||'pts';S.plMode=S.plMode||'tot';const all=leagueStats();const list=h('ol',{class:'lb-list pl-list'});
+  const draw=()=>{const[c,,u]=PL_CATS.find(x=>x[0]===S.plCat);const val=a=>S.plMode==='avg'?a[c]/a.g:a[c];
+    const rows=all.filter(a=>a.g>0).sort((x,y)=>val(y)-val(x)||y.g-x.g).slice(0,10);
+    list.replaceChildren(...(rows.length?rows.map((a,i)=>{const p=pl(a.p);const v=val(a);
+      return h('li',{class:a.team===me?'me':null},h('span',{class:'lb-rank num'},String(i+1)),p?avatar(p):h('span',{class:'av'}),
+        h('span',{class:'lb-name'},p?h('button',{type:'button',class:'link pl-name',onclick:()=>openPlayer(p.id)},p.name):h('strong',{},pname(a.p)),h('small',{},tname(a.team)+(a.team===me?' (toi)':'')+' · '+a.g+' match'+(a.g>1?'s':'')+' joué'+(a.g>1?'s':'')+' chez nous')),
+        h('span',{class:'lb-val'},h('b',{class:'num'},S.plMode==='avg'?fmt(Math.round(v*10)/10):String(v)),h('small',{},S.plMode==='avg'?u+' / match':u)))})
+      :[h('li',{class:'pl-empty'},h('span',{class:'small muted'},'Aucune journée calculée pour l\'instant : le classement des joueurs se remplit dès que la première journée de la ligue est jouée.'))]))};
+  draw();
+  return h('div',{class:'card lb',style:'margin-top:18px'},h('div',{class:'lb-head'},h('div',{},h('h3',{style:'margin:0;font-size:20px'},'Classement des joueurs'),
+      h('p',{class:'muted',style:'margin:2px 0 0'},'Seulement les matchs joués dans la ligue, quand le joueur a compté pour son équipe.'))),
+    h('div',{class:'pl-cats'},seg(PL_CATS.map(([k,l])=>[k,l]),S.plCat,v=>{S.plCat=v;draw()},'Catégorie')),
+    h('div',{style:'margin:8px 0 12px;max-width:260px'},seg([['tot','Total'],['avg','Moyenne']],S.plMode,v=>{S.plMode=v;draw()},'Total ou moyenne')),
+    list)}
 
 /* ---------- Règles ---------- */
 function vRules(){const T=(head,rows)=>h('div',{class:'scroll'},h('table',{},h('thead',{},h('tr',{},head.map(x=>h('th',{scope:'col'},x)))),h('tbody',{},rows.map(r=>h('tr',{},r.map(x=>h('td',{},x)))))));
