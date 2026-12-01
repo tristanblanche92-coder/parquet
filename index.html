@@ -212,6 +212,9 @@ table.box tr.owned td{background:var(--acc2)}
 .board .live-pill{display:inline-flex;align-items:center;gap:6px;background:var(--accink);color:var(--bad)}
 .board .bhint{margin-top:10px;font-size:12px;font-weight:700;text-align:center;opacity:.85}
 .jlive{display:flex;align-items:center;gap:10px;border:2px solid var(--bad);background:var(--soft)}
+.move-banner{display:flex;align-items:center;gap:12px;margin:8px 0 14px;padding:14px 16px;border-radius:16px;background:var(--board);color:#fff;text-decoration:none;border:2px solid var(--acc);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.move-banner strong{display:block;font:700 17px 'Space Grotesk',sans-serif;color:#F07B3F}.move-banner small{display:block;font-size:13px;opacity:.85;line-height:1.35}.move-banner>span:nth-child(2){flex:1}
+.mb-ico{font-size:28px}.mb-go{font-size:22px;font-weight:700;color:#F07B3F}.move-banner:hover{filter:brightness(1.12)}
 .login-card{text-align:center;padding:28px 20px;margin-top:20px}.login-card h1{margin-bottom:8px}
 .google-btn{display:inline-flex;align-items:center;gap:10px;margin-top:14px;background:#fff;color:#1f1f1f;border:1px solid #dadce0}.g-ico{display:inline-flex}
 /* ===== Notifications (d'après 21st.dev « Sonner Toast ») ===== */
@@ -536,6 +539,9 @@ async function save(ref,data,ok){try{await ref.set(data);if(ok)toast(ok);return 
 function openProfile(){if(S.tab!=='accueil')go('accueil');const d=document.getElementById('profil');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});d.querySelector('input')?.focus({preventScroll:true})}}
 function go(t){S.tab=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
 function render(){if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoCalc();applySales();autoRound();autoLineups();if(!S.cfg.start&&!S.actAs&&!S.startBusy){S.startBusy=true;db.doc('league/config').set({...S.cfg,start:defaultStart()}).catch(()=>{}).finally(()=>{S.startBusy=false})}}if(S.ok&&db&&S.cfg)autoFaDone();app.replaceChildren();document.querySelector('.bnav')?.remove();{const w=document.getElementById('who');w.replaceChildren();if(myTeam()){const js=teamJersey(myTeam(),22);if(js)w.append(js);w.append(tname(myTeam())+(S.actAs?' (mode test)':''));if(!S.actAs&&S.claims[S.uid]&&db&&S.cfg)w.append(h('button',{type:'button',class:'who-edit',onclick:openProfile},'Modifier mon profil'))}}
+  /* Version claude.ai : la ligue a déménagé sur le site web */
+  if(window.claude?.use)app.append(h('a',{class:'move-banner',href:'https://tristanblanche92-coder.github.io/parquet/',target:'_blank',rel:'noopener'},
+    h('span',{class:'mb-ico','aria-hidden':'true'},'🏀'),h('span',{},h('strong',{},'Parquet a déménagé !'),h('small',{},'La ligue continue sur le nouveau site : connecte-toi avec Google et clique sur « Reprendre » ton équipe. Ce qui est fait ici n\'y sera plus repris.')),h('span',{class:'mb-go','aria-hidden':'true'},'→')));
   if(!db&&S.needLogin){app.append(loginScreen());return}
   if(!db){app.append(h('div',{class:'card'},h('p',{},S.fb?"Impossible d'accéder aux données de la ligue. Recharge la page ; si ça persiste, préviens le commissaire.":"Impossible d'accéder aux données de la ligue. Vérifie que tu es connecté et que le commissaire t'a donné l'accès Contributeur.")));return}
   if(!S.ok){app.append(h('p',{class:'muted'},'Chargement de la ligue…'));return}
