@@ -68,7 +68,7 @@ th{font-size:12px;color:var(--mut)}th:first-child,td:first-child{text-align:left
 .sil{display:block;color:var(--ink)}.sil svg{width:100%;height:100%;display:block}
 .sh-top .ph .sil{color:#F2EDE3}
 .av:has(.sil.bust),.sh-top .ph:has(.sil.bust){background:light-dark(#D9D4CA,#C9C3B8);overflow:hidden;place-items:end center}
-.av .sil.bust{width:100%!important;height:100%!important;transform:translateY(4%)}.sh-top .ph .sil.bust{width:100%!important;height:100%!important;transform:translateY(3%)}
+.av .sil.bust{width:100%!important;height:100%!important;transform:translateY(5%) scale(1.04)}.sh-top .ph .sil.bust{width:100%!important;height:100%!important;transform:translateY(3%)}
 .sil.bust svg{display:block}
 .credit{margin-top:28px;font-size:12px;color:var(--mut);text-align:center}
 .pbtn{display:flex;align-items:center;gap:12px;background:none;border:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px}
@@ -750,16 +750,31 @@ const mainCat=p=>({PG:'G',SG:'G',G:'G',SF:'F',PF:'F',F:'F',C:'C'})[p.pos]||(p.ca
 /* Portrait de joueur maison : buste noir (tête + haut des épaules) qui porte le haut d'un maillot générique
    aux couleurs de son équipe NBA (couleur principale + liseré de la couleur secondaire) */
 const hashId=s=>[...(s||'')].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
-function silhouette(p,size){const c=NBA_COL[p?.nba]||['#5B5F66','#A9ADB4'];const [j,t]=c;
+/* Buste défini (style silhouette de jeu de fantasy) : crâne et mâchoire dessinés, oreilles, cou, trapèzes, léger modelé
+   par dégradés ; le maillot sans manches suit la forme des épaules, avec col et emmanchures de la couleur secondaire */
+let bustN=0;
+function silhouette(p,size){const c=NBA_COL[p?.nba]||['#5B5F66','#A9ADB4'];const [j,t]=c;const id='bu'+(++bustN);
   const s=h('span',{class:'sil bust',style:'width:'+size+'px;height:'+size+'px'});
-  s.innerHTML='<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">'+
-    '<path d="M1 64C2 47 10 40.5 20 38.5L27 37h10l7 1.5C54 40.5 62 47 63 64Z" fill="#141518"/>'+
-    '<path d="M27.5 27h9v11h-9z" fill="#141518"/>'+
-    '<ellipse cx="32" cy="18.5" rx="9" ry="11" fill="#141518"/>'+
-    '<path d="M14 64L16.5 43.5Q17.5 38.8 23 37.6Q32 49 41 37.6Q46.5 38.8 47.5 43.5L50 64Z" fill="'+j+'"/>'+
-    '<path d="M23 37.6Q32 49 41 37.6" fill="none" stroke="'+t+'" stroke-width="3" stroke-linecap="round"/>'+
-    '<path d="M16.5 43.5Q17.5 38.8 23 37.6M47.5 43.5Q46.5 38.8 41 37.6" fill="none" stroke="'+t+'" stroke-width="2.6" stroke-linecap="round"/>'+
-    '<path d="M14 64L16.5 43.5M50 64L47.5 43.5" fill="none" stroke="'+t+'" stroke-width="2" opacity=".9"/></svg>';
+  s.innerHTML='<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><defs>'+
+    '<radialGradient id="'+id+'h" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#3a3d44"/><stop offset=".55" stop-color="#1b1d21"/><stop offset="1" stop-color="#0b0c0e"/></radialGradient>'+
+    '<linearGradient id="'+id+'b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b0c0e"/><stop offset=".45" stop-color="#25282d"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient>'+
+    '<linearGradient id="'+id+'j" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".4" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>'+
+    /* épaules et trapèzes */
+    '<path d="M0 64C.6 51.5 7.5 45 18.5 42.2C22.3 41.2 25.3 40.2 27.2 38.4H36.8C38.7 40.2 41.7 41.2 45.5 42.2C56.5 45 63.4 51.5 64 64Z" fill="url(#'+id+'b)"/>'+
+    /* cou, avec l'ombre sous la mâchoire */
+    '<path d="M27.2 28.5V38.4C27.2 39.6 26.2 40.4 24.6 41H39.4C37.8 40.4 36.8 39.6 36.8 38.4V28.5Z" fill="#141518"/>'+
+    '<path d="M27.2 31.5Q32 35.5 36.8 31.5V34Q32 37.6 27.2 34Z" fill="#000" opacity=".45"/>'+
+    /* oreilles */
+    '<path d="M21.6 18.2C19.4 17.4 18.2 19.2 18.6 21.6C19 24.2 20.4 25.8 22.4 25.4Z" fill="#17191c"/><path d="M42.4 18.2C44.6 17.4 45.8 19.2 45.4 21.6C45 24.2 43.6 25.8 41.6 25.4Z" fill="#17191c"/>'+
+    /* crâne, tempes, mâchoire et menton */
+    '<path d="M32 4.6C25.2 4.6 21 9.6 21 16.6C21 20.8 21.7 24.6 23.4 27.8C25.3 31.3 28.4 33.8 32 33.8C35.6 33.8 38.7 31.3 40.6 27.8C42.3 24.6 43 20.8 43 16.6C43 9.6 38.8 4.6 32 4.6Z" fill="url(#'+id+'h)"/>'+
+    '<path d="M32 4.6C25.2 4.6 21 9.6 21 16.6C21 20.8 21.7 24.6 23.4 27.8C25.3 31.3 28.4 33.8 32 33.8C35.6 33.8 38.7 31.3 40.6 27.8C42.3 24.6 43 20.8 43 16.6C43 9.6 38.8 4.6 32 4.6Z" fill="none" stroke="#4a4e56" stroke-width=".7" opacity=".7"/>'+
+    /* maillot */
+    '<path d="M13 64L15.6 45.6C16.2 41.6 19 39.6 23.4 38.9C25.2 44 28.3 47 32 47C35.7 47 38.8 44 40.6 38.9C45 39.6 47.8 41.6 48.4 45.6L51 64Z" fill="'+j+'"/>'+
+    '<path d="M13 64L15.6 45.6C16.2 41.6 19 39.6 23.4 38.9C25.2 44 28.3 47 32 47C35.7 47 38.8 44 40.6 38.9C45 39.6 47.8 41.6 48.4 45.6L51 64Z" fill="url(#'+id+'j)"/>'+
+    '<path d="M23.4 38.9C25.2 44 28.3 47 32 47C35.7 47 38.8 44 40.6 38.9" fill="none" stroke="'+t+'" stroke-width="2.6" stroke-linecap="round"/>'+
+    '<path d="M15.6 45.6C16.2 41.6 19 39.6 23.4 38.9M48.4 45.6C47.8 41.6 45 39.6 40.6 38.9" fill="none" stroke="'+t+'" stroke-width="2.2" stroke-linecap="round"/>'+
+    '<path d="M13 64L15.6 45.6M51 64L48.4 45.6" fill="none" stroke="'+t+'" stroke-width="1.8"/></svg>';
   return s}
 const initials=nm=>(nm||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 const SPR_N=14,SPR_W=280,SPR_H=203;
