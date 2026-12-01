@@ -1116,6 +1116,29 @@ function gameCard(d,g,showDate){const lv=g.live,inPlay=lv?.state==='in',done=lv?
   if(!hasSc||!(g.pv?.length||g.ph?.length))return h('div',{class:'card game'+(inPlay?' is-live':'')},head);
   const key=d+g.v+g.h;const det=h('details',{class:'card game'+(inPlay?' is-live':''),open:S.openG.has(key)},h('summary',{},head,h('div',{class:'small',style:'text-align:center;color:var(--acc);font-weight:600;margin-top:6px'},inPlay?'Feuille de match en direct':'Feuille de match')),boxTable(g.v,g.pv||[]),boxTable(g.h,g.ph||[]));
   det.addEventListener('toggle',()=>det.open?S.openG.add(key):S.openG.delete(key));return det}
+/* Leaders de la vraie saison NBA : toutes les feuilles de match de season.json (tous les matchs NBA joués), avec l'équipe NBA du joueur */
+let nbaAggKey='',nbaAgg=[];
+function nbaStats(){const days=Object.keys(S.season||{});const key=days.length+':'+days.reduce((s,d)=>s+(S.season[d]||[]).filter(g=>g.vs!=null).length,0);if(key===nbaAggKey)return nbaAgg;
+  const agg={};for(const d of days.sort())for(const g of S.season[d]||[])for(const[side,tm]of[['pv',g.v],['ph',g.h]])for(const l of g[side]||[]){const r=boxObj(l);if(!r.id)continue;
+    const a=agg[r.id]||(agg[r.id]={p:r.id,name:r.name,nba:tm,g:0,pts:0,ast:0,reb:0,stl:0,blk:0,tp:0,sc:0,min:0});a.nba=tm;a.name=r.name||a.name;a.g++;a.min+=n(r.min);
+    for(const c of['pts','ast','reb','stl','blk','tp'])a[c]+=n(r[c]);a.sc+=score({...r,played:true})}
+  nbaAggKey=key;nbaAgg=Object.values(agg);return nbaAgg}
+function nbaLeadersBoard(played){S.nbCat=S.nbCat||'pts';S.nbMode=S.nbMode||'avg';const all=nbaStats();const me=myTeam();const list=h('ol',{class:'lb-list pl-list'});
+  const maxG=Math.max(0,...all.map(a=>a.g)),minG=Math.max(1,Math.round(maxG*.5));
+  const draw=()=>{const[c,,u]=PL_CATS.find(x=>x[0]===S.nbCat);const val=a=>S.nbMode==='avg'?a[c]/a.g:a[c];
+    const rows=all.filter(a=>S.nbMode==='avg'?a.g>=minG:a.g>0).sort((x,y)=>val(y)-val(x)||y.g-x.g).slice(0,15);
+    list.replaceChildren(...(rows.length?rows.map((a,i)=>{const p=pl(a.p);const v=val(a);const own=p?.owner;
+      return h('li',{class:own&&own===me?'me':null},h('span',{class:'lb-rank num'},String(i+1)),avatar(p||{id:a.p,name:a.name,nba:a.nba}),
+        h('span',{class:'lb-name'},p?h('button',{type:'button',class:'link pl-name',onclick:()=>openPlayer(p.id)},a.name):h('strong',{},a.name),
+          h('small',{},ab(a.nba)+' · '+a.g+' match'+(a.g>1?'s':'')+(own?' · chez '+tname(own)+(own===me?' (toi)':''):p?' · libre':''))),
+        h('span',{class:'lb-val'},h('b',{class:'num'},S.nbMode==='avg'?fmt(Math.round(v*10)/10):String(v)),h('small',{},S.nbMode==='avg'?u+' / match':u)))})
+      :[h('li',{class:'pl-empty'},h('span',{class:'small muted'},'Pas encore de feuilles de match.'))]))};
+  draw();
+  return h('div',{class:'card lb'},h('div',{class:'lb-head'},h('div',{},h('h3',{style:'margin:0;font-size:20px'},'Leaders de la saison NBA'),
+      h('p',{class:'muted',style:'margin:2px 0 0'},'Vraies stats, sur les '+played+' matchs NBA joués cette saison. En moyenne, il faut avoir joué au moins '+minG+' matchs pour être classé.'))),
+    h('div',{class:'pl-cats'},seg(PL_CATS.map(([k,l])=>[k,l]),S.nbCat,v=>{S.nbCat=v;draw()},'Catégorie')),
+    h('div',{style:'margin:8px 0 12px;max-width:260px'},seg([['avg','Moyenne'],['tot','Total']],S.nbMode,v=>{S.nbMode=v;draw()},'Moyenne ou total')),
+    list)}
 function vSaison(){const box=h('div',{},h('h1',{},'Saison NBA'));
   if(S.season===undefined){S.season=null;fetch('season.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(s=>{S.season=s||{};if(S.tab==='saison')render()})}
   if(!S.season){box.append(h('p',{class:'muted'},'Chargement des matchs…'));return box}  const days=Object.keys(S.season).sort();if(!days.length){box.append(h('p',{class:'muted'},'Calendrier indisponible.'));return box}
@@ -1124,6 +1147,9 @@ function vSaison(){const box=h('div',{},h('h1',{},'Saison NBA'));
   const tSel=h('select',{'aria-label':'Équipe'},h('option',{value:''},'Toutes les équipes, jour par jour'),teamsAll.map(t=>h('option',{value:t,selected:S.st===t},ab(t))));
   tSel.addEventListener('change',()=>{S.st=tSel.value;render()});
   const played=days.flatMap(d=>S.season[d]).filter(g=>g.vs!=null).length,total=days.reduce((s,d)=>s+S.season[d].length,0);
+  /* Deux vues : les matchs (jour par jour ou par équipe) et les leaders de la vraie saison NBA */
+  box.append(h('div',{style:'margin:-4px 0 14px;max-width:340px'},seg([['games','Matchs'],['lead','Leaders NBA']],S.seasonView||'games',v=>{S.seasonView=v;render()},'Vue')));
+  if(S.seasonView==='lead'){box.append(nbaLeadersBoard(played));return box}
   box.append(h('p',{class:'muted',style:'margin-top:-6px'},played+' matchs joués sur '+total+'. Les scores et feuilles de match (basketball-reference) sont mis à jour toutes les heures. Clique sur un match pour voir le détail ; la colonne Score donne les points fantasy du barème Parquet.'),h('label',{},'Afficher',tSel));
   if(S.st){const list=days.flatMap(d=>S.season[d].filter(g=>g.v===S.st||g.h===S.st).map(g=>[d,g]));const w=list.filter(([d,g])=>g.vs!=null&&((g.v===S.st)===(g.vs>g.hs))).length,l=list.filter(([,g])=>g.vs!=null).length-w;
     const next=list.findIndex(([d,g])=>g.vs==null);
