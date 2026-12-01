@@ -148,6 +148,18 @@ nav.tabs button{position:relative;z-index:1;height:38px;padding:0 14px;border:no
 nav.tabs button:hover{background:transparent;color:var(--acc)}
 nav.tabs button[aria-selected=true]{color:var(--accink);background:transparent}
 .tabs-ind{position:absolute;top:0;left:0;z-index:0;border-radius:999px;background:var(--acc);box-shadow:0 2px 8px light-dark(rgba(194,65,12,.25),rgba(0,0,0,.4));transition:transform .28s cubic-bezier(.3,1.25,.5,1),width .28s cubic-bezier(.3,1.25,.5,1),height .2s}
+/* Sous-onglets de « Ma ligue » : bande plus discrète sous la barre principale, liée à l'onglet actif */
+nav.tabs.subtabs{margin:-12px 0 20px;padding:4px;border-radius:0 0 18px 18px;background:var(--card);border-top:none}
+nav.tabs.subtabs button{height:34px;font-size:13px;padding:0 12px}
+nav.tabs.subtabs .tabs-ind{background:var(--acc2);box-shadow:inset 0 0 0 1.5px var(--acc)}
+nav.tabs.subtabs button[aria-selected=true]{color:var(--acc)}
+/* Ballon qui jaillit au clic (d'après 21st.dev ClickTriggerParticles + Bounce easing) */
+.ball-pop{position:fixed;z-index:50;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;animation:ballBounce 1s cubic-bezier(.3,.6,.4,1) forwards}
+.ball-spark{position:fixed;z-index:49;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;pointer-events:none;animation:sparkOut .65s ease-out forwards}
+@keyframes ballBounce{0%{transform:translateY(0) scale(.3) rotate(0);opacity:0}15%{transform:translateY(-46px) scale(1.05) rotate(90deg);opacity:1}
+ 35%{transform:translateY(0) scale(1.1,.85) rotate(180deg)}50%{transform:translateY(-22px) scale(1) rotate(250deg)}65%{transform:translateY(0) scale(1.05,.92) rotate(300deg)}
+ 78%{transform:translateY(-8px) rotate(330deg);opacity:1}100%{transform:translateY(0) scale(.6) rotate(360deg);opacity:0}}
+@keyframes sparkOut{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 @media(prefers-reduced-motion:reduce){.tabs-ind{transition:none}}
 /* ===== Classement (d'après 21st.dev « Leaderboard Card ») ===== */
 .lb{padding:20px}
@@ -539,7 +551,8 @@ function computeJournee(j){const stats=S.jr[j]?.stats||{},res={},compos={};
 /* ================= Rendu ================= */
 async function save(ref,data,ok){if(S.spect){toast('Mode spectateur : lecture seule, rien n\'est enregistré');return false}try{await ref.set(data);if(ok)toast(ok);return true}catch(e){toast(e?.code==='invalid_argument'||e?.code==='permission-denied'?"Tu n'as pas le droit de modifier ça.":e?.code==='quota_exceeded'||e?.code==='resource-exhausted'?'Base pleine : supprime des données.':"Échec de l'enregistrement, réessaie.");return false}}
 function openProfile(){if(S.tab!=='accueil')go('accueil');const d=document.getElementById('profil');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});d.querySelector('input')?.focus({preventScroll:true})}}
-function go(t){S.tab=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
+const LIGUE=[['accueil','Accueil'],['mercato','Free agency'],['compo','Compo'],['echanges','Échanges'],['resultats','Résultats'],['classement','Classement']];
+function go(t){S.tab=t;if(LIGUE.some(x=>x[0]===t))S.lastLigue=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
 function render(){if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoCalc();applySales();autoRound();autoLineups();if(!S.cfg.start&&!S.actAs&&!S.startBusy){S.startBusy=true;db.doc('league/config').set({...S.cfg,start:defaultStart()}).catch(()=>{}).finally(()=>{S.startBusy=false})}}if(S.ok&&db&&S.cfg)autoFaDone();app.replaceChildren();document.querySelector('.bnav')?.remove();{const w=document.getElementById('who');w.replaceChildren();if(myTeam()){const js=teamJersey(myTeam(),22);if(js)w.append(js);w.append(tname(myTeam())+(S.spect?' (spectateur)':S.actAs?' (mode test)':''));if(!S.actAs&&S.claims[S.uid]&&db&&S.cfg)w.append(h('button',{type:'button',class:'who-edit',onclick:openProfile},'Modifier mon profil'))}}
   /* Version claude.ai : la ligue a déménagé sur le site web */
   if(window.claude?.use)app.append(h('a',{class:'move-banner',href:'https://tristanblanche92-coder.github.io/parquet/',target:'_blank',rel:'noopener'},
@@ -551,9 +564,12 @@ function render(){if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoCalc();applySal
   if(S.spect&&!S.actAs)S.actAs=teams()[0]?.k||null;
   if(!myTeam()&&S.tab!=='regles'&&S.tab!=='admin'){app.append(pickTeam());return}
   if(!S.actAs&&S.claims[S.uid]&&!clubOf(myTeam())&&S.tab!=='regles'&&S.tab!=='admin'){app.append(clubForm(true));return}
-  const tabs=[['accueil','Accueil'],['mercato','Free agency'],['compo','Compo'],['echanges','Échanges'],['resultats','Résultats'],['classement','Classement'],['saison','Saison'],['regles','Règles']];if(S.owner)tabs.push(['admin','Commissaire']);
+  const tabs=[...LIGUE,['saison','Saison'],['regles','Règles']];if(S.owner)tabs.push(['admin','Commissaire']);
   if(!tabs.some(t=>t[0]===S.tab))S.tab='accueil';
-  app.append(tabsNav(tabs));bottomNav(tabs);
+  /* Barre orange : « Ma ligue » regroupe les 6 rubriques du jeu, affichées en sous-onglets juste en dessous */
+  const inL=LIGUE.some(t=>t[0]===S.tab);const top=[['ligue','Ma ligue'],...tabs.filter(t=>!LIGUE.some(x=>x[0]===t[0]))];
+  app.append(tabsNav(top,inL?'ligue':S.tab,k=>go(k==='ligue'?(S.lastLigue||'accueil'):k),'main'));
+  if(inL)app.append(tabsNav(LIGUE,S.tab,go,'sub'));bottomNav(tabs);
   if(S.spect){const sel=h('select',{'aria-label':'Équipe à regarder'},teams().map(t=>h('option',{value:t.k,selected:S.actAs===t.k},tname(t.k))));sel.addEventListener('change',()=>{S.actAs=sel.value;render()});
     app.append(h('div',{class:'card spect-bar'},h('div',{},h('strong',{},'👀 Mode spectateur'),h('span',{class:'small muted',style:'display:block'},'Lecture seule : tu vois la ligue du point de vue de l\'équipe choisie, sans ses offres ni sa compo secrètes.')),
       h('div',{class:'row',style:'gap:8px;flex-wrap:wrap;justify-content:flex-start;margin-top:8px'},h('label',{class:'inl small'},'Équipe',sel),h('button',{type:'button',class:'link',onclick:fbLogout},'Se connecter avec Google'))))}
@@ -1026,15 +1042,23 @@ function vSaison(){const box=h('div',{},h('h1',{},'Saison NBA'));
     ...S.season[S.sd].map(g=>gameCard(S.sd,g,false)));
   return box}
 /* Navigation : adaptée du composant « Animated Tabs » (21st.dev, educalvolpz) — pilule orange qui glisse vers l'onglet actif, flèches/Début/Fin au clavier */
-function tabsNav(tabs){const wrap=h('nav',{class:'tabs',role:'tablist','aria-label':'Sections'});const ind=h('span',{class:'tabs-ind','aria-hidden':'true'});wrap.append(ind);
-  const btns=tabs.map(([k,l],i)=>h('button',{type:'button',role:'tab',id:'tab-'+k,'aria-selected':String(S.tab===k),tabIndex:S.tab===k?0:-1,onclick:()=>go(k),
-    onkeydown:e=>{const m={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1}[e.key];if(m==null)return;e.preventDefault();const t=tabs[(m+tabs.length)%tabs.length][0];go(t);setTimeout(()=>document.getElementById('tab-'+t)?.focus(),0)}},l));
+function tabsNav(tabs,sel,onGo,kind){sel=sel??S.tab;onGo=onGo||go;kind=kind||'main';const P='navPos_'+kind;
+  const wrap=h('nav',{class:'tabs'+(kind==='sub'?' subtabs':''),role:'tablist','aria-label':kind==='sub'?'Ma ligue':'Sections'});const ind=h('span',{class:'tabs-ind','aria-hidden':'true'});wrap.append(ind);
+  const btns=tabs.map(([k,l],i)=>h('button',{type:'button',role:'tab',id:'tab-'+kind+'-'+k,'aria-selected':String(sel===k),tabIndex:sel===k?0:-1,onclick:e=>{ballPop(e.currentTarget);onGo(k)},
+    onkeydown:e=>{const m={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1}[e.key];if(m==null)return;e.preventDefault();const t=tabs[(m+tabs.length)%tabs.length][0];onGo(t);setTimeout(()=>document.getElementById('tab-'+kind+'-'+t)?.focus(),0)}},l));
   wrap.append(...btns);
-  const place=(anim)=>{const a=btns.find(b=>b.getAttribute('aria-selected')==='true');if(!a)return;if(!anim)ind.style.transition='none';
-    ind.style.transform='translate('+a.offsetLeft+'px,'+a.offsetTop+'px)';ind.style.width=a.offsetWidth+'px';ind.style.height=a.offsetHeight+'px';if(!anim)requestAnimationFrame(()=>ind.style.transition='')};
-  const prev=S.navPos;requestAnimationFrame(()=>{if(prev){ind.style.transition='none';Object.assign(ind.style,prev);requestAnimationFrame(()=>{ind.style.transition='';place(true);S.navPos={transform:ind.style.transform,width:ind.style.width,height:ind.style.height}})}else{place(false);S.navPos={transform:ind.style.transform,width:ind.style.width,height:ind.style.height}}});
-  if(!S.navRO){S.navRO=true;addEventListener('resize',()=>{const n=document.querySelector('.tabs');if(n){const a=n.querySelector('[aria-selected=true]'),i=n.querySelector('.tabs-ind');if(a&&i){i.style.transition='none';i.style.transform='translate('+a.offsetLeft+'px,'+a.offsetTop+'px)';i.style.width=a.offsetWidth+'px';i.style.height=a.offsetHeight+'px'}}})}
+  const pos=a=>({transform:'translate('+a.offsetLeft+'px,'+a.offsetTop+'px)',width:a.offsetWidth+'px',height:a.offsetHeight+'px'});
+  const place=(anim)=>{const a=btns.find(b=>b.getAttribute('aria-selected')==='true');if(!a)return;if(!anim)ind.style.transition='none';Object.assign(ind.style,pos(a));if(!anim)requestAnimationFrame(()=>ind.style.transition='')};
+  const prev=S[P];requestAnimationFrame(()=>{if(prev){ind.style.transition='none';Object.assign(ind.style,prev);requestAnimationFrame(()=>{ind.style.transition='';place(true);S[P]={transform:ind.style.transform,width:ind.style.width,height:ind.style.height}})}else{place(false);S[P]={transform:ind.style.transform,width:ind.style.width,height:ind.style.height}}});
+  if(!S.navRO){S.navRO=true;addEventListener('resize',()=>document.querySelectorAll('nav.tabs').forEach(n=>{const a=n.querySelector('[aria-selected=true]'),i=n.querySelector('.tabs-ind');if(a&&i){i.style.transition='none';Object.assign(i.style,pos(a))}}))}
   return wrap}
+/* Ballon de basket au clic sur un onglet : d'après 21st.dev « ClickTriggerParticles » (jatin-yadav05) et « Bounce easing » (Motion) —
+   le ballon jaillit de l'onglet, rebondit deux fois et lâche des étincelles orange ; rien si l'appareil demande moins d'animations */
+const BALL_SVG='<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="32" r="29" fill="#E8853D" stroke="#14161A" stroke-width="3"/><g fill="none" stroke="#14161A" stroke-width="3" stroke-linecap="round"><path d="M32 3V61M3 32H61"/><path d="M12 9Q26 32 12 55M52 9Q38 32 52 55"/></g><ellipse cx="22" cy="18" rx="7" ry="4" fill="#fff" opacity=".25" transform="rotate(-30 22 18)"/></svg>';
+function ballPop(el){if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  const b=document.createElement('span');b.className='ball-pop';b.style.left=x+'px';b.style.top=y+'px';b.setAttribute('aria-hidden','true');b.innerHTML=BALL_SVG;document.body.append(b);setTimeout(()=>b.remove(),1100);
+  for(let i=0;i<10;i++){const p=document.createElement('span');p.className='ball-spark';p.setAttribute('aria-hidden','true');const a=Math.PI*2*i/10+Math.random()*.4,d=26+Math.random()*26;
+    p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--dx',Math.cos(a)*d+'px');p.style.setProperty('--dy',Math.sin(a)*d+'px');p.style.background=i%3?'#F07B3F':'#FDB927';document.body.append(p);setTimeout(()=>p.remove(),700)}}
 /* Barre du bas sur téléphone : d'après 21st.dev « Tubelight Navbar » (ayushmxxn) — icônes + libellés, onglet actif éclairé par un trait lumineux, « Plus » pour le reste */
 const NAV_ICO={accueil:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',compo:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3"/>',
   mercato:'<path d="M4 7h16l-1.5 12a2 2 0 0 1-2 1.8h-9a2 2 0 0 1-2-1.8z"/><path d="M9 7a3 3 0 0 1 6 0"/>',resultats:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',classement:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
@@ -1045,7 +1069,7 @@ function bottomNav(tabs){document.querySelector('.bnav')?.remove();const main=['
   const pend=S.trades.flatMap(t=>(t.list||[]).filter(x=>x.to===me)).filter(x=>!isAcked(x.id)).length;
   const label={accueil:'Accueil',compo:'Compo',mercato:'Marché',resultats:'Résultats',classement:'Classement'};
   const more=tabs.filter(([k])=>!main.includes(k));const inMore=more.some(([k])=>k===S.tab);
-  const btn=(k,l,on,click,badge)=>h('button',{type:'button',class:'bn-item'+(on?' on':''),'aria-current':on?'page':null,onclick:click},h('span',{class:'bn-light','aria-hidden':'true'}),navIco(k),h('span',{class:'bn-lbl'},l),badge?h('span',{class:'bn-dot','aria-label':'À faire'}):null);
+  const btn=(k,l,on,click,badge)=>h('button',{type:'button',class:'bn-item'+(on?' on':''),'aria-current':on?'page':null,onclick:e=>{ballPop(e.currentTarget);click()}},h('span',{class:'bn-light','aria-hidden':'true'}),navIco(k),h('span',{class:'bn-lbl'},l),badge?h('span',{class:'bn-dot','aria-label':'À faire'}):null);
   const nav=h('nav',{class:'bnav','aria-label':'Navigation'},...main.filter(k=>tabs.some(t=>t[0]===k)).map(k=>btn(k,label[k],S.tab===k,()=>go(k),dot[k])),
     btn('plus','Plus',inMore,()=>{const d=h('dialog',{class:'sheet more-sheet','aria-label':'Autres sections'},h('div',{class:'sh-body'},h('strong',{},'Autres sections'),
       h('div',{class:'more-list'},more.map(([k,l])=>h('button',{type:'button',class:'more-item'+(S.tab===k?' on':''),onclick:()=>{d.close();go(k)}},h('span',{},l),k==='echanges'&&pend?h('span',{class:'pill'},String(pend)):h('span',{'aria-hidden':'true'},'→')))),
