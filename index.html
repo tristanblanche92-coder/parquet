@@ -746,7 +746,8 @@ function vHome(){const me=myTeam();const hasCfg=!!S.cfg;const j=hasCfg?cur():1,j
           h('span',{class:'lc-status'+(curL&&js==='live'?' live':'')},curL&&js==='live'&&me?h('span',{class:'live-dot','aria-hidden':'true'}):null,status)),
         h('span',{class:'lc-go','aria-hidden':'true'},'→')),
       admin&&S.fb?h('button',{type:'button',class:'lc-admin',onclick:()=>openLeagueAdmin(L)},'⚙ Gérer la ligue (nom, photo, invitations)'):null)};
-  return h('div',{},h('h1',{},'Salut '+(me?mgr(me):(S.fbUser?.name||'').split(' ')[0]||'')),
+  const hello=(S.claims[S.uid]?.name||'').trim()||(S.fbUser?.name||'').split(' ')[0]||(me?mgr(me):'');
+  return h('div',{},h('h1',{},'Salut'+(hello?' '+hello:'')),
     h('h2',{},'Mes ligues'),...leagues.map(card),
     S.fb&&!S.spect?h('div',{class:'lc-actions'},h('button',{type:'button',class:'pri',onclick:openCreateLeague},'＋ Créer une ligue'),h('button',{type:'button',class:'sec',onclick:openJoinLeague},'Rejoindre avec un code')):
       h('div',{class:'card soon-card'},h('span',{class:'small muted'},S.spect?'Connecte-toi avec Google pour créer ou rejoindre une ligue.':'Créer ou rejoindre d\'autres ligues : disponible sur le site web.')),
