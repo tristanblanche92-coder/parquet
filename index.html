@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parquet – Ligue test</title>
-<link rel="icon" type="image/svg+xml" href="mascotte-icone.svg"><link rel="apple-touch-icon" href="mascotte-icone.svg">
+<link rel="icon" type="image/svg+xml" href="mascotte-icone.svg"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Parquet"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F6F4EF,#121316);--card:light-dark(#FFFFFF,#1C1E22);--ink:light-dark(#14161A,#F2F1EC);--mut:light-dark(#5B5F66,#A9ADB4);--line:light-dark(#E6E2D8,#2C2F35);--acc:light-dark(#C2410C,#F07B3F);--accink:light-dark(#FFFFFF,#14161A);--board:#14161A;--good:light-dark(#166534,#4ADE80);--bad:light-dark(#B91C1C,#F87171);--soft:light-dark(#FFF4EC,#2A1D15)}
@@ -129,6 +130,7 @@ dialog.sheet::backdrop{background:rgba(10,11,13,.6)}
 .fmt-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fmt-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line,rgba(127,127,127,.3));background:none;color:inherit;cursor:pointer}.fmt-opt.on{border-color:var(--acc);background:var(--acc2)}.fmt-pick{margin:6px 0}
 .prof-av{width:56px;height:56px;font-size:18px}
 .ves-leagues{margin:4px 0 18px}.ves-leagues>h2{margin-top:4px}
+.ios-tip{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--accline);background:var(--acc2)}.ios-tip .ios-ico{font-size:26px;line-height:1}.ios-tip>div{flex:1}
 nav button{border-color:var(--accline)}
 nav button:hover{background:var(--acc2)}
 nav button[aria-current=page]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
@@ -887,7 +889,7 @@ function vRecap(){const me=myTeam(),j=cur(),m=sched(j).find(x=>x.includes(me));c
   const js=jStatus(j),jwd=windowDates(j);
   const jBanner=js==='live'?h('div',{class:'card jlive'},h('span',{class:'live-dot','aria-hidden':'true'}),h('span',{},h('strong',{},'Journée '+j+' en cours'),h('span',{class:'small muted',style:'display:block'},'Matchs NBA du '+dLabel(jwd[0])+' au '+dLabel(jwd[jwd.length-1])+' · les compos sont révélées : touche ta confrontation pour voir les deux 5.')))
     :js==='pending'?h('div',{class:'card small'},h('strong',{},'Journée '+j+' terminée côté NBA'),' : les points arrivent dès que les stats sont récupérées.'):null;
-  return h('div',{},h('h1',{},'Vestiaire'),S.fb||S.demo?vHome(true):null,jBanner,m?board(j,m[0],m[1]):null,stepsCard,clubForm(false),
+  return h('div',{},h('h1',{},'Vestiaire'),iosTip(),S.fb||S.demo?vHome(true):null,jBanner,m?board(j,m[0],m[1]):null,stepsCard,clubForm(false),
     S.cfg.deadline?h('p',{class:'small muted'},'Heure limite des compos : '+new Date(S.cfg.deadline).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):null,
     h('div',{class:'grid2'},h('div',{class:'card'},h('div',{class:'muted'},'Budget restant'),h('div',{class:'num',style:'font-size:24px;font-weight:700'},(BUDGET-payroll(me))+' M$')),
       h('div',{class:'card'},h('div',{class:'muted'},'Bonus restants'),h('div',{class:'num',style:'font-size:24px;font-weight:700'},(BONUS_N-usedBonus(cd,-1))+' / '+BONUS_N))),
@@ -1591,7 +1593,7 @@ async function startFirebase(){for(const m of['app','auth','firestore'])await lo
   const auth=firebase.auth();try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
   try{await auth.getRedirectResult()}catch(e){}
   const u=await new Promise(res=>{const off=auth.onAuthStateChanged(x=>{off();res(x)})});
-  if(u&&!u.isAnonymous)try{localStorage.setItem('parquet-signed','1')}catch(e){}
+  if(u&&!u.isAnonymous){try{localStorage.setItem('parquet-signed','1')}catch(e){}try{navigator.storage?.persist?.()}catch(e){}}
   S.fb=true;S.auth=auth;if(!u){S.needLogin=true;try{S.lostSession=localStorage.getItem('parquet-signed')==='1'}catch(e){}return null}
   const f=firebase.firestore();try{f.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
   S.uid=u.uid;S.fbUser={name:u.displayName||'',email:u.email||'',photo:u.photoURL||''};
@@ -1703,7 +1705,14 @@ async function fbLogin(){const p=new firebase.auth.GoogleAuthProvider();try{awai
   catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e?.code)){try{await S.auth.signInWithRedirect(p);return}catch(e2){e=e2}}
     if(e?.code!=='auth/popup-closed-by-user'&&e?.code!=='auth/cancelled-popup-request')toast('Connexion impossible : '+(e?.message||'réessaie'))}}
 function fbLogout(){try{localStorage.removeItem('parquet-signed')}catch(e){}S.auth?.signOut().then(()=>location.reload())}
-function loginScreen(){return h('div',{class:'card login-card'},h('img',{class:'mascot mascot-lg',src:'mascotte.svg',alt:'La mascotte de Parquet : un alien qui fait tourner un ballon',width:150,height:219}),h('h1',{},'Bienvenue dans Parquet'),h('p',{class:'muted'},'La ligue fantasy NBA entre amis. Connecte-toi avec ton compte Google pour rejoindre ta ligue.'),S.lostSession?h('p',{class:'small muted'},'Ce navigateur a effacé ta connexion (navigation privée, ou cookies supprimés à la fermeture). Une fois reconnecté, tu le resteras tant que ces données ne sont pas effacées.'):null,
+/* iPhone/iPad dans Safari : Safari efface les données d'un site (dont la connexion) quand on ne l'ouvre pas pendant 7 jours ; une app ajoutée à l'écran d'accueil garde les siennes */
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+function iosTip(force){if(!isIOS()||isStandalone())return null;try{if(!force&&localStorage.getItem('parquet-ios-tip')==='0')return null}catch(e){}
+  const c=h('div',{class:'card ios-tip'},h('span',{class:'ios-ico','aria-hidden':'true'},'📲'),h('div',{},h('strong',{},'Installe Parquet sur ton iPhone'),
+    h('span',{class:'small',style:'display:block;margin-top:2px'},'Pour rester connecté : touche ',h('b',{},'Partager'),' (le carré avec une flèche ↑) puis ',h('b',{},'« Sur l\'écran d\'accueil »'),'. Ouvre ensuite Parquet depuis l\'icône.')),
+    force?null:h('button',{type:'button',class:'ico','aria-label':'Masquer',onclick:()=>{try{localStorage.setItem('parquet-ios-tip','0')}catch(e){}c.remove()}},'✕'));return c}
+function loginScreen(){return h('div',{class:'card login-card'},h('img',{class:'mascot mascot-lg',src:'mascotte.svg',alt:'La mascotte de Parquet : un alien qui fait tourner un ballon',width:150,height:219}),h('h1',{},'Bienvenue dans Parquet'),h('p',{class:'muted'},'La ligue fantasy NBA entre amis. Connecte-toi avec ton compte Google pour rejoindre ta ligue.'),S.lostSession?h('p',{class:'small muted'},'Ce navigateur a effacé ta connexion (navigation privée, ou cookies supprimés à la fermeture). une fois reconnecté, tu le resteras tant que ces données ne sont pas effacées.'):null,iosTip(true),
   h('button',{type:'button',class:'pri google-btn',onclick:fbLogin},h('span',{class:'g-ico','aria-hidden':'true',innerHTML:'<svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>'}),'Se connecter avec Google'),
   h('p',{class:'small muted',style:'margin-top:12px'},'Seuls ton nom et ton adresse servent à te reconnaître dans la ligue.'),
   h('div',{class:'spect-box'},h('strong',{},'Tu ne joues pas ?'),h('span',{class:'small muted'},'Visite la ligue en spectateur : tu vois tout ce qui est public (équipes, effectifs, classement, résultats, compos révélées), sans pouvoir rien modifier.'),
