@@ -1587,20 +1587,29 @@ const FB_VER='10.12.2';
 const loadScript=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.append(s)});
 async function startFirebase(){for(const m of['app','auth','firestore'])await loadScript('https://www.gstatic.com/firebasejs/'+FB_VER+'/firebase-'+m+'-compat.js');
   if(!firebase.apps.length)firebase.initializeApp(window.FIREBASE_CONFIG);
-  const auth=firebase.auth();const u=await new Promise(res=>{const off=auth.onAuthStateChanged(x=>{off();res(x)})});
-  S.fb=true;S.auth=auth;if(!u){S.needLogin=true;return null}
+  /* Rester connecté : session gardée dans ce navigateur (IndexedDB) jusqu'à « Se déconnecter » ; retour d'une connexion par redirection (mobile) */
+  const auth=firebase.auth();try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
+  try{await auth.getRedirectResult()}catch(e){}
+  const u=await new Promise(res=>{const off=auth.onAuthStateChanged(x=>{off();res(x)})});
+  if(u&&!u.isAnonymous)try{localStorage.setItem('parquet-signed','1')}catch(e){}
+  S.fb=true;S.auth=auth;if(!u){S.needLogin=true;try{S.lostSession=localStorage.getItem('parquet-signed')==='1'}catch(e){}return null}
   const f=firebase.firestore();try{f.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
   S.uid=u.uid;S.fbUser={name:u.displayName||'',email:u.email||'',photo:u.photoURL||''};
   /* Spectateur (connexion anonyme) : lecture seule, toute écriture est refusée ici et par les règles Firestore */
   S.fs=f;
-  if(u.isAnonymous){S.spect=true;S.anon=true;S.owner=false;S.lid='parquet';f.doc('leagueIndex/parquet').get().then(d=>{S.league={id:'parquet',...(d.exists?d.data():{name:'Parquet'})}}).catch(()=>{});return readOnly(f)}
+  if(u.isAnonymous){S.spect=true;S.anon=true;S.owner=false;S.lid='parquet';f.doc('leagueIndex/parquet').get().then(d=>{S.league={id:'parquet',...(d.exists?d.data():{name:'Parquet'})}}).catch(()=>{});showLeagueInUrl();return readOnly(f)}
   return await openLeague(f,u)}
 /* ================= Plusieurs ligues =================
    Annuaire : leagueIndex/<id> = { name, photo, owner (créateur = commissaire), members [uid…], createdAt }.
    La ligue historique « parquet » garde ses données à la racine ; chaque nouvelle ligue a les siennes sous leagues/<id>/… */
 const isRootAdmin=()=>(window.PARQUET_ADMINS||[]).includes(S.uid);
 function scoped(f,pre){return{doc:p=>f.doc(pre+p),collection:c=>f.collection(pre+c)}}
-async function openLeague(f,u){const qs=new URLSearchParams(location.search);let lid=qs.get('l')||localStorage.getItem('parquet-league')||'parquet';const join=qs.get('join');
+/* La ligue ouverte est visible dans l'adresse : ?ligue=parquet, ou ?ligue=nom-de-la-ligue.<code> pour les autres ligues (seul le code compte) */
+const leagueSlug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+const leagueParam=(id,name)=>id==='parquet'?'parquet':((leagueSlug(name)||'ligue')+'.'+id);
+const parseLeagueParam=v=>{if(!v)return null;const s=String(v);const i=s.lastIndexOf('.');return(i>=0?s.slice(i+1):s).replace(/[^A-Za-z0-9_-]/g,'')||null};
+function showLeagueInUrl(){if(!S.lid)return;try{history.replaceState(null,'',location.pathname+'?ligue='+leagueParam(S.lid,S.league?.name)+(location.hash||''))}catch(e){}}
+async function openLeague(f,u){const qs=new URLSearchParams(location.search);let lid=parseLeagueParam(qs.get('ligue'))||qs.get('l')||localStorage.getItem('parquet-league')||'parquet';const join=qs.get('join');
   if(join){try{const d=await f.doc('leagueIndex/'+join).get();if(!d.exists)S.joinErr='Ce code ne correspond à aucune ligue.';
       else{if(!(d.data().members||[]).includes(u.uid))await f.doc('leagueIndex/'+join).update({members:firebase.firestore.FieldValue.arrayUnion(u.uid)});lid=join;S.joined=d.data().name||'la ligue'}}
     catch(e){S.joinErr='Impossible de rejoindre cette ligue.'}}
@@ -1608,11 +1617,11 @@ async function openLeague(f,u){const qs=new URLSearchParams(location.search);let
   if(watch){try{const d=await f.doc('leagueIndex/'+watch).get();if(!d.exists)S.joinErr='Ce code ne correspond à aucune ligue.';
       else{const x=d.data();if(!(x.members||[]).includes(u.uid)&&!(x.spectators||[]).includes(u.uid))await f.doc('leagueIndex/'+watch).update({spectators:firebase.firestore.FieldValue.arrayUnion(u.uid)});lid=watch;S.joined=null;S.watched=x.name||'la ligue'}}
     catch(e){S.joinErr='Impossible de regarder cette ligue.'}}
-  if(join||watch||qs.get('l'))try{history.replaceState(null,'',location.pathname+(location.hash||''))}catch(e){}
+  /* (l'adresse est réécrite avec ?ligue=… une fois la ligue chargée) */
   let L=await f.doc('leagueIndex/'+lid).get().catch(()=>null);
   if(lid!=='parquet'&&!L?.exists){lid='parquet';L=await f.doc('leagueIndex/parquet').get().catch(()=>null)}
   S.lid=lid;try{localStorage.setItem('parquet-league',lid)}catch(e){}
-  S.league={id:lid,...(L?.exists?L.data():{name:'Parquet',owner:null,members:[]})};
+  S.league={id:lid,...(L?.exists?L.data():{name:'Parquet',owner:null,members:[]})};showLeagueInUrl();
   S.owner=lid==='parquet'?(isRootAdmin()||S.league.owner===u.uid):S.league.owner===u.uid;
   /* Ligue historique : l'annuaire est créé par le commissaire, et chaque joueur qui y a une équipe s'y inscrit */
   if(lid==='parquet'){f.collection('claims').get().then(async cs=>{const uids=cs.docs.filter(d=>!d.data().migrated&&!d.id.startsWith('demo-')).map(d=>d.id);
@@ -1627,7 +1636,7 @@ async function loadMyLeagues(){if(!S.fs||!S.uid)return;try{const q=await S.fs.co
   const qw=await S.fs.collection('leagueIndex').where('spectators','array-contains',S.uid).get().catch(()=>null);
   const list=q.docs.map(d=>({id:d.id,...d.data()}));for(const d of qw?.docs||[])if(!list.some(l=>l.id===d.id))list.push({id:d.id,...d.data()});if(!list.some(l=>l.id===S.lid))list.unshift({...S.league});
   S.myLeagues=list.sort((a,b)=>(a.id===S.lid?-1:b.id===S.lid?1:n(a.createdAt)-n(b.createdAt)));if(S.tab==='accueil')render()}catch(e){S.myLeagues=[{...S.league}]}}
-function switchLeague(id){try{localStorage.setItem('parquet-league',id)}catch(e){}location.replace(location.pathname+'?l='+encodeURIComponent(id)+'#recap')}
+function switchLeague(id){try{localStorage.setItem('parquet-league',id)}catch(e){}location.replace(location.pathname+'?ligue='+encodeURIComponent(leagueParam(id,(S.myLeagues||[]).find(x=>x.id===id)?.name))+'#recap')}
 const leagueAdmin=L=>!!S.uid&&(L.owner===S.uid||(L.id==='parquet'&&isRootAdmin()));
 const inviteLink=id=>location.origin+location.pathname+'?join='+encodeURIComponent(id);
 const LEAGUE_ART=[['1','Ballon'],['2','Panier'],['3','Parquet'],['4','Trophée'],['5','En feu']];
@@ -1689,9 +1698,12 @@ function readOnly(f){const no=()=>Promise.reject({code:'permission-denied'});
   const wd=d=>({id:d.id,path:d.path,get:()=>d.get(),onSnapshot:(...a)=>d.onSnapshot(...a),set:no,update:no,delete:no});
   return{doc:p=>wd(f.doc(p)),collection:c=>{const r=f.collection(c);return{path:c,get:()=>r.get(),onSnapshot:(...a)=>r.onSnapshot(...a),doc:id=>wd(r.doc(id)),add:no}}}}
 async function fbSpectate(){try{await S.auth.signInAnonymously();location.reload()}catch(e){toast('Mode spectateur indisponible : '+(e?.message||'réessaie'))}}
-async function fbLogin(){try{await S.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());location.reload()}catch(e){if(e?.code!=='auth/popup-closed-by-user'&&e?.code!=='auth/cancelled-popup-request')toast('Connexion impossible : '+(e?.message||'réessaie'))}}
-function fbLogout(){S.auth?.signOut().then(()=>location.reload())}
-function loginScreen(){return h('div',{class:'card login-card'},h('img',{class:'mascot mascot-lg',src:'mascotte.svg',alt:'La mascotte de Parquet : un alien qui fait tourner un ballon',width:150,height:219}),h('h1',{},'Bienvenue dans Parquet'),h('p',{class:'muted'},'La ligue fantasy NBA entre amis. Connecte-toi avec ton compte Google pour rejoindre ta ligue.'),
+async function fbLogin(){const p=new firebase.auth.GoogleAuthProvider();try{await S.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
+  try{await S.auth.signInWithPopup(p);try{localStorage.setItem('parquet-signed','1')}catch(e){}location.reload()}
+  catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e?.code)){try{await S.auth.signInWithRedirect(p);return}catch(e2){e=e2}}
+    if(e?.code!=='auth/popup-closed-by-user'&&e?.code!=='auth/cancelled-popup-request')toast('Connexion impossible : '+(e?.message||'réessaie'))}}
+function fbLogout(){try{localStorage.removeItem('parquet-signed')}catch(e){}S.auth?.signOut().then(()=>location.reload())}
+function loginScreen(){return h('div',{class:'card login-card'},h('img',{class:'mascot mascot-lg',src:'mascotte.svg',alt:'La mascotte de Parquet : un alien qui fait tourner un ballon',width:150,height:219}),h('h1',{},'Bienvenue dans Parquet'),h('p',{class:'muted'},'La ligue fantasy NBA entre amis. Connecte-toi avec ton compte Google pour rejoindre ta ligue.'),S.lostSession?h('p',{class:'small muted'},'Ce navigateur a effacé ta connexion (navigation privée, ou cookies supprimés à la fermeture). Une fois reconnecté, tu le resteras tant que ces données ne sont pas effacées.'):null,
   h('button',{type:'button',class:'pri google-btn',onclick:fbLogin},h('span',{class:'g-ico','aria-hidden':'true',innerHTML:'<svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>'}),'Se connecter avec Google'),
   h('p',{class:'small muted',style:'margin-top:12px'},'Seuls ton nom et ton adresse servent à te reconnaître dans la ligue.'),
   h('div',{class:'spect-box'},h('strong',{},'Tu ne joues pas ?'),h('span',{class:'small muted'},'Visite la ligue en spectateur : tu vois tout ce qui est public (équipes, effectifs, classement, résultats, compos révélées), sans pouvoir rien modifier.'),
