@@ -143,6 +143,7 @@ dialog.sheet::backdrop{background:rgba(10,11,13,.6)}
 .sb-ico{font-size:11px}.sbadge.win .sb-ico,.sbadge.win .sb-l{color:light-dark(#15803D,#4ADE80)}.sbadge.loss .sb-ico,.sbadge.loss .sb-l{color:var(--bad)}.sbadge.live .sb-l{color:var(--acc)}.sbadge.wait{opacity:.7}
 .mr-card .mr-old{display:none}.mr-card.open .mr-old{display:grid}.mr-more{margin-top:6px;padding:4px;font-weight:600}
 .mes-matchs{margin:4px 0 18px}.mes-matchs>h2{margin-top:4px}
+.mp-page>.mes-matchs:first-child>h2,.mp-page>.ios-tip+.mes-matchs>h2{margin-top:8px}
 /* Retour tactile : cartes et cases qui « s'enfoncent » au toucher, focus clavier visible */
 .league-card .lc-main,.hub-tile,.mr-row{transition:transform .12s,background .15s,border-color .15s}.league-card .lc-main:active,.hub-tile:active{transform:scale(.98)}
 .hub-tile:focus-visible,.lc-main:focus-visible,.mr-row:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -892,7 +893,7 @@ function vHome(embedded){const me=myTeam();const hasCfg=!!S.cfg;const j=hasCfg?c
       tile('🔗','Rejoindre une saison','Avec le lien ou le code d\'un ami',openJoinLeague),
       tile('📺','Assistant vidéo','Suis une ligue en spectateur, sans équipe',openWatchLeague)))}
 /* Vestiaire : seulement les ligues de l'utilisateur et les 3 options ; le détail d'une ligue (journée, match, étapes, équipe) s'ouvre en cliquant dessus (onglet « detail ») */
-function vVestiaire(){return h('div',{},h('h1',{},'Vestiaire'),iosTip(),vMesResultats(),vHome(true))}
+function vVestiaire(){return h('div',{class:'mp-page'},iosTip(),vMesResultats(),vHome(true))}
 /* Résultats (barre du haut) : uniquement MON match, dans chacune des ligues où je joue (le détail complet d'une ligue est dans ses « Journées ») */
 async function loadLeagueMine(L){const cur0=L.id===S.lid||!S.fb;
   if(cur0)return{cfg:S.cfg,me:myTeam(),name:k=>tname(k),jr:S.jr};
