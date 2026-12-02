@@ -1591,7 +1591,8 @@ async function startFirebase(){for(const m of['app','auth','firestore'])await lo
   if(!firebase.apps.length)firebase.initializeApp(window.FIREBASE_CONFIG);
   /* Rester connecté : session gardée dans ce navigateur (IndexedDB) jusqu'à « Se déconnecter » ; retour d'une connexion par redirection (mobile) */
   const auth=firebase.auth();try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
-  try{await auth.getRedirectResult()}catch(e){}
+  let redir=false;try{redir=!!sessionStorage.getItem('parquet-redirect');sessionStorage.removeItem('parquet-redirect')}catch(e){}
+  if(redir){try{await Promise.race([auth.getRedirectResult(),new Promise(r=>setTimeout(r,4000))])}catch(e){}}
   const u=await new Promise(res=>{const off=auth.onAuthStateChanged(x=>{off();res(x)})});
   if(u&&!u.isAnonymous){try{localStorage.setItem('parquet-signed','1')}catch(e){}try{navigator.storage?.persist?.()}catch(e){}}
   S.fb=true;S.auth=auth;if(!u){S.needLogin=true;try{S.lostSession=localStorage.getItem('parquet-signed')==='1'}catch(e){}return null}
@@ -1702,7 +1703,7 @@ function readOnly(f){const no=()=>Promise.reject({code:'permission-denied'});
 async function fbSpectate(){try{await S.auth.signInAnonymously();location.reload()}catch(e){toast('Mode spectateur indisponible : '+(e?.message||'réessaie'))}}
 async function fbLogin(){const p=new firebase.auth.GoogleAuthProvider();try{await S.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
   try{await S.auth.signInWithPopup(p);try{localStorage.setItem('parquet-signed','1')}catch(e){}location.reload()}
-  catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e?.code)){try{await S.auth.signInWithRedirect(p);return}catch(e2){e=e2}}
+  catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e?.code)){try{sessionStorage.setItem('parquet-redirect','1');await S.auth.signInWithRedirect(p);return}catch(e2){e=e2}}
     if(e?.code!=='auth/popup-closed-by-user'&&e?.code!=='auth/cancelled-popup-request')toast('Connexion impossible : '+(e?.message||'réessaie'))}}
 function fbLogout(){try{localStorage.removeItem('parquet-signed')}catch(e){}S.auth?.signOut().then(()=>location.reload())}
 /* iPhone/iPad dans Safari : Safari efface les données d'un site (dont la connexion) quand on ne l'ouvre pas pendant 7 jours ; une app ajoutée à l'écran d'accueil garde les siennes */
