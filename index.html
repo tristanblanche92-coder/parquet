@@ -132,6 +132,24 @@ dialog.sheet::backdrop{background:rgba(10,11,13,.6)}
 .ves-leagues{margin:4px 0 18px}.ves-leagues>h2{margin-top:4px}
 .ios-tip{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--accline);background:var(--acc2)}.ios-tip .ios-ico{font-size:26px;line-height:1}.ios-tip>div{flex:1}
 .mr-card{padding:12px 14px}.mr-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}.mr-head strong{font:700 18px "Space Grotesk",sans-serif}.mr-row{display:grid;grid-template-columns:38px 1fr auto auto;align-items:center;gap:10px;width:100%;padding:9px 4px;border:0;border-top:1px solid var(--line,rgba(127,127,127,.2));background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}.mr-j{font-weight:800;opacity:.7}.mr-sc{font-weight:800;font-variant-numeric:tabular-nums}.mr-res{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:12px;background:rgba(127,127,127,.2)}.mr-res.w{background:#16A34A;color:#fff}.mr-res.l{background:var(--bad);color:#fff}.lg-head{margin:10px 0 4px}
+/* UX 21st.dev : squelette à reflet (« Skeleton Loader », animbits) pendant les chargements */
+.sk{display:block;position:relative;overflow:hidden;border-radius:8px;background:light-dark(#E7E5E4,#26282D);height:14px;margin:8px 0}.sk1{width:45%;height:18px}.sk2{width:90%}
+.sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08)),transparent);animation:skShine 1.5s ease-in-out infinite}
+@keyframes skShine{to{transform:translateX(100%)}}
+/* Badge de statut en deux parties (« Status Badge ») : résultat | score */
+.mr-row{grid-template-columns:38px 1fr auto;border-radius:10px;transition:background .15s,transform .12s}.mr-row:hover{background:light-dark(rgba(0,0,0,.04),rgba(255,255,255,.04))}.mr-row:active{transform:scale(.985)}
+.sbadge{display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border-radius:999px;border:1px solid var(--line,rgba(127,127,127,.3));background:var(--card);font-size:12.5px;white-space:nowrap}
+.sb-l{display:inline-flex;align-items:center;gap:5px;font-weight:700}.sb-r{font-weight:800;font-variant-numeric:tabular-nums;opacity:.85}.sb-sep{width:1px;height:14px;background:var(--line,rgba(127,127,127,.35))}
+.sb-ico{font-size:11px}.sbadge.win .sb-ico,.sbadge.win .sb-l{color:light-dark(#15803D,#4ADE80)}.sbadge.loss .sb-ico,.sbadge.loss .sb-l{color:var(--bad)}.sbadge.live .sb-l{color:var(--acc)}.sbadge.wait{opacity:.7}
+.mr-card .mr-old{display:none}.mr-card.open .mr-old{display:grid}.mr-more{margin-top:6px;padding:4px;font-weight:600}
+.mes-matchs{margin:4px 0 18px}.mes-matchs>h2{margin-top:4px}
+/* Retour tactile : cartes et cases qui « s'enfoncent » au toucher, focus clavier visible */
+.league-card .lc-main,.hub-tile,.mr-row{transition:transform .12s,background .15s,border-color .15s}.league-card .lc-main:active,.hub-tile:active{transform:scale(.98)}
+.hub-tile:focus-visible,.lc-main:focus-visible,.mr-row:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* Vue d'une ligue : sous-onglets autonomes, collés en haut pendant le défilement */
+.lg-head+nav.tabs.subtabs{margin:6px 0 18px;border-radius:14px;border-top:1px solid var(--line,rgba(127,127,127,.2));position:sticky;top:6px;z-index:5;box-shadow:0 6px 16px light-dark(rgba(0,0,0,.06),rgba(0,0,0,.35))}
+.no-motion .sk::after{animation:none}
+@media (prefers-reduced-motion:reduce){.sk::after{animation:none}.mr-row:active,.hub-tile:active,.league-card .lc-main:active{transform:none}}
 .back-link{padding:0;min-height:0;margin:4px 0 2px;font-weight:600}.det-h1{display:flex;align-items:center;gap:12px}.det-h1 .lg-logo{flex:none}
 nav button{border-color:var(--accline)}
 nav button:hover{background:var(--acc2)}
@@ -719,7 +737,7 @@ function openProfile(){leagueSheet('Mon profil',close=>{const me=myTeam();const 
     h('button',{type:'button',class:'sec',style:'margin-top:12px',onclick:()=>{close();setTimeout(()=>go('accueil'),200)}},'Mes ligues'),
     S.fb?h('button',{type:'button',class:'link',style:'margin-top:4px',onclick:fbLogout},'Se déconnecter'):null)})}
 /* Rubriques d'une ligue : visibles seulement quand on a ouvert une ligue depuis Mon Parquet (sous-onglets sous le nom de la ligue) */
-const LIGUE=[['detail','Aperçu'],['compo','Tactique'],['echanges','Échanges'],['mercato','Free agency'],['classement','Classement'],['resultats','Journées']];
+const LIGUE=[['detail','Vestiaire'],['compo','Tactique'],['echanges','Échanges'],['mercato','Free agency'],['classement','Classement'],['resultats','Journées']];
 function go(t){S.tab=t;if(LIGUE.some(x=>x[0]===t))S.lastLigue=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
 function render(){syncFormat();if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoStats();autoCalc();applySales();autoRound();autoLineups();if(!S.cfg.start&&!S.actAs&&!S.startBusy){S.startBusy=true;db.doc('league/config').set({...S.cfg,start:defaultStart()}).catch(()=>{}).finally(()=>{S.startBusy=false})}}if(S.ok&&db&&S.cfg)autoFaDone();app.replaceChildren();document.querySelector('.bnav')?.remove();{const w=document.getElementById('who');w.replaceChildren();if(S.uid&&db)w.append(h('button',{type:'button',class:'who-btn',onclick:openProfile},myAvatar(),'Mon profil'))}
   /* Version claude.ai : la ligue a déménagé sur le site web */
@@ -733,9 +751,9 @@ function render(){syncFormat();if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoSt
   if(S.tab==='accueil'){if(myTeam()&&(S.spect||clubOf(myTeam()))){S.tab='recap';try{history.replaceState(null,'','#recap')}catch(e){}}else{app.append(vHome());return}}
   if(!myTeam()&&S.tab!=='regles'&&S.tab!=='admin'){app.append(pickTeam());return}
   if(!S.actAs&&S.claims[S.uid]&&!clubOf(myTeam())&&S.tab!=='regles'&&S.tab!=='admin'){app.append(clubForm(true));return}
-  const tabs=[['recap','Mon Parquet'],['mesres','Résultats'],...LIGUE,['saison','Saison'],['regles','Règles']];if(S.owner)tabs.push(['admin','Commissaire']);
+  if(S.tab==='mesres')S.tab='recap';const tabs=[['recap','Mon Parquet'],...LIGUE,['saison','Saison'],['regles','Règles']];if(S.owner)tabs.push(['admin','Commissaire']);
   if(!tabs.some(t=>t[0]===S.tab))S.tab='recap';
-  /* Barre orange : Mon Parquet (mes ligues), Résultats (mon match dans chaque ligue), puis Saison, Règles… ; une ligue ouverte affiche ses rubriques en sous-onglets */
+  /* Barre orange : Mon Parquet (mes matchs + mes ligues), puis Saison, Règles… ; une ligue ouverte affiche ses rubriques en sous-onglets */
   const inL=LIGUE.some(t=>t[0]===S.tab);const top=tabs.filter(t=>!LIGUE.some(x=>x[0]===t[0]));
   app.append(tabsNav(top,inL?'recap':S.tab,go,'main'));
   if(inL)app.append(h('div',{class:'lg-head'},h('button',{type:'button',class:'link back-link',onclick:()=>go('recap')},'← Mon Parquet'),h('h1',{class:'det-h1'},leagueLogo(S.league||{id:'parquet'},40),h('span',{},S.league?.name||'Parquet'))),tabsNav(LIGUE,S.tab,go,'sub'));
@@ -874,7 +892,7 @@ function vHome(embedded){const me=myTeam();const hasCfg=!!S.cfg;const j=hasCfg?c
       tile('🔗','Rejoindre une saison','Avec le lien ou le code d\'un ami',openJoinLeague),
       tile('📺','Assistant vidéo','Suis une ligue en spectateur, sans équipe',openWatchLeague)))}
 /* Vestiaire : seulement les ligues de l'utilisateur et les 3 options ; le détail d'une ligue (journée, match, étapes, équipe) s'ouvre en cliquant dessus (onglet « detail ») */
-function vVestiaire(){return h('div',{},h('h1',{},'Vestiaire'),iosTip(),vHome(true))}
+function vVestiaire(){return h('div',{},h('h1',{},'Vestiaire'),iosTip(),vMesResultats(),vHome(true))}
 /* Résultats (barre du haut) : uniquement MON match, dans chacune des ligues où je joue (le détail complet d'une ligue est dans ses « Journées ») */
 async function loadLeagueMine(L){const cur0=L.id===S.lid||!S.fb;
   if(cur0)return{cfg:S.cfg,me:myTeam(),name:k=>tname(k),jr:S.jr};
@@ -883,7 +901,7 @@ async function loadLeagueMine(L){const cur0=L.id===S.lid||!S.fb;
   const cfg=c.exists?c.data():null;const claims=cl.docs.map(d=>({id:d.id,...d.data()}));const me=claims.find(x=>x.id===S.uid)?.team||null;
   const jr={};js.docs.forEach(d=>{const n0=+d.id.replace(/\D/g,'');if(n0)jr[n0]=d.data()});
   return{cfg,me,jr,name:k=>claims.find(x=>x.team===k&&!x.migrated)?.club?.n||(cfg?.teams||[]).find(t=>t.k===k)?.n||k}}
-function vMesResultats(){const box=h('div',{},h('p',{class:'muted'},'Chargement de tes matchs…'));
+function vMesResultats(){const box=h('section',{class:'mes-matchs'},h('h2',{},'Mes matchs'),h('div',{class:'card mr-card skel'},h('span',{class:'sk sk1'}),h('span',{class:'sk sk2'}),h('span',{class:'sk sk2'})));
   const leagues=(S.fb?(S.myLeagues||[S.league]):[S.league||{id:'parquet',name:'Parquet'}]).filter(L=>L&&(!S.fb||((L.members||[]).includes(S.uid)&&!(L.id===S.lid&&S.spect))));
   S.mrCache=S.mrCache||{};const getL=L=>{const c=S.mrCache[L.id];if(L.id!==S.lid&&c&&Date.now()-c.t<120000)return Promise.resolve(c.d);return loadLeagueMine(L).then(d=>{if(L.id!==S.lid)S.mrCache[L.id]={t:Date.now(),d};return d})};
   Promise.all(leagues.map(L=>getL(L).then(d=>({L,...d})).catch(()=>({L,err:true})))).then(list=>{
@@ -898,10 +916,11 @@ function vMesResultats(){const box=h('div',{},h('p',{class:'muted'},'Chargement 
         const go1=()=>(L.id===S.lid||!S.fb)?openMatchup(j,pair[0],pair[1]):switchLeague(L.id);
         rows.push(h('button',{type:'button',class:'mr-row',onclick:go1},h('span',{class:'mr-j'},'J'+j),
           h('span',{class:'mr-vs'},h('b',{},name(me)),' vs ',name(opp)),
-          done?h('span',{class:'mr-sc'+(win?' w':loss?' l':'')},Math.round(A.total)+' – '+Math.round(B.total)):h('span',{class:'small muted'},j===curJ?'En cours':'En attente'),
-          done?h('span',{class:'mr-res'+(win?' w':loss?' l':'')},win?'V':loss?'D':'N'):null))}
-      return h('div',{class:'card mr-card'},head,...rows)});
-    box.replaceChildren(h('h1',{},'Résultats'),h('p',{class:'muted'},'Ton match de chaque journée, dans toutes tes ligues.'),...(cards.length?cards:[h('p',{class:'muted'},'Aucune ligue pour l\'instant.')]))});
+          /* Badge de statut en deux parties (d'après 21st.dev « Status Badge », serafimcloud) : résultat | score */
+          done?h('span',{class:'sbadge '+(win?'win':loss?'loss':'tie')},h('span',{class:'sb-l'},h('span',{class:'sb-ico','aria-hidden':'true'},win?'✓':loss?'✕':'='),win?'Victoire':loss?'Défaite':'Nul'),h('span',{class:'sb-sep','aria-hidden':'true'}),h('span',{class:'sb-r'},Math.round(A.total)+' – '+Math.round(B.total)))
+            :h('span',{class:'sbadge '+(j===curJ?'live':'wait')},h('span',{class:'sb-l'},j===curJ?h('span',{class:'live-dot','aria-hidden':'true'}):null,j===curJ?'En cours':'En attente'),h('span',{class:'sb-sep','aria-hidden':'true'}),h('span',{class:'sb-r'},'– – –'))))}
+      const more=rows.length>3?h('button',{type:'button',class:'link mr-more',onclick:e=>{const c=e.currentTarget.closest('.mr-card');c.classList.toggle('open');e.currentTarget.textContent=c.classList.contains('open')?'Voir moins':'Voir toutes les journées ('+rows.length+')'}},'Voir toutes les journées ('+rows.length+')'):null;rows.forEach((r,i)=>{if(i>=3)r.classList.add('mr-old')});return h('div',{class:'card mr-card'},head,...rows,more)});
+    box.replaceChildren(h('h2',{},'Mes matchs'),...(cards.length?cards:[h('p',{class:'muted'},'Aucune ligue pour l\'instant.')]))});
   return box}
 function vRecap(){const me=myTeam(),j=cur(),m=sched(j).find(x=>x.includes(me));const st=standings();const cd=myCompoDoc();const ro=roster(me);
   const todo=[];const lr=S.rounds[0];if(lr?.res?.[me]&&Date.now()-n(lr.at)<3*864e5)todo.push(['Résultat du tour '+lr.n+' : '+lr.res[me].won.length+' obtenu(s), '+lr.res[me].lost.length+' manqué(s)','mercato']);if(ro.length<MIN_ROSTER)todo.push(['Compléter ton effectif ('+ro.length+'/'+MIN_ROSTER+' joueurs)','mercato']);
@@ -912,8 +931,7 @@ function vRecap(){const me=myTeam(),j=cur(),m=sched(j).find(x=>x.includes(me));c
   const nDraft=(cd?.drafts?.[j]?.st||[]).filter(Boolean).length;
   const steps=[
     {t:'Effectif complet',d:ro.length>=MIN_ROSTER?ro.length+' joueurs':ro.length+' / '+MIN_ROSTER+' joueurs : continue d\'enchérir',ok:ro.length>=MIN_ROSTER,k:'mercato'},
-    {t:'Free agency',d:!S.cfg.mercatoOpen?'Terminée pour toute la ligue':faDone(me)?'Terminée':(bd0?.offers||[]).length&&!bd0.validated?'Valide tes '+bd0.offers.length+' offre(s)':(bd0?.offers||[]).length?'Offres validées, en attente du tour':'Enchéris ou termine ta free agency',ok:!S.cfg.mercatoOpen||faDone(me),k:'mercato'},
-    {t:'Compo de la journée '+j,d:cd?.j?.[j]?'Enregistrée':nDraft?nDraft+' / 5 titulaires enregistrés':'Choisis tes 5 titulaires',ok:!!cd?.j?.[j],k:'compo'}];
+    {t:'Tactique de la journée '+j,d:cd?.j?.[j]?'Enregistrée':nDraft?nDraft+' / 5 titulaires enregistrés':'Choisis tes 5 titulaires',ok:!!cd?.j?.[j],k:'compo'}];
   const nOk=steps.filter(x=>x.ok).length,act=steps.findIndex(x=>!x.ok);
   const stepsCard=h('div',{class:'card steps'},h('div',{class:'row'},h('strong',{},nOk===steps.length?'Tout est prêt pour la journée '+j:'Tes étapes pour la journée '+j),h('span',{class:'small muted num'},nOk+' / '+steps.length)),
     h('div',{class:'steps-bar'},h('i',{style:'width:'+Math.round(nOk/steps.length*100)+'%'})),
@@ -1362,7 +1380,7 @@ const NAV_ICO={accueil:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0
   mercato:'<path d="M4 7h16l-1.5 12a2 2 0 0 1-2 1.8h-9a2 2 0 0 1-2-1.8z"/><path d="M9 7a3 3 0 0 1 6 0"/>',resultats:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',classement:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
   plus:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
 const navIco=k=>{const s=h('span',{class:'bn-ico','aria-hidden':'true'});s.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(NAV_ICO[k==='mesres'?'resultats':k==='detail'?'recap':k]||NAV_ICO.plus)+'</svg>';return s};
-function bottomNav(tabs){document.querySelector('.bnav')?.remove();const main=['recap','mesres','compo','classement'];const me=myTeam(),j=cur(),cd=myCompoDoc(),bd=myBidDoc();
+function bottomNav(tabs){document.querySelector('.bnav')?.remove();const main=['recap','compo','mercato','classement'];const me=myTeam(),j=cur(),cd=myCompoDoc(),bd=myBidDoc();
   const dot={compo:compoOpen()&&!cd?.j?.[j],mercato:!!((bd?.offers||[]).length&&!bd.validated)};
   const pend=S.trades.flatMap(t=>(t.list||[]).filter(x=>x.to===me)).filter(x=>!isAcked(x.id)).length;
   const label={accueil:'Accueil',recap:'Mon Parquet',mesres:'Résultats',compo:'Tactique',mercato:'Marché',resultats:'Résultats',classement:'Classement'};
@@ -1589,7 +1607,7 @@ function openSettings(){document.querySelector('dialog.settings')?.remove();cons
         sw('Ballon au clic sur les onglets','Le ballon qui rebondit avec des étincelles',PREFS.ball,v=>setPref('ball',v)),
         sw('Vibration au toucher','Petit retour sur téléphone quand tu changes d\'onglet',PREFS.haptic,v=>setPref('haptic',v))),
       sec('Jeu',
-        setRow('Page d\'ouverture','Ce qui s\'affiche quand tu ouvres le site',seg([['recap','Mon Parquet'],['mesres','Résultats'],['compo','Tactique'],['classement','Classement']],PREFS.start,v=>setPref('start',v),'Page d\'ouverture')),
+        setRow('Page d\'ouverture','Ce qui s\'affiche quand tu ouvres le site',seg([['recap','Mon Parquet'],['compo','Tactique'],['classement','Classement']],PREFS.start,v=>setPref('start',v),'Page d\'ouverture')),
         setRow('Heure des matchs NBA',null,seg([['local','Chez moi'],['ny','New York']],PREFS.tz,v=>{setPref('tz',v);render()},'Heure des matchs')),
         sw('Animation de fin de tour','Le récap animé après chaque tour d\'enchères',PREFS.reveal,v=>setPref('reveal',v))),
       sec('Compte',...acct),
