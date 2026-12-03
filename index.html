@@ -2020,9 +2020,11 @@ function readOnly(f){const no=()=>Promise.reject({code:'permission-denied'});
   const wd=d=>({id:d.id,path:d.path,get:()=>d.get(),onSnapshot:(...a)=>d.onSnapshot(...a),set:no,update:no,delete:no});
   return{doc:p=>wd(f.doc(p)),collection:c=>{const r=f.collection(c);return{path:c,get:()=>r.get(),onSnapshot:(...a)=>r.onSnapshot(...a),doc:id=>wd(r.doc(id)),add:no}}}}
 async function fbSpectate(){try{await S.auth.signInAnonymously();location.reload()}catch(e){toast('Mode spectateur indisponible : '+(e?.message||'réessaie'))}}
-async function fbLogin(){const p=new firebase.auth.GoogleAuthProvider();try{await S.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
+/* Connexion Google par fenêtre (popup), ouverte IMMÉDIATEMENT au toucher : sur iPhone, la moindre attente avant (ex. setPersistence) fait bloquer la fenêtre,
+   et le repli par redirection échoue sur un site github.io (le retour de Google est stocké sur firebaseapp.com, un autre domaine, que Safari isole). */
+async function fbLogin(){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
   try{await S.auth.signInWithPopup(p);try{localStorage.setItem('parquet-signed','1')}catch(e){}location.reload()}
-  catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e?.code)){try{sessionStorage.setItem('parquet-redirect','1');await S.auth.signInWithRedirect(p);return}catch(e2){e=e2}}
+  catch(e){if(e?.code==='auth/popup-blocked')return toast('La fenêtre Google a été bloquée : autorise les fenêtres pour ce site, puis réessaie.');if(e?.code==='auth/operation-not-supported-in-this-environment'||e?.code==='auth/web-storage-unsupported')return toast('Ouvre le lien dans Safari ou Chrome (pas dans une appli de messagerie), puis reconnecte-toi.');
     if(e?.code!=='auth/popup-closed-by-user'&&e?.code!=='auth/cancelled-popup-request')toast('Connexion impossible : '+(e?.message||'réessaie'))}}
 function fbLogout(){try{localStorage.removeItem('parquet-signed')}catch(e){}S.auth?.signOut().then(()=>location.reload())}
 /* iPhone/iPad dans Safari : Safari efface les données d'un site (dont la connexion) quand on ne l'ouvre pas pendant 7 jours ; une app ajoutée à l'écran d'accueil garde les siennes */
