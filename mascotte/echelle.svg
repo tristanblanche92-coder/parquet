@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 280 240" role="img" aria-label="La mascotte, perchée sur une échelle, peint un grand maillot au rouleau">
+<defs><radialGradient id="skin" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#C3CAD2"/><stop offset="1" stop-color="#8E98A3"/></radialGradient><symbol id="head" viewBox="18 10 184 170"><g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M110 16C168 16 198 50 196 92C194 128 152 160 112 174C70 160 26 128 24 92C22 50 52 16 110 16Z" fill="url(#skin)" stroke-width="5"/>
+  <ellipse cx="78" cy="44" rx="22" ry="9" transform="rotate(-22 78 44)" fill="#FFF" opacity=".4" stroke="none"/>
+  <path d="M40 86C54 70 94 74 104 102C92 120 56 118 40 86Z" fill="#14161A" stroke-width="3"/>
+  <path d="M182 84C166 66 124 72 116 102C128 122 166 118 182 84Z" fill="#14161A" stroke-width="3"/>
+  <circle cx="80" cy="90" r="7" fill="#FFF" stroke="none"/><circle cx="91" cy="103" r="2.8" fill="#FFF" stroke="none"/>
+  <circle cx="141" cy="89" r="8" fill="#FFF" stroke="none"/><circle cx="130" cy="104" r="3" fill="#FFF" stroke="none"/>
+  <circle cx="106" cy="130" r="1.8" fill="#14161A"/><circle cx="115" cy="130" r="1.8" fill="#14161A"/>
+  <path d="M84 142Q114 166 142 136Q118 152 84 142Z" fill="#14161A" stroke-width="3.5"/>
+  <path d="M120 147L123 153L128 146" fill="#FFF" stroke-width="1.5"/></g></symbol></defs>
+<g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+  <!-- grand maillot peint sur le mur -->
+  <path d="M160 30L178 26Q196 50 214 26L232 30Q230 58 240 74V200H152V74Q162 58 160 30Z" fill="#E8853D" stroke-width="5"/>
+  <path d="M178 26Q196 54 214 26" fill="none" stroke-width="4"/>
+  <path d="M156 92H236" stroke="#FFF1E6" stroke-width="7"/>
+  <text x="196" y="160" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="46" fill="#14161A" stroke="none">1</text>
+  <!-- coulure de peinture fraîche -->
+  <path d="M226 200V214Q226 220 230 220Q234 220 234 214V200" fill="#E8853D" stroke-width="3"/>
+  <!-- pot de peinture -->
+  <path d="M24 214H64L60 238H28Z" fill="#9CA3AF" stroke-width="4"/><ellipse cx="44" cy="214" rx="20" ry="5" fill="#E8853D" stroke-width="3.5"/>
+  <path d="M26 212Q44 192 62 212" fill="none" stroke-width="3"/>
+  <!-- échelle -->
+  <path d="M60 238L104 40M104 238L140 40" stroke="#B45309" stroke-width="9"/>
+  <path d="M60 238L104 40M104 238L140 40" stroke="#14161A" stroke-width="13" opacity="0"/>
+  <g stroke="#B45309" stroke-width="7"><path d="M66 212H109M73 180H115M80 148H121M87 116H127M94 84H133M101 52H139"/></g>
+  <path d="M60 238L104 40M104 238L140 40" fill="none" stroke="#14161A" stroke-width="2" opacity=".5"/>
+  <!-- jambes sur les barreaux -->
+  <path d="M96 150V178M118 150V146" stroke-width="12"/><path d="M96 150V178M118 150V146" stroke="#9EA7B1" stroke-width="6"/>
+  <path d="M84 182Q84 172 94 172H100Q108 174 108 182Z" fill="#F6F4EF" stroke-width="3"/>
+  <path d="M110 150Q110 140 118 140H124Q132 142 132 150Z" fill="#F6F4EF" stroke-width="3"/>
+  <!-- corps : salopette -->
+  <path d="M84 96Q108 86 132 96L136 152H80Z" fill="#2F80C1" stroke-width="4"/>
+  <path d="M92 96V116H124V96" fill="none" stroke-width="3"/><circle cx="96" cy="112" r="2.5" fill="#FACC15" stroke-width="1.5"/><circle cx="120" cy="112" r="2.5" fill="#FACC15" stroke-width="1.5"/>
+  <!-- bras : rouleau sur le maillot, l'autre tient l'échelle -->
+  <path d="M128 104Q150 96 158 80" fill="none" stroke-width="11"/><path d="M128 104Q150 96 158 80" fill="none" stroke="#9EA7B1" stroke-width="5"/>
+  <path d="M158 78L166 60" stroke-width="5"/><rect x="152" y="46" width="34" height="14" rx="6" fill="#F6F4EF" stroke-width="3.5" transform="rotate(-20 169 53)"/>
+  <circle cx="158" cy="80" r="7" fill="#9EA7B1" stroke-width="3"/>
+  <path d="M88 104Q76 112 84 126" fill="none" stroke-width="11"/><path d="M88 104Q76 112 84 126" fill="none" stroke="#9EA7B1" stroke-width="5"/>
+</g>
+<use href="#head" xlink:href="#head" x="58" y="6" width="100" height="92"/>
+<!-- casquette de peintre -->
+<path d="M74 22Q78 4 108 4Q138 4 142 22Z" fill="#F6F4EF" stroke="#14161A" stroke-width="4" stroke-linejoin="round"/><path d="M136 20H156Q158 26 150 26H138Z" fill="#F6F4EF" stroke="#14161A" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="88" cy="34" r="3" fill="#E8853D"/><circle cx="128" cy="62" r="2.5" fill="#E8853D"/>
+<g fill="#FACC15"><path d="M256 110l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M262 166l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+</svg>
