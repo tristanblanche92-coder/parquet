@@ -1037,7 +1037,7 @@ function vHome(embedded){const me=myTeam();const hasCfg=!!S.cfg;const j=hasCfg?c
         h('span',{class:'lc-go','aria-hidden':'true'},'→')),
       admin&&S.fb?h('button',{type:'button',class:'lc-admin',onclick:()=>openLeagueAdmin(L)},'⚙ Gérer la ligue (nom, image, invitations)'):null)};
   const need=fn=>()=>S.anon?toast('Connecte-toi avec Google (Mon profil) pour ça'):!S.fb?toast('Disponible sur le site web'):fn();
-  const tile=(art,t,d,fn)=>h('button',{type:'button',class:'hub-tile',onclick:need(fn)},h('img',{class:'ht-art',src:'mascotte/'+art+'.svg?v=3',alt:'',loading:'lazy'}),h('strong',{},t),h('span',{class:'small muted'},d));
+  const tile=(art,t,d,fn)=>h('button',{type:'button',class:'hub-tile',onclick:need(fn)},h('img',{class:'ht-art',src:'mascotte/'+art+'.svg?v=4',alt:'',loading:'lazy'}),h('strong',{},t),h('span',{class:'small muted'},d));
   return h(embedded?'section':'div',{class:embedded?'ves-leagues':null},h(embedded?'h2':'h1',{},'Mes ligues'),...leagues.map(card),
     h('div',{class:'hub-tiles'},
       tile('chantier','Créer une saison','Lance ta propre ligue et invite tes amis',openCreateLeague),
