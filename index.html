@@ -439,6 +439,10 @@ dialog.mu-sheet{width:min(900px,96vw)}
 .val-bar .val-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
 .val-bar.done{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--card))}.val-bar.done strong{color:var(--good)}
 .val-bar button{flex:none}
+.val-bar.dirty{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.save-float{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:9;width:min(560px,calc(100% - 16px));display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:var(--card);border:1px solid var(--acc);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.save-float[hidden]{display:none}.save-float .sf-btns{display:flex;gap:6px;flex:none}
+@media(max-width:640px){.save-float{bottom:calc(84px + env(safe-area-inset-bottom))}}
 select.one-game:disabled{opacity:1;color:var(--ink);background:var(--acc2);border-color:var(--accline);font-weight:600;cursor:default}
 .one-note{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:var(--acc2);border:1px solid var(--accline)}.one-note.none{background:color-mix(in srgb,var(--bad) 8%,transparent);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}.one-ico{font-size:18px;line-height:1.2}
 table.hist td,table.hist th{font-size:13px;padding:6px 5px}table.hist td:nth-child(4){text-align:left;white-space:normal}table.hist th:nth-child(4){text-align:left}
@@ -938,7 +942,7 @@ function vMesResultats(){const box=h('section',{class:'mes-matchs'},h('h2',{},'M
 function vRecap(){const me=myTeam(),j=cur(),m=sched(j).find(x=>x.includes(me));const st=standings();const cd=myCompoDoc();const ro=roster(me);
   const todo=[];const lr=S.rounds[0];if(lr?.res?.[me]&&Date.now()-n(lr.at)<3*864e5)todo.push(['Résultat du tour '+lr.n+' : '+lr.res[me].won.length+' obtenu(s), '+lr.res[me].lost.length+' manqué(s)','mercato']);if(ro.length<MIN_ROSTER)todo.push(['Compléter ton effectif ('+ro.length+'/'+MIN_ROSTER+' joueurs)','mercato']);
   const bd0=myBidDoc();if((bd0?.offers||[]).length&&!bd0.validated)todo.push(['Valider tes offres ('+bd0.offers.length+')','mercato']);
-  if(S.cfg.mercatoOpen&&ro.length>=MIN_ROSTER&&!faDone(me))todo.push(['Terminer ta free agency (ou continuer à enchérir)','mercato']);{const tj=tacJ();if(!jStarted(tj)&&!cd?.j?.[tj])todo.push(['Valider ta tactique de la journée '+tj,'compo'])}
+  if(S.cfg.mercatoOpen&&ro.length>=MIN_ROSTER&&!faDone(me))todo.push(['Terminer ta free agency (ou continuer à enchérir)','mercato']);{const tj=tacJ();if(!jStarted(tj)&&!cd?.j?.[tj])todo.push(['Enregistrer ta tactique de la journée '+tj,'compo'])}
   const pend=S.trades.flatMap(t=>(t.list||[]).filter(x=>x.to===me).map(x=>x)).filter(x=>!isAcked(x.id));if(pend.length)todo.push([pend.length+' proposition(s) d\'échange à regarder','echanges']);
   /* Étapes de la journée : d'après 21st.dev « Task Steps » (ddoemonn) — fait / en cours / à venir, avec barre de progression */
   const nDraft=(cd?.drafts?.[j]?.st||[]).filter(Boolean).length;
@@ -1178,7 +1182,7 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
   const court=h('div',{class:'court'},h('div',{class:'court-lines','aria-hidden':'true',innerHTML:COURT_SVG}),...slotCards);
   const matchBox=h('div',{class:'card'},...mLines);
   ch.forEach((x,i)=>x.addEventListener('change',()=>{if(st[i].value)S.cu.ch[st[i].value]=x.value;drawMatchLine(i)}));
-  /* Un seul bouton « Valider ma tactique » : enregistre tout (titulaires, matchs, banc, remplacements, bonus). On peut revalider autant qu'on veut jusqu'au premier match de la journée. */
+  /* Un seul bouton « Enregistrer la tactique » : enregistre tout (titulaires, matchs, banc, remplacements, bonus). On peut revalider autant qu'on veut jusqu'au premier match de la journée. */
   const valBox=h('div',{class:'val-bar'});
   box.append(valBox,h('h2',{},'Titulaires'),h('p',{class:'small muted'},'2 arrières devant, 2 ailiers sur les côtés, 1 pivot dans la raquette. Un joueur à double poste peut aller dans les deux cases.'),
     ...(need.length?[h('div',{class:'card warn small'},'Il te manque un '+[...new Set(need)].map(s=>SLOT_LBL[s].toLowerCase()).join(' et un ')+' dans ton effectif.')]:[]),court);
@@ -1189,7 +1193,7 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
     benchBox.replaceChildren(...(bench.length?bench.map(id=>h('div',{class:'line',style:'align-items:center'},h('span',{style:'display:flex;align-items:center;gap:10px'},avatar(pl(id)),h('span',{},h('strong',{},pname(id)),h('span',{class:'small muted',style:'display:block'},posLabel(pl(id))+(pl(id).inj?' · '+(pl(id).inj.s==='Out'?'absent':'incertain'):'')))))):[h('span',{class:'muted'},'Aucun remplaçant.')]));drawSubs();drawBonusPick()};
   box.append(h('h2',{},'Banc'),h('p',{class:'small muted'},'Un titulaire qui ne joue pas est remplacé automatiquement par le remplaçant du même poste qui a le meilleur score.'),benchBox,
     h('h2',{},'Match pris en compte'),h('p',{class:'small muted'},'Un titulaire qui joue plusieurs fois dans la fenêtre : choisis le match pris en compte. S\'il ne joue qu\'une fois, il n\'y a rien à faire, ce match est pris en compte automatiquement.'),matchBox);
-  /* Remplacements tactiques : enregistrés avec le bouton « Valider ma tactique » */
+  /* Remplacements tactiques : enregistrés avec le bouton « Enregistrer la tactique » */
   const savedSubs=(cd?.j?.[j]?.subs||[]).slice(0,5);
   if(!S.cu.subs)S.cu.subs=[0,1,2,3,4].map(i=>savedSubs[i]?{...savedSubs[i]}:{});
   const subsBox=h('div',{});const subs=[0,1,2,3,4].map(i=>{const x=S.cu.subs[i]||{};return{o:h('select',{disabled:lk,'aria-label':'Titulaire concerné'}),s:h('select',{disabled:lk,'aria-label':'Stat'},SUBSTAT.map(([v,l])=>h('option',{value:v,selected:(x.s||'pts')===v},l))),v:h('input',{type:'number',min:0,value:x.v||'',placeholder:'seuil',disabled:lk,'aria-label':'Seuil'}),i:h('select',{disabled:lk,'aria-label':'Remplaçant'}),x}});
@@ -1225,20 +1229,27 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
   const curC=()=>{const ids=st.map(s=>s.value);const choice={};ids.forEach((id,i)=>{if(id&&ch[i].value)choice[id]=ch[i].value.slice(0,30)});
     const wantBp=bo.value==='Euro Step'||bo.value==='Wilt Chamberlain';
     return{st:ids,bench:bench.slice(),subs:subs.map(rowVal).filter(rowFull),choice,bonus:bo.value,bp:wantBp?bp.value:''}};
-  const sig=x=>x?JSON.stringify([x.st||[],[...(x.bench||[])].sort(),(x.subs||[]).map(s=>[s.o,s.s,n(s.v),s.i]),Object.keys(x.choice||{}).sort().map(k=>[k,x.choice[k]]),x.bonus||'',x.bp||'']):'';
+  /* Empreinte de la tactique : toute modification à l'écran (même un remplacement à moitié rempli) la change */
+  const rowSig=s=>[s.o||'',s.s||'pts',n(s.v),s.i||''];
+  const sig=(x,raw)=>x?JSON.stringify([x.st||[],[...(x.bench||[])].sort(),(raw||x.subs||[]).filter(s=>s.o||s.i||n(s.v)>0).map(rowSig),Object.keys(x.choice||{}).sort().map(k=>[k,x.choice[k]]),x.bonus||'',x.bp||'']):'';
   const fg=firstGame(windowDates(j));const dl=fg?nyToDate(fg.d,fg.m).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
-  function drawVal(){if(lk){valBox.replaceChildren();return}
-    const ok=!!savedC&&sig(curC())===sig(savedC);
-    valBox.classList.toggle('done',ok);
-    valBox.replaceChildren(h('div',{class:'val-txt'},h('strong',{},ok?'✓ Tactique validée':savedC?'Modifications pas encore validées':'Tactique pas encore validée'),
-      h('span',{class:'small muted'},dl?'Modifiable jusqu\'au premier match de la journée : '+dl+'.':'Modifiable jusqu\'au premier match de la journée.')),
-      h('button',{type:'button',class:'pri',disabled:ok,onclick:doVal},ok?'Validée':'Valider ma tactique'))}
+  /* Barre flottante en bas de l'écran dès qu'il y a des modifications non enregistrées, visible où qu'on soit dans la page */
+  const floatBar=h('div',{class:'save-float',hidden:true});box.append(floatBar);
+  function drawVal(){if(lk){valBox.replaceChildren();floatBar.hidden=true;return}
+    const dirty=!savedC||sig(curC(),subs.map(rowVal))!==sig(savedC);
+    valBox.classList.toggle('done',!dirty);valBox.classList.toggle('dirty',dirty&&!!savedC);
+    const lim=dl?'Modifiable jusqu\'au premier match de la journée : '+dl+'.':'Modifiable jusqu\'au premier match de la journée.';
+    valBox.replaceChildren(h('div',{class:'val-txt'},h('strong',{},!dirty?'✓ Tactique enregistrée':savedC?'⚠ Modifications non enregistrées':'Tactique pas encore enregistrée'),
+      h('span',{class:'small muted'},!dirty?lim+' Modifie ce que tu veux, puis enregistre à nouveau.':savedC?'Ta dernière tactique enregistrée reste valable tant que tu n\'enregistres pas.':lim)),
+      h('button',{type:'button',class:'pri',disabled:!dirty,onclick:doVal},dirty?'Enregistrer la tactique':'Enregistrée'));
+    floatBar.hidden=!(dirty&&savedC);
+    floatBar.replaceChildren(h('span',{},h('strong',{},'Modifications non enregistrées')),h('span',{class:'sf-btns'},h('button',{type:'button',class:'sec',onclick:()=>{S.cu=null;render()}},'Annuler'),h('button',{type:'button',class:'pri',onclick:doVal},'Enregistrer')))}
   async function doVal(){if(jStarted(j))return toast('La journée a commencé : tactique verrouillée');
     const x=curC(),ids=x.st;if(ids.some(v=>!v)||new Set(ids).size<5)return toast('Choisis tes 5 titulaires');
     const half=subs.map(rowVal).findIndex(r=>!rowFull(r)&&(r.o||r.i||r.v));if(half>=0)return toast('Remplacement '+(half+1)+' à compléter (titulaire, seuil et remplaçant) ou à vider');
     const bad=x.subs.find(s=>!ids.includes(s.o)||!canPlay(s.i,SLOTS[ids.indexOf(s.o)]));if(bad)return toast(pname(bad.i)+' ne peut pas remplacer '+pname(bad.o)+' : pas au même poste');
     const all=clone(cd?.j)||{};all[j]={...x,free:true,at:Date.now()};
-    if(await save(db.doc('compos/'+myKey()),{team:me,j:all,drafts:{...(cd?.drafts||{}),[j]:{st:ids,choice:x.choice,at:Date.now()}}},'Tactique validée pour la journée '+j+(dl?' · modifiable jusqu\'au '+dl:''))){savedC=all[j];savedSt.splice(0,5,...ids);drawVal()}}
+    if(await save(db.doc('compos/'+myKey()),{team:me,j:all,drafts:{...(cd?.drafts||{}),[j]:{st:ids,choice:x.choice,at:Date.now()}}},'Tactique enregistrée pour la journée '+j)){savedC=all[j];savedSt.splice(0,5,...ids);drawVal()}}
   box.addEventListener('change',()=>setTimeout(drawVal));box.addEventListener('input',()=>setTimeout(drawVal));
   drawBench();drawVal();return box}
 
