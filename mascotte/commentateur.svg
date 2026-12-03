@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 250" role="img" aria-label="La mascotte en commentateur de match, casque-micro sur la tête, derrière son pupitre">
+<defs><radialGradient id="skin" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#C3CAD2"/><stop offset="1" stop-color="#8E98A3"/></radialGradient><symbol id="head" viewBox="18 10 184 170"><g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M110 16C168 16 198 50 196 92C194 128 152 160 112 174C70 160 26 128 24 92C22 50 52 16 110 16Z" fill="url(#skin)" stroke-width="5"/>
+  <ellipse cx="78" cy="44" rx="22" ry="9" transform="rotate(-22 78 44)" fill="#FFF" opacity=".4" stroke="none"/>
+  <path d="M40 86C54 70 94 74 104 102C92 120 56 118 40 86Z" fill="#14161A" stroke-width="3"/>
+  <path d="M182 84C166 66 124 72 116 102C128 122 166 118 182 84Z" fill="#14161A" stroke-width="3"/>
+  <circle cx="80" cy="90" r="7" fill="#FFF" stroke="none"/><circle cx="91" cy="103" r="2.8" fill="#FFF" stroke="none"/>
+  <circle cx="141" cy="89" r="8" fill="#FFF" stroke="none"/><circle cx="130" cy="104" r="3" fill="#FFF" stroke="none"/>
+  <circle cx="106" cy="130" r="1.8" fill="#14161A"/><circle cx="115" cy="130" r="1.8" fill="#14161A"/>
+  <path d="M84 142Q114 166 142 136Q118 152 84 142Z" fill="#14161A" stroke-width="3.5"/>
+  <path d="M120 147L123 153L128 146" fill="#FFF" stroke-width="1.5"/></g></symbol></defs>
+<g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+  <!-- costume, chemise et cravate -->
+  <path d="M100 150Q160 132 220 150L232 214H88Z" fill="#1E2A44" stroke-width="5"/>
+  <path d="M142 146L160 182L178 146Z" fill="#F6F4EF" stroke-width="3.5"/>
+  <path d="M154 154L160 150L166 154L163 162L168 190L160 198L152 190L157 162Z" fill="#E8853D" stroke-width="3"/>
+  <path d="M142 146L132 176L148 168M178 146L188 176L172 168" fill="#2B3A5C" stroke-width="3.5"/>
+  <!-- bras : une main sur les fiches, une main levée -->
+  <path d="M106 160Q78 176 92 204" fill="none" stroke-width="13"/><path d="M106 160Q78 176 92 204" fill="none" stroke="#1E2A44" stroke-width="7"/>
+  <path d="M214 160Q252 150 258 112" fill="none" stroke-width="13"/><path d="M214 160Q252 150 258 112" fill="none" stroke="#1E2A44" stroke-width="7"/>
+  <circle cx="258" cy="106" r="10" fill="#9EA7B1" stroke-width="3.5"/>
+  <path d="M250 100L246 86M258 96L258 82M266 100L270 87" stroke-width="7"/><path d="M250 100L246 86M258 96L258 82M266 100L270 87" stroke="#9EA7B1" stroke-width="3.5"/>
+</g>
+<use href="#head" xlink:href="#head" x="98" y="20" width="124" height="115"/>
+<g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+  <!-- casque audio et micro -->
+  <path d="M106 74Q106 18 160 18Q214 18 214 74" fill="none" stroke-width="9"/><path d="M106 74Q106 18 160 18Q214 18 214 74" fill="none" stroke="#2B2D33" stroke-width="4"/>
+  <rect x="94" y="64" width="22" height="34" rx="9" fill="#E8853D" stroke-width="4"/>
+  <rect x="204" y="64" width="22" height="34" rx="9" fill="#E8853D" stroke-width="4"/>
+  <path d="M106 96Q110 124 138 122" fill="none" stroke-width="4"/>
+  <ellipse cx="143" cy="122" rx="8" ry="6" fill="#2B2D33" stroke-width="3"/>
+  <!-- pupitre -->
+  <path d="M40 196H280L268 248H52Z" fill="#C2410C" stroke-width="5"/>
+  <rect x="34" y="186" width="252" height="16" rx="4" fill="#E8853D" stroke-width="5"/>
+  <text x="160" y="233" text-anchor="middle" font-family="Arial Black,Space Grotesk,Arial,sans-serif" font-weight="900" font-size="22" letter-spacing="3" fill="#FFF1E6" stroke="none">PARQUET</text>
+  <!-- fiches de match sous la main -->
+  <path d="M70 182L118 176L120 188L72 192Z" fill="#F6F4EF" stroke-width="3"/>
+  <circle cx="92" cy="184" r="9" fill="#9EA7B1" stroke-width="3.5"/>
+  <!-- micro sur pied -->
+  <path d="M230 186V164" stroke-width="4"/><rect x="222" y="140" width="16" height="26" rx="8" fill="#6B7280" stroke-width="3.5"/>
+  <path d="M224 148H236M224 154H236" stroke="#D1D5DB" stroke-width="2"/>
+</g>
+<!-- ondes sonores -->
+<g fill="none" stroke="#FACC15" stroke-width="3.5" stroke-linecap="round"><path d="M282 96Q292 108 284 122M294 88Q308 108 296 130"/><path d="M40 70Q30 84 38 98M28 62Q14 84 26 106"/></g>
+</svg>

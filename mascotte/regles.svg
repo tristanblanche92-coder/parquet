@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 340 300" role="img" aria-label="La mascotte déroule une très longue liste de règles qui tombe jusqu'au sol">
+<defs><radialGradient id="skin" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#C3CAD2"/><stop offset="1" stop-color="#8E98A3"/></radialGradient><symbol id="head" viewBox="18 10 184 170"><g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M110 16C168 16 198 50 196 92C194 128 152 160 112 174C70 160 26 128 24 92C22 50 52 16 110 16Z" fill="url(#skin)" stroke-width="5"/>
+  <ellipse cx="78" cy="44" rx="22" ry="9" transform="rotate(-22 78 44)" fill="#FFF" opacity=".4" stroke="none"/>
+  <path d="M40 86C54 70 94 74 104 102C92 120 56 118 40 86Z" fill="#14161A" stroke-width="3"/>
+  <path d="M182 84C166 66 124 72 116 102C128 122 166 118 182 84Z" fill="#14161A" stroke-width="3"/>
+  <circle cx="80" cy="90" r="7" fill="#FFF" stroke="none"/><circle cx="91" cy="103" r="2.8" fill="#FFF" stroke="none"/>
+  <circle cx="141" cy="89" r="8" fill="#FFF" stroke="none"/><circle cx="130" cy="104" r="3" fill="#FFF" stroke="none"/>
+  <circle cx="106" cy="130" r="1.8" fill="#14161A"/><circle cx="115" cy="130" r="1.8" fill="#14161A"/>
+  <path d="M84 142Q114 166 142 136Q118 152 84 142Z" fill="#14161A" stroke-width="3.5"/>
+  <path d="M120 147L123 153L128 146" fill="#FFF" stroke-width="1.5"/></g></symbol></defs>
+<g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+  <!-- la liste qui se déroule jusqu'au sol et s'enroule par terre -->
+  <path d="M150 62H246V250Q246 268 262 272H322Q336 272 336 284Q336 296 322 296H154Q142 296 142 284V250Z" fill="#FFF8E7" stroke-width="4"/>
+  <path d="M300 272Q314 274 314 284Q314 292 304 294M262 276H296M262 286H290" fill="none" stroke-width="3"/>
+  <g stroke="#9CA3AF" stroke-width="3"><path d="M164 86H226M164 100H218M164 114H228M164 128H214M164 142H224M164 156H220M164 170H210M164 184H226M164 198H216M164 212H222M164 226H212M164 240H228M164 254H219"/></g>
+  <g stroke="#E8853D" stroke-width="3.5" fill="none"><path d="M154 84l3 3 5-6M154 98l3 3 5-6M154 112l3 3 5-6M154 126l3 3 5-6M154 140l3 3 5-6M154 154l3 3 5-6M154 168l3 3 5-6M154 182l3 3 5-6M154 196l3 3 5-6M154 210l3 3 5-6M154 224l3 3 5-6M154 238l3 3 5-6M154 252l3 3 5-6"/></g>
+  <rect x="140" y="52" width="112" height="16" rx="8" fill="#E8D9B5" stroke-width="4"/>
+  <!-- corps (maillot) et jambes -->
+  <path d="M48 300V262M86 300V262" stroke-width="13"/><path d="M48 300V262M86 300V262" stroke="#9EA7B1" stroke-width="7"/>
+  <path d="M38 196Q67 186 96 196L102 266H32Z" fill="#E8853D" stroke-width="4"/>
+  <text x="67" y="246" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="28" fill="#14161A" stroke="none">1</text>
+  <!-- bras qui tiennent le haut de la liste -->
+  <path d="M92 204Q150 170 150 64" fill="none" stroke-width="13"/><path d="M92 204Q150 170 150 64" fill="none" stroke="#9EA7B1" stroke-width="7"/>
+  <path d="M44 206Q24 120 134 60" fill="none" stroke-width="13"/><path d="M44 206Q24 120 134 60" fill="none" stroke="#9EA7B1" stroke-width="7"/>
+  <circle cx="150" cy="62" r="9" fill="#9EA7B1" stroke-width="3.5"/><circle cx="134" cy="58" r="9" fill="#9EA7B1" stroke-width="3.5"/>
+</g>
+<use href="#head" xlink:href="#head" x="6" y="80" width="122" height="113"/>
+<g stroke="#14161A" stroke-linejoin="round">
+  <!-- lunettes de lecture -->
+  <circle cx="44" cy="134" r="13" fill="#FFF" fill-opacity=".18" stroke-width="3.5"/><circle cx="86" cy="134" r="13" fill="#FFF" fill-opacity=".18" stroke-width="3.5"/><path d="M57 134H73" stroke-width="3.5"/>
+</g>
+<!-- perle de sueur : la liste est longue -->
+<path d="M114 110Q120 120 114 124Q108 120 114 110Z" fill="#93C5FD" stroke="#14161A" stroke-width="2"/>
+</svg>

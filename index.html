@@ -144,6 +144,10 @@ dialog.sheet::backdrop{background:rgba(10,11,13,.6)}
 .prof-head{display:flex;align-items:center;gap:12px;margin-top:8px}.prof-head .who-av{width:48px;height:48px;font-size:16px}
 .hub-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:14px}.hub-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;border-radius:16px;border:1.5px dashed var(--accline);background:var(--card,transparent);color:inherit;cursor:pointer;min-height:118px;transition:border-color .15s,transform .15s}.hub-tile:hover{border-color:var(--acc);transform:translateY(-1px)}.hub-tile strong{font:700 17px "Space Grotesk",sans-serif}.ht-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--acc2);font-size:19px;margin-bottom:4px}
 .ht-art{display:block;width:100%;height:128px;object-fit:contain;margin:0 0 8px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+.page-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.ph-txt{min-width:0}.ph-txt p{margin:4px 0 0}
+.ph-art{height:150px;width:auto;max-width:48%;flex:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.2))}
+@media(max-width:520px){.ph-art{height:110px}}
 @media(prefers-reduced-motion:no-preference){.hub-tile:hover .ht-art{transform:translateY(-3px) rotate(-2deg);transition:transform .2s}}
 .seg-n{display:flex;flex-wrap:wrap;gap:6px}.seg-n button{min-width:42px;min-height:40px;border-radius:10px;border:1.5px solid var(--line,rgba(127,127,127,.3));background:none;color:inherit;font:700 15px Inter,sans-serif;cursor:pointer}.seg-n button.on{background:var(--acc);border-color:var(--acc);color:var(--accink)}
 .fmt-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fmt-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line,rgba(127,127,127,.3));background:none;color:inherit;cursor:pointer}.fmt-opt.on{border-color:var(--acc);background:var(--acc2)}.fmt-pick{margin:6px 0}
@@ -1561,7 +1565,9 @@ function nbaLeadersBoard(played){S.nbCat=S.nbCat||'pts';S.nbMode=S.nbMode||'avg'
     h('div',{class:'pl-cats'},seg(PL_CATS.map(([k,l])=>[k,l]),S.nbCat,v=>{S.nbCat=v;draw()},'Catégorie')),
     h('div',{style:'margin:8px 0 12px;max-width:260px'},seg([['avg','Moyenne'],['tot','Total']],S.nbMode,v=>{S.nbMode=v;draw()},'Moyenne ou total')),
     list)}
-function vSaison(){const box=h('div',{},h('h1',{},'Saison NBA'));
+/* En-tête de page illustré par la mascotte (Saison : commentateur ; Règles : longue liste) */
+function pageHero(title,art,sub){return h('div',{class:'page-hero'},h('div',{class:'ph-txt'},h('h1',{},title),sub?h('p',{class:'muted'},sub):null),h('img',{class:'ph-art',src:'mascotte/'+art+'.svg?v=1',alt:''}))}
+function vSaison(){const box=h('div',{},pageHero('Saison NBA','commentateur','Tous les matchs, les scores et les feuilles de match de la saison.'));
   if(S.season===undefined){S.season=null;fetch('season.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(s=>{S.season=s||{};if(S.tab==='saison')render()})}
   if(!S.season){box.append(h('p',{class:'muted'},'Chargement des matchs…'));return box}  const days=Object.keys(S.season).sort();if(!days.length){box.append(h('p',{class:'muted'},'Calendrier indisponible.'));return box}
   const td=todayISO();if(!S.sd||!S.season[S.sd])S.sd=days.find(d=>d>=td)||days[days.length-1];
@@ -1657,7 +1663,7 @@ function playersBoard(me){S.plCat=S.plCat||'pts';S.plMode=S.plMode||'tot';const 
 
 /* ---------- Règles ---------- */
 function vRules(){const T=(head,rows)=>h('div',{class:'scroll'},h('table',{},h('thead',{},h('tr',{},head.map(x=>h('th',{scope:'col'},x)))),h('tbody',{},rows.map(r=>h('tr',{},r.map(x=>h('td',{},x)))))));
-  return h('div',{class:'rules'},h('h1',{},'Règles du jeu'),
+  return h('div',{class:'rules'},pageHero('Règles du jeu','regles','Tout ce qu\x27il faut savoir, de la free agency aux bonus.'),
     h('div',{class:'card'},h('p',{style:'margin-top:0'},'Chaque manager compose une équipe de vrais joueurs NBA avec 165 M$ de salaires. Deux fois par semaine, les équipes s\'affrontent : le score d\'une équipe est la somme des performances réelles de ses 5 titulaires. Le meilleur bilan remporte la saison.'),h('p',{class:'small muted',style:'margin-bottom:0'},'Les valeurs sont des propositions de départ, à ajuster après ce test.')),
     h('h2',{},'Free agency'),h('ul',{},h('li',{},'Plafond de 165 M$, au moins 10 joueurs, sans maximum.'),h('li',{},'Tes offres ne comptent pour un tour que si tu cliques sur « Valider mes offres ». Tu peux les modifier jusqu\'à la clôture du tour.'),h('li',{},'Dès 10 joueurs, tu peux cliquer sur « Terminer ma free agency » : l\'argent restant est gardé pour recruter des agents libres pendant la saison. Les compos ouvrent quand toutes les équipes ont terminé.'),h('li',{},'La cote d\'un joueur est son prix plancher : 0,032 × (score moyen)², entre 1 et 40 M$. Le score moyen est calculé match par match avec le barème, sur la saison en cours. Moins de 5 matchs joués cette saison : on prend la saison passée.'),h('li',{},'Enchères à l\'aveugle : la plus grosse offre l\'emporte, à égalité la première envoyée. Les tours s\'enchaînent jusqu\'à 10 joueurs par équipe.'),h('li',{},'Un joueur n\'appartient qu\'à une équipe. En saison : agents libres à leur cote, échanges entre amis, joueur coupé remboursé.'),h('li',{},'Échanges : comme en NBA, la somme des salaires donnés et celle des salaires reçus doivent être équivalentes, avec un écart de '+TOL_PCT+' % au maximum. Exemple : pour 20 M$ donnés, on peut recevoir entre 18 et 22,2 M$. Chaque équipe donne au moins un joueur.'),h('li',{},'Ventes : chaque équipe peut revendre '+MAX_SALES+' joueurs au maximum sur la saison. Le salaire du joueur vendu est rendu tout de suite, le joueur redevient libre et tu peux enchérir sur un autre joueur disponible. Une vente est définitive.')),
     T(['Rookies : rang à la draft','Cote'],[['1 à 4','12 M$'],['5 à 10','7 M$'],['11 à 20','4 M$'],['21 à 30','2 M$'],['2nd tour, non draftés','1 M$']]),
