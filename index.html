@@ -545,6 +545,15 @@ table.hist td,table.hist th{font-size:13px;padding:6px 5px}table.hist td:nth-chi
 .rc-pts.off{color:var(--mut)}
 .mu-chip.abs .av{filter:grayscale(1);opacity:.55}.mu-chip.abs .mu-nm{opacity:.6}
 .mu-chip.subd .mu-g{color:var(--acc)}
+.sub-wrap{position:sticky;top:6px;z-index:5;margin:-12px 0 20px}
+.sub-wrap>nav.tabs.subtabs{position:relative;top:auto;margin:0!important}
+.sub-arrow{display:none}
+@media(max-width:640px){.sub-arrow{display:flex;align-items:center;position:absolute;top:0;bottom:0;width:44px;border:none;padding:0;cursor:pointer;z-index:2;background:none}
+ .sub-arrow[hidden]{display:none}
+ .sub-arrow.r{right:0;justify-content:flex-end;padding-right:6px;background:linear-gradient(to left,var(--card) 45%,transparent);border-radius:0 18px 18px 0}
+ .sub-arrow.l{left:0;justify-content:flex-start;padding-left:6px;background:linear-gradient(to right,var(--card) 45%,transparent);border-radius:18px 0 0 18px}
+ .sa-dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;font:700 18px/1 Inter,sans-serif;padding-bottom:2px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+}
 .res-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .res-pick{display:flex;align-items:center;gap:8px;flex:1;min-width:240px}.res-pick select{flex:1;margin:0}
 .res-arrow{width:42px;height:42px;flex:none;font-size:22px;line-height:1}
@@ -1634,7 +1643,14 @@ function tabsNav(tabs,sel,onGo,kind){sel=sel??S.tab;onGo=onGo||go;kind=kind||'ma
   const place=(anim)=>{const a=btns.find(b=>b.getAttribute('aria-selected')==='true');if(!a)return;if(!anim)ind.style.transition='none';Object.assign(ind.style,pos(a));if(!anim)requestAnimationFrame(()=>ind.style.transition='')};
   const prev=S[P];requestAnimationFrame(()=>{if(prev){ind.style.transition='none';Object.assign(ind.style,prev);requestAnimationFrame(()=>{ind.style.transition='';place(true);S[P]={transform:ind.style.transform,width:ind.style.width,height:ind.style.height}})}else{place(false);S[P]={transform:ind.style.transform,width:ind.style.width,height:ind.style.height}}});
   if(!S.navRO){S.navRO=true;addEventListener('resize',()=>document.querySelectorAll('nav.tabs').forEach(n=>{const a=n.querySelector('[aria-selected=true]'),i=n.querySelector('.tabs-ind');if(a&&i){i.style.transition='none';Object.assign(i.style,pos(a))}}))}
-  return wrap}
+  if(kind!=='sub')return wrap;
+  /* Sous-onglets d'une ligue sur téléphone : ils défilent ; des flèches de chaque côté montrent qu'il y en a d'autres (et les font défiler au toucher) */
+  const arr=(dir,lbl)=>h('button',{type:'button',class:'sub-arrow '+(dir<0?'l':'r'),'aria-label':lbl,tabIndex:-1,onclick:()=>wrap.scrollBy({left:dir*Math.max(120,wrap.clientWidth*.6),behavior:'smooth'})},h('span',{class:'sa-dot','aria-hidden':'true'},dir<0?'‹':'›'));
+  const la=arr(-1,'Onglets précédents'),ra=arr(1,'Autres onglets');
+  const upd=()=>{const max=wrap.scrollWidth-wrap.clientWidth;la.hidden=wrap.scrollLeft<=4;ra.hidden=max<=4||wrap.scrollLeft>=max-4};
+  wrap.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);
+  requestAnimationFrame(()=>{const a=btns.find(b=>b.getAttribute('aria-selected')==='true');if(a&&a.offsetLeft+a.offsetWidth>wrap.clientWidth)wrap.scrollLeft=a.offsetLeft-wrap.clientWidth/2+a.offsetWidth/2;upd()});
+  return h('div',{class:'sub-wrap'},wrap,la,ra)}
 /* Ballon de basket au clic sur un onglet : d'après 21st.dev « ClickTriggerParticles » (jatin-yadav05) et « Bounce easing » (Motion) —
    le ballon jaillit de l'onglet, rebondit deux fois et lâche des étincelles orange ; rien si l'appareil demande moins d'animations */
 const BALL_SVG='<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="32" r="29" fill="#E8853D" stroke="#14161A" stroke-width="3"/><g fill="none" stroke="#14161A" stroke-width="3" stroke-linecap="round"><path d="M32 3V61M3 32H61"/><path d="M12 9Q26 32 12 55M52 9Q38 32 52 55"/></g><ellipse cx="22" cy="18" rx="7" ry="4" fill="#fff" opacity=".25" transform="rotate(-30 22 18)"/></svg>';
