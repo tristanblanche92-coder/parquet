@@ -893,7 +893,7 @@ function courtSvgFull(vert){const half=x=>{const s=x?-1:1,b=x?940:0,X=v=>b+s*v;
 /* Positions sur une demi-largeur (x en % depuis le panier de l'équipe, y en %) : 2 arrières hauts, 2 ailiers sur les ailes, pivot près du cercle */
 /* Ordre : meneur, arrière, ailier, ailier, pivot. La ligne à 3 points culmine à ~62 (en % de la demi-largeur) :
    les deux arrières jouent au-delà, le meneur un peu plus haut que l'arrière ; les ailiers dans les ailes ; le pivot près du cercle */
-const MU_POS=[[80,44],[67,74],[44,22],[44,80],[15,50]];
+const MU_POS=[[80,40],[71,71],[42,21],[38,82],[14,50]];
 /* Terrain vertical (téléphone) : [gauche %, haut % depuis la ligne de fond de l'équipe] (3 points culmine à ~31 %) */
 const MU_POSV=[[36,42],[68,36],[14,21],[86,21],[50,11]];
 function openMatchup(j,a,b){document.querySelector('dialog.sheet')?.remove();const wd=windowDates(j),s=jStatus(j);
