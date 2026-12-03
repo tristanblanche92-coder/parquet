@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" role="img" aria-label="La mascotte aux commandes d'une soucoupe volante">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 260 260" role="img" aria-label="La mascotte aux commandes d'une soucoupe volante">
 <defs><radialGradient id="skin" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#C3CAD2"/><stop offset="1" stop-color="#8E98A3"/></radialGradient><symbol id="head" viewBox="18 10 184 170"><g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
   <path d="M110 16C168 16 198 50 196 92C194 128 152 160 112 174C70 160 26 128 24 92C22 50 52 16 110 16Z" fill="url(#skin)" stroke-width="5"/>
   <ellipse cx="78" cy="44" rx="22" ry="9" transform="rotate(-22 78 44)" fill="#FFF" opacity=".4" stroke="none"/>
@@ -19,7 +19,7 @@
   <path d="M172 110Q174 96 180 106M180 104Q184 92 188 106M186 108Q194 100 192 114" fill="#9EA7B1" stroke-width="3"/>
   <circle cx="181" cy="112" r="8" fill="#9EA7B1" stroke-width="3.5"/>
 </g>
-<use href="#head" x="72" y="44" width="116" height="107"/>
+<use href="#head" xlink:href="#head" x="72" y="44" width="116" height="107"/>
 <g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
   <!-- dôme en verre -->
   <path d="M58 172Q58 46 130 46Q202 46 202 172Z" fill="#BAE6FD" fill-opacity=".28" stroke-width="4"/>
