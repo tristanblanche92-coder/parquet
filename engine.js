@@ -55,6 +55,24 @@ function createEngine(C) {
     return t;
   }
 
+  /**
+   * Détail du score d'une ligne de stats : [libellé, points] pour chaque élément qui compte (la somme = score(st)).
+   * @param {StatLine|null|undefined} st @returns {[string, number][]}
+   */
+  function breakdown(st) {
+    if (!st) return [];
+    const s = (/** @type {keyof StatLine} */ k) => num(st[k]);
+    /** @type {[string, number][]} */ const out = [];
+    const add = (/** @type {string} */ l, /** @type {number} */ v) => { if (v) out.push([l, v]); };
+    add(s('pts') + ' pts', s('pts'));
+    for (const [k, l] of /** @type {[any, string][]} */ ([['reb', 'reb'], ['ast', 'pd'], ['blk', 'ctr'], ['stl', 'int'], ['tp', 'à 3 pts']])) add(s(k) + ' ' + l, tier(s(k), /** @type {any} */ (C.tiers)[k]));
+    if (['pts', 'reb', 'ast', 'blk', 'stl'].filter((k) => s(/** @type {any} */ (k)) >= 10).length >= 3) add('triple-double', C.tripleDouble);
+    add(s('tov') + ' pertes', -tier(s('tov'), C.turnoverMalus));
+    if (s('fga') >= C.shooting.minAttempts && s('fgm') / s('fga') < C.shooting.maxPct) add('adresse ' + s('fgm') + '/' + s('fga'), -C.shooting.malus);
+    if (st.ex) add('exclusion', -C.ejectionMalus);
+    return out;
+  }
+
   /** Cote depuis le score moyen. @param {number} avg */
   const coteFrom = (avg) => Math.min(C.cote.max, Math.max(C.cote.min, Math.round(C.cote.coef * avg * avg)));
 
@@ -184,7 +202,7 @@ function createEngine(C) {
   /** Affiches d'une journée (indices d'équipes) : aller puis retour inversé. @param {number} j */
   const fixtures = (j) => C.rounds[(j - 1) % C.rounds.length].map(([x, y]) => (j > C.rounds.length ? [y, x] : [x, y]));
 
-  return { tier, score, coteFrom, rookieCote, weeksOut, effCote, assignSlots, resolveBonuses, lineup, match, fixtures };
+  return { tier, score, breakdown, coteFrom, rookieCote, weeksOut, effCote, assignSlots, resolveBonuses, lineup, match, fixtures };
 }
 
 if (typeof window !== 'undefined') /** @type {any} */ (window).ParquetEngine = createEngine(/** @type {any} */ (window).PARQUET_CONFIG);

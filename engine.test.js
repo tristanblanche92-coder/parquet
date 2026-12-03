@@ -13,6 +13,11 @@
 
   // ---------- Barème ----------
   eq('Exemple du règlement : 28 pts, 12 reb, 6 pertes = 27', E.score({ pts: 28, reb: 12, tov: 6 }), 27);
+  eq('Détail : 28 pts, 12 reb, 6 pertes', E.breakdown({ pts: 28, reb: 12, tov: 6 }), [['28 pts', 28], ['12 reb', 2], ['6 pertes', -3]]);
+  {
+    const st = { pts: 36, reb: 7, ast: 7, tov: 5, fgm: 13, fga: 34, tp: 5, stl: 3 };
+    eq('Détail : la somme du détail = le score', E.breakdown(st).reduce((s, x) => s + x[1], 0), E.score(st));
+  }
   eq('Triple-double 10/10/10 = 10 + 2 + 3 + 5 = 20', E.score({ pts: 10, reb: 10, ast: 10 }), 20);
   eq('Seul le palier le plus haut compte : 31 reb = +15', E.score({ reb: 31 }), 15);
   eq('Paliers passes : 15 pd = +6', E.score({ ast: 15 }), 6);
