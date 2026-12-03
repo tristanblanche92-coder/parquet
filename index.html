@@ -126,6 +126,8 @@ dialog.sheet::backdrop{background:rgba(10,11,13,.6)}
 .who-btn{display:inline-flex;align-items:center;gap:8px;background:var(--accink);color:var(--acc);border:0;border-radius:999px;padding:4px 14px 4px 4px;font:700 13px Inter,sans-serif;cursor:pointer;min-height:36px}.who-av{width:28px;height:28px;border-radius:50%;overflow:hidden;display:inline-grid;place-items:center;background:var(--acc);color:var(--accink);font:800 11px Inter,sans-serif;flex:none}.who-av img{width:100%;height:100%;object-fit:cover}.topbar #who{background:none;padding:0}
 .prof-head{display:flex;align-items:center;gap:12px;margin-top:8px}.prof-head .who-av{width:48px;height:48px;font-size:16px}
 .hub-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:14px}.hub-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;border-radius:16px;border:1.5px dashed var(--accline);background:var(--card,transparent);color:inherit;cursor:pointer;min-height:118px;transition:border-color .15s,transform .15s}.hub-tile:hover{border-color:var(--acc);transform:translateY(-1px)}.hub-tile strong{font:700 17px "Space Grotesk",sans-serif}.ht-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--acc2);font-size:19px;margin-bottom:4px}
+.ht-art{display:block;width:100%;height:104px;object-fit:contain;margin:0 0 8px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+@media(prefers-reduced-motion:no-preference){.hub-tile:hover .ht-art{transform:translateY(-3px) rotate(-2deg);transition:transform .2s}}
 .seg-n{display:flex;flex-wrap:wrap;gap:6px}.seg-n button{min-width:42px;min-height:40px;border-radius:10px;border:1.5px solid var(--line,rgba(127,127,127,.3));background:none;color:inherit;font:700 15px Inter,sans-serif;cursor:pointer}.seg-n button.on{background:var(--acc);border-color:var(--acc);color:var(--accink)}
 .fmt-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fmt-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line,rgba(127,127,127,.3));background:none;color:inherit;cursor:pointer}.fmt-opt.on{border-color:var(--acc);background:var(--acc2)}.fmt-pick{margin:6px 0}
 .prof-av{width:56px;height:56px;font-size:18px}
@@ -510,7 +512,7 @@ table.hist td,table.hist th{font-size:13px;padding:6px 5px}table.hist td:nth-chi
 .mr-side strong{font-size:13px;line-height:1.2}
 .mr-side>b{font:700 40px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
 .mr-side.me>b{color:var(--acc)}
-.mr-vs{font:700 26px 'Space Grotesk',sans-serif;color:var(--mut)}
+.mr-score .mr-vs{font:700 26px 'Space Grotesk',sans-serif;color:var(--mut)}
 .mr-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .mr-col .rv-sec{margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mr-bonus{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 8px;border-radius:10px;border:1px dashed var(--line);margin-bottom:6px}
@@ -975,12 +977,12 @@ function vHome(embedded){const me=myTeam();const hasCfg=!!S.cfg;const j=hasCfg?c
         h('span',{class:'lc-go','aria-hidden':'true'},'→')),
       admin&&S.fb?h('button',{type:'button',class:'lc-admin',onclick:()=>openLeagueAdmin(L)},'⚙ Gérer la ligue (nom, image, invitations)'):null)};
   const need=fn=>()=>S.anon?toast('Connecte-toi avec Google (Mon profil) pour ça'):!S.fb?toast('Disponible sur le site web'):fn();
-  const tile=(ico,t,d,fn)=>h('button',{type:'button',class:'hub-tile',onclick:need(fn)},h('span',{class:'ht-ico','aria-hidden':'true'},ico),h('strong',{},t),h('span',{class:'small muted'},d));
+  const tile=(art,t,d,fn)=>h('button',{type:'button',class:'hub-tile',onclick:need(fn)},h('img',{class:'ht-art',src:'mascotte/'+art+'.svg',alt:'',loading:'lazy'}),h('strong',{},t),h('span',{class:'small muted'},d));
   return h(embedded?'section':'div',{class:embedded?'ves-leagues':null},h(embedded?'h2':'h1',{},'Mes ligues'),...leagues.map(card),
     h('div',{class:'hub-tiles'},
-      tile('＋','Créer une saison','Lance ta propre ligue et invite tes amis',openCreateLeague),
-      tile('🔗','Rejoindre une saison','Avec le lien ou le code d\'un ami',openJoinLeague),
-      tile('📺','Assistant vidéo','Suis une ligue en spectateur, sans équipe',openWatchLeague)))}
+      tile('chantier','Créer une saison','Lance ta propre ligue et invite tes amis',openCreateLeague),
+      tile('soucoupe','Rejoindre une saison','Avec le lien ou le code d\'un ami',openJoinLeague),
+      tile('tele','Assistant vidéo','Suis une ligue en spectateur, sans équipe',openWatchLeague)))}
 /* Vestiaire : seulement les ligues de l'utilisateur et les 3 options ; le détail d'une ligue (journée, match, étapes, équipe) s'ouvre en cliquant dessus (onglet « detail ») */
 function vVestiaire(){return h('div',{class:'mp-page'},iosTip(),vMesResultats(),vHome(true))}
 /* Résultats (barre du haut) : uniquement MON match, dans chacune des ligues où je joue (le détail complet d'une ligue est dans ses « Journées ») */

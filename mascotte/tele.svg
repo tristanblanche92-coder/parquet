@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 250" role="img" aria-label="La mascotte assise dans un fauteuil devant la télévision">
+<defs><radialGradient id="skin" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#C3CAD2"/><stop offset="1" stop-color="#8E98A3"/></radialGradient><symbol id="head" viewBox="18 10 184 170"><g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M110 16C168 16 198 50 196 92C194 128 152 160 112 174C70 160 26 128 24 92C22 50 52 16 110 16Z" fill="url(#skin)" stroke-width="5"/>
+  <ellipse cx="78" cy="44" rx="22" ry="9" transform="rotate(-22 78 44)" fill="#FFF" opacity=".4" stroke="none"/>
+  <path d="M40 86C54 70 94 74 104 102C92 120 56 118 40 86Z" fill="#14161A" stroke-width="3"/>
+  <path d="M182 84C166 66 124 72 116 102C128 122 166 118 182 84Z" fill="#14161A" stroke-width="3"/>
+  <circle cx="80" cy="90" r="7" fill="#FFF" stroke="none"/><circle cx="91" cy="103" r="2.8" fill="#FFF" stroke="none"/>
+  <circle cx="141" cy="89" r="8" fill="#FFF" stroke="none"/><circle cx="130" cy="104" r="3" fill="#FFF" stroke="none"/>
+  <circle cx="106" cy="130" r="1.8" fill="#14161A"/><circle cx="115" cy="130" r="1.8" fill="#14161A"/>
+  <path d="M84 142Q114 166 142 136Q118 152 84 142Z" fill="#14161A" stroke-width="3.5"/>
+  <path d="M120 147L123 153L128 146" fill="#FFF" stroke-width="1.5"/></g></symbol><radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#93C5FD" stop-opacity=".45"/><stop offset="1" stop-color="#93C5FD" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="262" cy="120" rx="80" ry="90" fill="url(#glow)"/>
+<g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+  <!-- fauteuil -->
+  <path d="M22 96Q22 60 60 60H130Q168 60 168 96V200H22Z" fill="#B91C1C" stroke-width="5"/>
+  <path d="M40 96Q40 78 62 78H128Q150 78 150 96" fill="none" stroke="#7F1D1D" stroke-width="4"/>
+  <!-- mascotte -->
+  <path d="M68 150Q95 140 122 150L128 196H62Z" fill="#E8853D" stroke-width="4"/>
+  <text x="95" y="186" text-anchor="middle" font-family="'Arial Black',Arial,sans-serif" font-weight="900" font-size="24" fill="#14161A" stroke="none">1</text>
+  <!-- assise et accoudoirs -->
+  <path d="M14 170Q14 150 34 150H50V226H14Z" fill="#DC2626" stroke-width="5"/>
+  <path d="M176 170Q176 150 156 150H140V226H176Z" fill="#DC2626" stroke-width="5"/>
+  <path d="M46 196H144V226H46Z" fill="#B91C1C" stroke-width="5"/>
+  <path d="M22 226V240M168 226V240" stroke-width="7"/>
+  <!-- pop-corn sur l'accoudoir -->
+  <path d="M150 128L172 128L168 154H154Z" fill="#FFF" stroke-width="3.5"/><path d="M155 128L157 154M163 128L162 154" stroke="#DC2626" stroke-width="3"/>
+  <g fill="#FEF3C7" stroke-width="2.5"><circle cx="154" cy="124" r="5"/><circle cx="162" cy="120" r="6"/><circle cx="169" cy="125" r="5"/></g>
+  <!-- bras vers le pop-corn -->
+  <path d="M118 156Q140 160 150 146" fill="none" stroke-width="11"/><path d="M118 156Q140 160 150 146" fill="none" stroke="#9EA7B1" stroke-width="5"/>
+</g>
+<use href="#head" x="46" y="62" width="100" height="92"/>
+<g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+  <!-- télé -->
+  <path d="M236 70L252 50M286 70L270 46" stroke-width="3.5"/><circle cx="252" cy="48" r="4" fill="#E8853D" stroke-width="3"/><circle cx="270" cy="44" r="4" fill="#E8853D" stroke-width="3"/>
+  <rect x="204" y="70" width="116" height="86" rx="12" fill="#1F2937" stroke-width="5"/>
+  <rect x="214" y="80" width="96" height="66" rx="6" fill="#C2410C" stroke-width="3"/>
+  <g fill="none" stroke="#FDBA74" stroke-width="2.5"><path d="M262 80V146"/><circle cx="262" cy="113" r="11"/><path d="M214 100H230V126H214M310 100H294V126H310"/></g>
+  <circle cx="284" cy="96" r="7" fill="#F97316" stroke-width="2.5"/>
+  <path d="M244 156L236 176M280 156L288 176M226 176H298" stroke-width="5"/>
+</g>
+<g stroke="#93C5FD" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M196 92L184 88M196 112L182 112M196 132L184 136"/></g>
+</svg>
