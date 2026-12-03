@@ -55,6 +55,17 @@
     eq('Total avec le pivot remplaçant = 48', r.total, 48);
   }
   {
+    // Banc sans ordre : le meilleur remplaçant du poste entre, sauf s'il est prévu pour un remplacement tactique
+    const roster = ['g1', 'g2', 'f1', 'f2', 'c1', 'c2', 'c3'];
+    pos.c3 = 'C';
+    const stats = { g1: { played: true, pts: 10 }, g2: { played: true, pts: 10 }, f1: { played: true, pts: 10 }, f2: { played: true, pts: 10 }, c1: { played: false }, c2: { played: true, pts: 8 }, c3: { played: true, pts: 30 } };
+    const fx = { euro: null, wilt: null, paul: false, donkey: false, thibs: false };
+    const r = E.lineup(roster, { st: ['g1', 'g2', 'f1', 'f2', 'c1'], bench: ['c2', 'c3'], free: true }, stats, fx, catsOf);
+    eq('Banc sans ordre : le meilleur pivot remplace l\'absent', r.lines.find((/** @type {any} */ l) => l.r === 'auto').p, 'c3');
+    const r2 = E.lineup(roster, { st: ['g1', 'g2', 'f1', 'f2', 'c1'], bench: ['c2', 'c3'], free: true, subs: [{ o: 'g1', s: 'pts', v: 5, i: 'c3' }] }, stats, fx, catsOf);
+    eq('Banc sans ordre : le remplaçant tactique est gardé', r2.lines.find((/** @type {any} */ l) => l.r === 'auto').p, 'c2');
+  }
+  {
     const roster = ['g1', 'g2', 'f1', 'f2', 'c1', 'f3'];
     pos.f3 = 'F';
     const compo = { st: ['g1', 'g2', 'f1', 'f2', 'c1'], bench: ['f3'], subs: [{ o: 'f1', s: 'pts', v: 20, i: 'f3' }] };

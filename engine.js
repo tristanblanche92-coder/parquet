@@ -18,7 +18,8 @@
  * @typedef {Object} TacticalSub @property {string} o Titulaire @property {string} s Stat @property {number} v Seuil @property {string} i Remplaçant
  * @typedef {Object} Compo
  * @property {string[]} st      Titulaires (dans l'ordre des cases si possible)
- * @property {string[]} [bench] Banc par ordre de priorité
+ * @property {string[]} [bench] Banc (ordre de priorité pour les anciennes compos ; sans ordre si free)
+ * @property {boolean} [free] Banc sans ordre : l'absent est remplacé par le meilleur remplaçant du même poste
  * @property {TacticalSub[]} [subs]
  * @property {string} [bonus]   Bonus joué
  * @property {string} [bp]      Joueur ciblé par Euro Step ou Wilt Chamberlain
@@ -127,7 +128,11 @@ function createEngine(C) {
     const used = new Set(st); /** @type {Line[]} */ const lines = []; /** @type {string[]} */ const notes = [];
     st.forEach((id, i) => {
       if (sc(id) != null) { lines.push({ p: id, r: 'tit', s: 0 }); return; }
-      const rep = benchOrder.find((b) => !used.has(b) && sc(b) != null && fits(b, i));
+      /* Banc sans ordre (c.free) : le remplaçant du même poste qui a le meilleur score, en gardant d'abord ceux prévus pour un remplacement tactique */
+      const ok = (/** @type {string} */ b) => !used.has(b) && sc(b) != null && fits(b, i);
+      const tact = new Set((c.subs || []).map((s) => s.i));
+      const best = (/** @type {string[]} */ a) => a.filter(ok).sort((x, y) => num(sc(y)) - num(sc(x)))[0];
+      const rep = c.free ? best(benchOrder.filter((b) => !tact.has(b))) || best(benchOrder) : benchOrder.find(ok);
       if (rep) { used.add(rep); lines.push({ p: rep, r: 'auto', from: id, s: 0 }); } else lines.push({ p: id, r: 'abs', s: 0 });
     });
     if (eff.thibs && (c.subs || []).length) notes.push('Coach Thibs adverse : remplacements tactiques annulés.');
