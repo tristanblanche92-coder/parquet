@@ -543,6 +543,8 @@ table.hist td,table.hist th{font-size:13px;padding:6px 5px}table.hist td:nth-chi
 .mu-chip.abs .av{filter:grayscale(1);opacity:.55}.mu-chip.abs .mu-nm{opacity:.6}
 .mu-chip.subd .mu-g{color:var(--acc)}
 .res-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.res-pick{display:flex;align-items:center;gap:8px;flex:1;min-width:240px}.res-pick select{flex:1;margin:0}
+.res-arrow{width:42px;height:42px;flex:none;font-size:22px;line-height:1}
 .res-match{margin-bottom:18px}
 .replay-badge{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border-radius:999px;border:1.5px solid var(--accline);background:var(--acc2);color:var(--acc);font:700 13px Inter,sans-serif;cursor:pointer}
 .replay-badge[hidden]{display:none}
@@ -1500,7 +1502,11 @@ function vResultats(){const lj=lastDoneJ();const sel=h('select',{'aria-label':'J
   const replay=h('button',{type:'button',class:'replay-badge',onclick:()=>showMatchRecap(n(sel.value))},h('span',{'aria-hidden':'true'},'▶'),'Revoir l\'animation');
   const draw=()=>{const j=n(sel.value);S.resJ=j;replay.hidden=!jDone(j);out.replaceChildren(...sched(j).map(([a,b])=>h('div',{class:'res-match'},board(j,a,b))))};sel.addEventListener('change',draw);draw();
   if(lj&&!S.spect){let seen=true;try{seen=!!localStorage.getItem(recapKey(lj))}catch(e){}if(!seen&&!S.recapShown){S.recapShown=true;setTimeout(()=>{if(S.tab!=='resultats'){S.recapShown=false;return}try{localStorage.setItem(recapKey(lj),'1')}catch(e){}showMatchRecap(lj)},350)}}
-  return h('div',{},h('h1',{},'Résultats'),h('div',{class:'res-bar'},sel,replay),h('div',{style:'margin-top:12px'},out))}
+  /* Flèches de part et d'autre du choix de la journée */
+  const step=dlt=>{const v=n(sel.value)+dlt;if(v<1||v>NB_J)return;sel.value=String(v);sel.dispatchEvent(new Event('change'))};
+  const prev=h('button',{type:'button',class:'ico res-arrow','aria-label':'Journée précédente',onclick:()=>step(-1)},'‹'),next=h('button',{type:'button',class:'ico res-arrow','aria-label':'Journée suivante',onclick:()=>step(1)},'›');
+  const syncArrows=()=>{prev.disabled=n(sel.value)<=1;next.disabled=n(sel.value)>=NB_J};sel.addEventListener('change',syncArrows);syncArrows();
+  return h('div',{},h('h1',{},'Résultats'),h('div',{class:'res-bar'},h('div',{class:'res-pick'},prev,sel,next),replay),h('div',{style:'margin-top:12px'},out))}
 function showMatchRecap(j){document.querySelector('dialog.reveal')?.remove();const me=myTeam();const pairs=sched(j).filter(([a,b])=>a&&b&&result(j,a)&&result(j,b));if(!pairs.length)return;
   const mine=pairs.find(p=>p.includes(me))||pairs[0];const[a,b]=mine;const mvp=mvpOf(j,a);const A=result(j,a),B=result(j,b);const meIn=mine.includes(me);
   let d=.6;const step=v=>{const s=d;d+=v;return s+'s'};const An=(el,v)=>{el.classList.add('rv-a');el.style.setProperty('--d',step(v??.3));return el};
