@@ -1744,11 +1744,14 @@ async function resolve(){const all=[];const vb=S.bids.filter(b=>b.validated);for
     await db.doc('mercato/r'+num).set({n:num,at:Date.now(),open:!!S.cfg.mercatoOpen,res:rec});
     toast('Tour '+num+' : '+won.length+' joueur(s) attribué(s), '+(all.length-won.length)+' offre(s) perdue(s).')}catch(e){toast('Attribution interrompue, relance-la')}}
 /* ---------- Animation de fin de tour : vue une fois par tour et par joueur ---------- */
-const seenKey=()=>'parquet-seen-round-'+S.uid;
-function maybeReveal(){const r=S.rounds[0],me=myTeam();if(!PREFS.reveal||!r||!me||S.actAs||!S.players.length||document.querySelector('dialog.reveal'))return;
-  let seen=0;try{seen=n(localStorage.getItem(seenKey()))}catch(e){}
+/* Une seule fois par tour et par joueur, sur tous ses appareils : le dernier tour vu est gardé dans ce navigateur ET sur son équipe (claims.seenRound).
+   Seulement pour un tour qui vient de se terminer (moins de 2 jours) ; les tours terminés avant cette règle (3 déc. 2026) ne s'affichent plus. */
+const seenKey=()=>'parquet-seen-round-'+S.uid;const REVEAL_SINCE=1796311000000;
+function maybeReveal(){const r=S.rounds[0],me=myTeam();if(!PREFS.reveal||!r||!me||S.actAs||S.spect||!S.players.length||document.querySelector('dialog.reveal'))return;
+  const mine=S.claims[S.uid];let seen=n(mine?.seenRound);try{seen=Math.max(seen,n(localStorage.getItem(seenKey())))}catch(e){}
   if(n(r.n)<=seen)return;try{localStorage.setItem(seenKey(),String(r.n))}catch(e){}
-  if(Date.now()-n(r.at)>7*864e5)return;showReveal(r)}
+  if(mine&&db){const{id:_,...rest}=mine;db.doc('claims/'+S.uid).set({...rest,seenRound:n(r.n)}).catch(()=>{})}
+  if(n(r.at)<REVEAL_SINCE||Date.now()-n(r.at)>2*864e5)return;showReveal(r)}
 function countUp(el,from,to,delay){const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce||from===to){el.textContent=String(to);return}
   el.textContent=String(from);setTimeout(()=>{const t0=performance.now(),D=900;const f=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.textContent=String(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)},delay*1000)}
 function showReveal(r){const me=myTeam();const x=r.res?.[me]||{won:[],lost:[]};let d=.5;const step=v=>{const s=d;d+=v;return s+'s'};
