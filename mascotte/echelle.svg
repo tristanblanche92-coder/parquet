@@ -10,11 +10,13 @@
   <path d="M84 142Q114 166 142 136Q118 152 84 142Z" fill="#14161A" stroke-width="3.5"/>
   <path d="M120 147L123 153L128 146" fill="#FFF" stroke-width="1.5"/></g></symbol></defs>
 <g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
-  <!-- grand maillot peint sur le mur -->
-  <path d="M160 30L178 26Q196 50 214 26L232 30Q230 58 240 74V200H152V74Q162 58 160 30Z" fill="#E8853D" stroke-width="5"/>
-  <path d="M178 26Q196 54 214 26" fill="none" stroke-width="4"/>
-  <path d="M156 92H236" stroke="#FFF1E6" stroke-width="7"/>
-  <text x="196" y="160" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="46" fill="#14161A" stroke="none">1</text>
+  <!-- maillot de basket sur son cintre, en train d'être peint -->
+  <path d="M196 20V10Q196 2 204 4Q210 6 208 12" fill="none" stroke-width="4"/>
+  <path d="M162 34L196 18L230 34" fill="none" stroke="#6B7280" stroke-width="5"/>
+  <path d="M166 30L184 26Q196 50 208 26L226 30Q226 60 246 70V200H146V70Q166 60 166 30Z" fill="#E8853D" stroke-width="5"/>
+  <path d="M184 27Q196 52 208 27M168 32Q168 60 148 70M224 32Q224 60 244 70" fill="none" stroke="#FFF1E6" stroke-width="5"/>
+  <path d="M156 82V192M236 82V192" stroke="#FFF1E6" stroke-width="5"/>
+  <text x="196" y="150" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="56" fill="#14161A" stroke="none">1</text>
   <!-- coulure de peinture fraîche -->
   <path d="M226 200V214Q226 220 230 220Q234 220 234 214V200" fill="#E8853D" stroke-width="3"/>
   <!-- pot de peinture -->
@@ -25,10 +27,10 @@
   <path d="M60 238L104 40M104 238L140 40" stroke="#14161A" stroke-width="13" opacity="0"/>
   <g stroke="#B45309" stroke-width="7"><path d="M66 212H109M73 180H115M80 148H121M87 116H127M94 84H133M101 52H139"/></g>
   <path d="M60 238L104 40M104 238L140 40" fill="none" stroke="#14161A" stroke-width="2" opacity=".5"/>
-  <!-- jambes sur les barreaux -->
-  <path d="M96 150V178M118 150V146" stroke-width="12"/><path d="M96 150V178M118 150V146" stroke="#9EA7B1" stroke-width="6"/>
-  <path d="M84 182Q84 172 94 172H100Q108 174 108 182Z" fill="#F6F4EF" stroke-width="3"/>
-  <path d="M110 150Q110 140 118 140H124Q132 142 132 150Z" fill="#F6F4EF" stroke-width="3"/>
+  <!-- deux jambes, pieds sur le même barreau -->
+  <path d="M92 150L86 176M114 150L108 176" stroke-width="12"/><path d="M92 150L86 176M114 150L108 176" stroke="#9EA7B1" stroke-width="6"/>
+  <path d="M74 182Q74 172 84 172H90Q98 174 98 182Z" fill="#F6F4EF" stroke-width="3"/>
+  <path d="M98 182Q98 172 108 172H114Q122 174 122 182Z" fill="#F6F4EF" stroke-width="3"/>
   <!-- corps : salopette -->
   <path d="M84 96Q108 86 132 96L136 152H80Z" fill="#2F80C1" stroke-width="4"/>
   <path d="M92 96V116H124V96" fill="none" stroke-width="3"/><circle cx="96" cy="112" r="2.5" fill="#FACC15" stroke-width="1.5"/><circle cx="120" cy="112" r="2.5" fill="#FACC15" stroke-width="1.5"/>
