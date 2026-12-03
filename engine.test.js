@@ -77,7 +77,7 @@
     const stats = { g1: { played: true, pts: 10 }, g2: { played: true, pts: 10 }, f1: { played: true, pts: 12 }, f2: { played: true, pts: 10 }, c1: { played: true, pts: 10 }, f3: { played: true, pts: 25 } };
     const fx = { euro: null, wilt: null, paul: false, donkey: false, thibs: false };
     eq('Remplacement tactique : 12 pts < 20, le remplaçant entre (65)', E.lineup(roster, compo, stats, fx, catsOf).total, 65);
-    eq('Coach Thibs adverse annule le remplacement tactique (52)', E.lineup(roster, compo, stats, { ...fx, thibs: true }, catsOf).total, 52);
+    eq('Coach Pingouin adverse annule le remplacement tactique (52)', E.lineup(roster, compo, stats, { ...fx, thibs: true }, catsOf).total, 52);
   }
 
   // ---------- Bonus ----------

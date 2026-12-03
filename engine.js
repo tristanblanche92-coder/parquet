@@ -153,7 +153,7 @@ function createEngine(C) {
       const rep = c.free ? best(benchOrder.filter((b) => !tact.has(b))) || best(benchOrder) : benchOrder.find(ok);
       if (rep) { used.add(rep); lines.push({ p: rep, r: 'auto', from: id, s: 0 }); } else lines.push({ p: id, r: 'abs', s: 0 });
     });
-    if (eff.thibs && (c.subs || []).length) notes.push('Coach Thibs adverse : remplacements tactiques annulés.');
+    if (eff.thibs && (c.subs || []).length) notes.push('Coach Pingouin adverse : remplacements tactiques annulés.');
     else for (const s of (c.subs || []).slice(0, C.maxTacticalSubs)) {
       const i = lines.findIndex((l) => l.p === s.o && l.r === 'tit'); if (i < 0) continue;
       const v = num(/** @type {any} */ (stats[s.o] || {})[s.s]);

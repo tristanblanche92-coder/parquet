@@ -144,6 +144,8 @@ dialog.sheet::backdrop{background:rgba(10,11,13,.6)}
 .prof-head{display:flex;align-items:center;gap:12px;margin-top:8px}.prof-head .who-av{width:48px;height:48px;font-size:16px}
 .hub-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:14px}.hub-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;border-radius:16px;border:1.5px dashed var(--accline);background:var(--card,transparent);color:inherit;cursor:pointer;min-height:118px;transition:border-color .15s,transform .15s}.hub-tile:hover{border-color:var(--acc);transform:translateY(-1px)}.hub-tile strong{font:700 17px "Space Grotesk",sans-serif}.ht-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--acc2);font-size:19px;margin-bottom:4px}
 .ht-art{display:block;width:100%;height:128px;object-fit:contain;margin:0 0 8px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+.site-foot{margin:36px 0 8px;text-align:center;font-size:12px;color:var(--mut)}
+.site-foot a{color:var(--mut);text-decoration:underline}
 .page-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
 .ph-txt{min-width:0}.ph-txt p{margin:4px 0 0}
 .ph-art{height:150px;width:auto;max-width:48%;flex:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.2))}
@@ -599,7 +601,8 @@ const BONUS_ICON={
  'Donkey':SV('<path d="M15 19c-3-6-4-13-2-16 3 1 6 7 7 13M33 19c3-6 4-13 2-16-3 1-6 7-7 13" fill="var(--soft)"/><path d="M14 22c0-5 4.5-8 10-8s10 3 10 8v8c0 7-4.5 12-10 12s-10-5-10-12z" fill="var(--soft)"/><ellipse cx="24" cy="36" rx="7.5" ry="5.5" fill="var(--card)"/><circle cx="19" cy="25" r="1.6" fill="currentColor" stroke="none"/><circle cx="29" cy="25" r="1.6" fill="currentColor" stroke="none"/><path d="M21.5 35.5v1M26.5 35.5v1"/><path d="M38 33l6 2M38 38l5 4" stroke="var(--acc)"/>'),
  'Coach Thibs':SV('<rect x="9" y="7" width="26" height="36" rx="3" fill="var(--soft)"/><path d="M17 7V4.5h10V7"/><path d="M15 19h13l-3-3M29 28H16l3 3"/><path d="M6 42L42 8" stroke="var(--acc)" stroke-width="3.2"/><circle cx="39" cy="37" r="4" fill="currentColor" stroke="none"/><path d="M35 37h-4"/>'),
  'No no no':SV('<path d="M19 44h11c3 0 5-2.5 5-5.5V28c0-1.7-1.3-3-3-3s-3 1.3-3 3v-1.5c0-1.7-1.3-3-3-3s-3 1.3-3 3V8.5C23 6.6 21.7 5 20 5s-3 1.6-3 3.5V30l-2.5-3c-1.2-1.4-3.2-1.5-4.4-.3-1.1 1.1-1.1 2.9-.1 4.1L17 40c.6 2.4 1.4 4 2 4z" fill="var(--soft)"/><path d="M8.5 11c-2.6 2.6-2.6 7.4 0 10M4 8c-4.4 4.4-4.4 11.6 0 16M31.5 11c2.6 2.6 2.6 7.4 0 10M36 8c4.4 4.4 4.4 11.6 0 16" stroke="var(--acc)"/>')};
-const BONUS_IMG={'Paul':'bonus/paul.webp','Euro Step':'bonus/eurostep.webp','Wilt Chamberlain':'bonus/wilt.webp'},BONUS_POS={'Euro Step':'62% 8%','Wilt Chamberlain':'46% 16%'};
+/* Illustrations : seulement des personnages inventés (les portraits ressemblant à de vrais joueurs ont été retirés) */
+const BONUS_IMG={'Paul':'bonus/paul.webp'},BONUS_POS={};
 function bonusIcon(b,size){const z=size||28;
   if(BONUS_IMG[b])return h('img',{class:'bimg',src:BONUS_IMG[b],alt:'',loading:'lazy',style:'width:'+z+'px;height:'+z+'px;border-radius:'+Math.max(6,Math.round(z/5))+'px'+(BONUS_POS[b]?';object-position:'+BONUS_POS[b]:'')});
   const s=h('span',{class:'bico',style:'width:'+z+'px;height:'+z+'px'});s.innerHTML=BONUS_ICON[b]||'';return s}
@@ -910,7 +913,7 @@ function render(){syncFormat();if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoSt
     app.append(h('div',{class:'card spect-bar'},h('div',{},h('strong',{},'👀 Mode spectateur'),h('span',{class:'small muted',style:'display:block'},'Lecture seule : tu vois la ligue du point de vue de l\'équipe choisie, sans ses offres ni sa compo secrètes.')),
       h('div',{class:'row',style:'gap:8px;flex-wrap:wrap;justify-content:flex-start;margin-top:8px'},h('label',{class:'inl small'},'Équipe',sel),S.anon?h('button',{type:'button',class:'link',onclick:fbLogout},'Se connecter avec Google'):h('button',{type:'button',class:'link',onclick:()=>go('accueil')},'Mes ligues'))))}
   else if(S.actAs)app.append(h('div',{class:'card warn row small'},h('span',{},'Mode test : tu joues pour '+tname(S.actAs)+'.'),h('button',{type:'button',class:'link',onclick:()=>{S.actAs=null;render()}},'Revenir à mon équipe')));
-  setTimeout(maybeReveal,0);app.append(({accueil:vHome,recap:vVestiaire,mesres:vMesResultats,detail:vRecap,mercato:vMercato,compo:vCompo,echanges:vTrades,resultats:vResultats,classement:vClassement,saison:vSaison,regles:vRules,admin:vAdmin})[S.tab]())}
+  setTimeout(maybeReveal,0);app.append(({accueil:vHome,recap:vVestiaire,mesres:vMesResultats,detail:vRecap,mercato:vMercato,compo:vCompo,echanges:vTrades,resultats:vResultats,classement:vClassement,saison:vSaison,regles:vRules,admin:vAdmin})[S.tab](),siteFooter())}
 
 /* Choix du format : nombre d'équipes (4 à 10) et durée du championnat */
 function formatPicker(size,format){let N=Math.min(10,Math.max(4,n(size)||6)),fm=format==='fin'?'fin':'ar';const wrap=h('div',{class:'fmt-pick'});const onCh=[];
@@ -1675,7 +1678,7 @@ function vRules(){const T=(head,rows)=>h('div',{class:'scroll'},h('table',{},h('
     h('p',{class:'small muted'},'Exemple : 28 points, 12 rebonds, 6 pertes = 28 + 2 − 3 = 27.'),
     h('h2',{},'Bonus de match'),h('p',{},'6 bonus par manager sur la saison (60 % des 10 matchs), un seul par match.'),
     h('div',{class:'bgrid'},BONUS.map(b=>h('div',{class:'bcard',style:'cursor:default'},bonusIcon(b,44),h('span',{},h('strong',{},BN(b)),BONUS_FLAV[b]?h('em',{class:'bflav'},BONUS_FLAV[b]):'',h('small',{},BONUS_TXT[b]))))),
-    h('p',{class:'small muted'},'Not in my house : Euro Step ou Wilt profitent à celui qui joue le Not in my house ; Pas comme eux, Donkey ou Coach Thibs frappent celui qui les a posés. Deux Not in my house s\'annulent.'),
+    h('p',{class:'small muted'},'Not in my house : Euro Step ou Wilt profitent à celui qui joue le Not in my house ; Pas comme eux, Donkey ou Coach Pingouin frappent celui qui les a posés. Deux Not in my house s\'annulent.'),
     h('h2',{},'Victoire et classement'),h('ul',{},h('li',{},'Le plus gros total gagne.'),h('li',{},'Égalité : prolongation au banc, le meilleur remplaçant départage (+1).'),h('li',{},'Classement au nombre de victoires, puis à la différence de points.'),h('li',{},'Ligue de 6 : 10 matchs en aller-retour, soit 5 semaines.')))}
 
 /* ---------- Commissaire ---------- */
@@ -2003,11 +2006,13 @@ function iosTip(force){if(!isIOS()||isStandalone())return null;try{if(!force&&lo
   const c=h('div',{class:'card ios-tip'},h('span',{class:'ios-ico','aria-hidden':'true'},'📲'),h('div',{},h('strong',{},'Installe Parquet sur ton iPhone'),
     h('span',{class:'small',style:'display:block;margin-top:2px'},'Pour rester connecté : touche ',h('b',{},'Partager'),' (le carré avec une flèche ↑) puis ',h('b',{},'« Sur l\'écran d\'accueil »'),'. Ouvre ensuite Parquet depuis l\'icône.')),
     force?null:h('button',{type:'button',class:'ico','aria-label':'Masquer',onclick:()=>{try{localStorage.setItem('parquet-ios-tip','0')}catch(e){}c.remove()}},'✕'));return c}
-function loginScreen(){return h('div',{class:'card login-card'},h('img',{class:'mascot mascot-lg',src:'mascotte.svg',alt:'La mascotte de Parquet : un alien qui fait tourner un ballon',width:150,height:219}),h('h1',{},'Bienvenue dans Parquet'),h('p',{class:'muted'},'La ligue fantasy NBA entre amis. Connecte-toi avec ton compte Google pour rejoindre ta ligue.'),S.lostSession?h('p',{class:'small muted'},'Ce navigateur a effacé ta connexion (navigation privée, ou cookies supprimés à la fermeture). une fois reconnecté, tu le resteras tant que ces données ne sont pas effacées.'):null,iosTip(true),
+/* Pied de page : liens vers les mentions légales et la confidentialité (page autonome, lisible sans être connecté) */
+function siteFooter(){return h('footer',{class:'site-foot'},h('a',{href:'mentions-legales.html#mentions'},'Mentions légales'),' · ',h('a',{href:'mentions-legales.html#confidentialite'},'Confidentialité'),' · ',h('span',{},'Site non affilié à la NBA'))}
+function loginScreen(){return h('div',{},h('div',{class:'card login-card'},h('img',{class:'mascot mascot-lg',src:'mascotte.svg',alt:'La mascotte de Parquet : un alien qui fait tourner un ballon',width:150,height:219}),h('h1',{},'Bienvenue dans Parquet'),h('p',{class:'muted'},'La ligue fantasy NBA entre amis. Connecte-toi avec ton compte Google pour rejoindre ta ligue.'),S.lostSession?h('p',{class:'small muted'},'Ce navigateur a effacé ta connexion (navigation privée, ou cookies supprimés à la fermeture). une fois reconnecté, tu le resteras tant que ces données ne sont pas effacées.'):null,iosTip(true),
   h('button',{type:'button',class:'pri google-btn',onclick:fbLogin},h('span',{class:'g-ico','aria-hidden':'true',innerHTML:'<svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>'}),'Se connecter avec Google'),
   h('p',{class:'small muted',style:'margin-top:12px'},'Seuls ton nom et ton adresse servent à te reconnaître dans la ligue.'),
   h('div',{class:'spect-box'},h('strong',{},'Tu ne joues pas ?'),h('span',{class:'small muted'},'Visite la ligue en spectateur : tu vois tout ce qui est public (équipes, effectifs, classement, résultats, compos révélées), sans pouvoir rien modifier.'),
-    h('button',{type:'button',class:'sec',onclick:fbSpectate},'👀 Visiter en spectateur')))}
+    h('button',{type:'button',class:'sec',onclick:fbSpectate},'👀 Visiter en spectateur'))),siteFooter())}
 async function start(){let user=null;
   if(window.claude?.use){db=await claude.use('db');user=await claude.use('user')}
   else if(window.FIREBASE_CONFIG&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){try{db=await startFirebase()}catch(e){db=null}if(!db){render();return}}

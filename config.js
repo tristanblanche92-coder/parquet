@@ -75,14 +75,14 @@ const PARQUET_CONFIG = Object.freeze({
     'No no no': "Le bonus de l'adversaire se retourne contre lui.",
   },
   // Nom affiché (les clés internes restent inchangées pour ne pas casser les compos déjà enregistrées)
-  bonusName: { 'Paul': 'Pas comme eux', 'No no no': 'Not in my house' },
+  bonusName: { 'Paul': 'Pas comme eux', 'No no no': 'Not in my house', 'Wilt Chamberlain': 'Wilt', 'Coach Thibs': 'Coach Pingouin' },
   bonusFlavor: {
     'Paul': 'Un joueur « différent » rejoint ton équipe et vient la renforcer.',
     'Euro Step': "Ton 6e homme réussit ses appuis décalés et s'ajoute à ton 5.",
-    'Wilt Chamberlain': 'Un colosse sorti des années 60 débarque pour salir la feuille de stats.',
-    'Donkey': "Podcast, coups de poing et sénilité : le joueur d'en face pète les plombs, exclusion !",
-    'Coach Thibs': "Le coach d'en face se transforme en pingouin ! Une rotation serrée, que ça de vrai !",
-    'No no no': 'Un grand monsieur à la voix grave fait signe que ce sera non.',
+    'Wilt Chamberlain': 'Un colosse débarque pour salir la feuille de stats.',
+    'Donkey': "Le joueur d'en face pète les plombs : exclusion !",
+    'Coach Thibs': "Le coach d'en face se transforme en pingouin et oublie de faire tourner son banc !",
+    'No no no': "Le géant d'en face agite le doigt : ce sera non.",
   },
   subStats: [['pts', 'points'], ['reb', 'rebonds'], ['ast', 'passes'], ['blk', 'contres'], ['stl', 'interceptions'], ['tp', 'paniers à 3 pts']],
   rounds: [
