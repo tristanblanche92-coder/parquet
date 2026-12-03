@@ -436,6 +436,7 @@ dialog.mu-sheet{width:min(900px,96vw)}
 @media(max-width:420px){.bio{grid-template-columns:1fr}}
 .sub-state{display:flex;justify-content:flex-end;text-align:right}
 select.one-game:disabled{opacity:1;color:var(--ink);background:var(--acc2);border-color:var(--accline);font-weight:600;cursor:default}
+.one-note{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:var(--acc2);border:1px solid var(--accline)}.one-note.none{background:color-mix(in srgb,var(--bad) 8%,transparent);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}.one-ico{font-size:18px;line-height:1.2}
 table.hist td,table.hist th{font-size:13px;padding:6px 5px}table.hist td:nth-child(4){text-align:left;white-space:normal}table.hist th:nth-child(4){text-align:left}
 .live-tag{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--bad)}
 .live-dot{width:8px;height:8px;border-radius:50%;background:var(--bad);flex:none}
@@ -1167,9 +1168,13 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
   const vBtn=(i,what)=>h('button',{type:'button',class:'v-btn',disabled:lk,onclick:()=>persist(i,what)},'Enregistrer');
   const mLines=[0,1,2,3,4].map(()=>h('div',{class:'line',style:'align-items:center;gap:10px'}));
   function drawMatchLine(i){const id=st[i].value,p=pl(id);if(!mLines[i])return;
-    const valid=id&&savedSt[i]===id&&(!ch[i].value||savedCh[id]===ch[i].value);
-    mLines[i].replaceChildren(h('span',{class:'small',style:'min-width:110px'},h('strong',{},p?p.name:'—'),h('span',{class:'muted',style:'display:block;font-size:11px'},slotName(i))),h('div',{style:'flex:1'},ch[i]),
-      ...(p&&ch[i].value?[valid?okTag():vBtn(i,'ch')]:[]))}
+    /* Un seul match dans la fenêtre : pas de menu, une note claire (le match est retenu automatiquement, rien à valider) */
+    const one=ch[i].classList.contains('one-game'),none=!!p&&!ch[i].value&&!!S.sched;
+    const valid=id&&savedSt[i]===id&&(one||!ch[i].value||savedCh[id]===ch[i].value);ch[i].hidden=one||none;
+    const note=one?h('div',{class:'one-note'},h('span',{class:'one-ico','aria-hidden':'true'},'📅'),h('span',{},h('strong',{},ch[i].options[0]?.text.replace(/ · seul match$/,'')||''),h('span',{class:'small muted',style:'display:block'},'Son seul match de la fenêtre : il compte automatiquement.')))
+      :none?h('div',{class:'one-note none'},h('span',{class:'one-ico','aria-hidden':'true'},'⛔'),h('span',{},h('strong',{},'Aucun match dans la fenêtre'),h('span',{class:'small muted',style:'display:block'},'Ce titulaire ne marquera pas de points cette journée : pense à le remplacer.'))):null;
+    mLines[i].replaceChildren(h('span',{class:'small',style:'min-width:110px'},h('strong',{},p?p.name:'—'),h('span',{class:'muted',style:'display:block;font-size:11px'},slotName(i))),h('div',{style:'flex:1'},note,ch[i]),
+      ...(p&&ch[i].value&&!one?[valid?okTag():vBtn(i,'ch')]:[]))}
   const need=SLOTS.filter(s=>!ro.some(p=>canPlay(p.id,s)));
   /* Demi-terrain : 2 arrières devant, 2 ailiers sur les côtés, le pivot dans la raquette */
   const POS=[[25,15],[75,15],[15,50],[85,50],[50,76]];
@@ -1190,7 +1195,7 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
       h('button',{type:'button',class:'ico',disabled:lk||i===0,'aria-label':'Monter '+pname(id),onclick:()=>{[bench[i-1],bench[i]]=[bench[i],bench[i-1]];drawBench()}},'↑'),
       h('button',{type:'button',class:'ico',disabled:lk||i===bench.length-1,'aria-label':'Descendre '+pname(id),onclick:()=>{[bench[i+1],bench[i]]=[bench[i],bench[i+1]];drawBench()}},'↓')))):[h('span',{class:'muted'},'Aucun remplaçant.')]));drawSubs();drawBonusPick()};
   box.append(h('h2',{},'Banc, par ordre de priorité'),h('p',{class:'small muted'},'Un titulaire qui ne joue pas est remplacé automatiquement par le premier remplaçant du même poste qui a joué.'),benchBox,
-    h('h2',{},'Match qui compte'),h('p',{class:'small muted'},'Si un titulaire joue plusieurs fois dans la fenêtre, choisis l\'affiche qui compte puis enregistre. S\'il ne joue qu\'une fois, ce match est retenu d\'office.'),matchBox);
+    h('h2',{},'Match qui compte'),h('p',{class:'small muted'},'Un titulaire qui joue plusieurs fois dans la fenêtre : choisis le match qui compte puis valide. S\'il ne joue qu\'une fois, il n\'y a rien à faire, ce match compte automatiquement.'),matchBox);
   /* Remplacements tactiques : chaque ligne s'enregistre seule (bouton Enregistrer → « ✓ Enregistré ») */
   const savedSubs=(cd?.j?.[j]?.subs||[]).slice(0,5);const rowSaved=[0,1,2,3,4].map(i=>savedSubs[i]||null);
   if(!S.cu.subs)S.cu.subs=rowSaved.map(x=>x?{...x}:{});
