@@ -131,6 +131,10 @@ dialog.sheet::backdrop{background:rgba(10,11,13,.6)}
 .prof-av{width:56px;height:56px;font-size:18px}
 .ves-leagues{margin:4px 0 18px}.ves-leagues>h2{margin-top:4px}
 .ios-tip{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--accline);background:var(--acc2)}.ios-tip .ios-ico{font-size:26px;line-height:1}.ios-tip>div{flex:1}
+.mr-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.mr-kpi{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border-radius:12px;background:var(--soft)}
+.mr-kpi small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.mr-kpi b{font:700 22px/1.1 'Space Grotesk',sans-serif}.mr-kpi b .muted{font-size:14px}
 .mr-card{padding:12px 14px}.mr-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}.mr-head strong{font:700 18px "Space Grotesk",sans-serif}.mr-row{display:grid;grid-template-columns:38px 1fr auto auto;align-items:center;gap:10px;width:100%;padding:9px 4px;border:0;border-top:1px solid var(--line,rgba(127,127,127,.2));background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}.mr-j{font-weight:800;opacity:.7}.mr-sc{font-weight:800;font-variant-numeric:tabular-nums}.mr-res{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:12px;background:rgba(127,127,127,.2)}.mr-res.w{background:#16A34A;color:#fff}.mr-res.l{background:var(--bad);color:#fff}.lg-head{margin:10px 0 4px}
 /* UX 21st.dev : squelette à reflet (« Skeleton Loader », animbits) pendant les chargements */
 .sk{display:block;position:relative;overflow:hidden;border-radius:8px;background:light-dark(#E7E5E4,#26282D);height:14px;margin:8px 0}.sk1{width:45%;height:18px}.sk2{width:90%}
@@ -967,6 +971,15 @@ async function loadLeagueMine(L){const cur0=L.id===S.lid||!S.fb;
   const cfg=c.exists?c.data():null;const claims=cl.docs.map(d=>({id:d.id,...d.data()}));const me=claims.find(x=>x.id===S.uid)?.team||null;
   const jr={};js.docs.forEach(d=>{const n0=+d.id.replace(/\D/g,'');if(n0)jr[n0]=d.data()});
   return{cfg,me,jr,name:k=>claims.find(x=>x.team===k&&!x.migrated)?.club?.n||(cfg?.teams||[]).find(t=>t.k===k)?.n||k}}
+/* Nombre de journées et classement d'une ligue (celle ouverte ou une autre, d'après sa config et ses journées) */
+const nbJFor=cfg=>{if(!cfg||cfg===S.cfg)return NB_J;const s0=S.cfg,n0=NB_J;S.cfg=cfg;try{syncFormat();return NB_J}finally{S.cfg=s0;NB_J=n0}};
+function rankIn(cfg,jr,nb,me){if(cfg===S.cfg){const st=standings();const i=st.findIndex(t=>t.k===me);return{rank:i+1,n:st.length,row:st[i]}}
+  const t={};for(const x of cfg.teams||[])t[x.k]={k:x.k,v:0,d:0,pf:0,pa:0};
+  for(let j=1;j<=nb;j++){const res=jr[j]?.res;if(!res)continue;for(const[x,y]of fixturesFor(j,cfg)){const a=cfg.teams[x]?.k,b=cfg.teams[y]?.k,A=res[a],B=res[b];if(!A||!B||!t[a]||!t[b])continue;
+    t[a].pf+=A.total;t[a].pa+=B.total;t[b].pf+=B.total;t[b].pa+=A.total;if(A.total>B.total){t[a].v++;t[b].d++}else if(B.total>A.total){t[b].v++;t[a].d++}}}
+  const st=Object.values(t).sort((x,y)=>y.v-x.v||(y.pf-y.pa)-(x.pf-x.pa));const i=st.findIndex(x=>x.k===me);return{rank:i+1,n:st.length,row:st[i]}}
+const ordFr=n=>n===1?'1er':n+'e';
+/* Mes matchs : pour chaque ligue, la journée en cours (x / total), mon classement et mon match de la journée */
 function vMesResultats(){const box=h('section',{class:'mes-matchs'},h('h2',{},'Mes matchs'),h('div',{class:'card mr-card skel'},h('span',{class:'sk sk1'}),h('span',{class:'sk sk2'}),h('span',{class:'sk sk2'})));
   const leagues=(S.fb?(S.myLeagues||[S.league]):[S.league||{id:'parquet',name:'Parquet'}]).filter(L=>L&&(!S.fb||((L.members||[]).includes(S.uid)&&!(L.id===S.lid&&S.spect))));
   S.mrCache=S.mrCache||{};const getL=L=>{const c=S.mrCache[L.id];if(L.id!==S.lid&&c&&Date.now()-c.t<120000)return Promise.resolve(c.d);return loadLeagueMine(L).then(d=>{if(L.id!==S.lid)S.mrCache[L.id]={t:Date.now(),d};return d})};
@@ -974,18 +987,21 @@ function vMesResultats(){const box=h('section',{class:'mes-matchs'},h('h2',{},'M
     const cards=list.map(({L,cfg,me,jr,name,err})=>{const head=h('div',{class:'mr-head'},leagueLogo(L,36),h('strong',{},L.name||'Ligue'));
       if(err)return h('div',{class:'card mr-card'},head,h('p',{class:'small muted'},'Impossible de charger cette ligue.'));
       if(!cfg||!me)return h('div',{class:'card mr-card'},head,h('p',{class:'small muted'},!cfg?'La ligue n\'est pas encore lancée.':'Tu n\'as pas encore d\'équipe dans cette ligue.'));
-      const curJ=Math.max(1,+cfg.journee||1);const rows=[];
-      for(let j=curJ;j>=1;j--){const pair=fixturesFor(j,cfg).map(([a,b])=>[cfg.teams[a]?.k,cfg.teams[b]?.k]).find(p=>p.includes(me));
-        if(!pair){rows.push(h('div',{class:'mr-row'},h('span',{class:'mr-j'},'J'+j),h('span',{class:'muted'},'Repos')));continue}
-        if(!pair[0]||!pair[1])continue;const opp=pair[0]===me?pair[1]:pair[0];const A=jr[j]?.res?.[me],B=jr[j]?.res?.[opp];
-        const done=!!(A&&B);const win=done&&A.total>B.total,loss=done&&B.total>A.total;
-        const go1=()=>(L.id===S.lid||!S.fb)?openMatchup(j,pair[0],pair[1]):switchLeague(L.id);
-        rows.push(h('button',{type:'button',class:'mr-row',onclick:go1},h('span',{class:'mr-j'},'J'+j),
+      const here=L.id===S.lid||!S.fb;const nb=nbJFor(here?S.cfg:cfg);const j=Math.min(nb,Math.max(1,+cfg.journee||1));const rk=rankIn(here?S.cfg:cfg,jr,nb,me);
+      const kpis=h('div',{class:'mr-kpis'},h('span',{class:'mr-kpi'},h('small',{},'Journée'),h('b',{class:'num'},j+'/'+nb)),
+        h('span',{class:'mr-kpi'},h('small',{},'Classement'),h('b',{class:'num'},rk.rank?ordFr(rk.rank):'–',h('span',{class:'muted'},' / '+rk.n)),rk.row?h('span',{class:'small muted'},rk.row.v+' V · '+rk.row.d+' D'):null));
+      const pair=fixturesFor(j,cfg).map(([a,b])=>[cfg.teams[a]?.k,cfg.teams[b]?.k]).find(p=>p.includes(me));
+      let row;
+      if(!pair||!pair[0]||!pair[1])row=h('div',{class:'mr-row'},h('span',{class:'mr-j'},'J'+j),h('span',{class:'muted'},'Repos cette journée'));
+      else{const opp=pair[0]===me?pair[1]:pair[0];const A=jr[j]?.res?.[me],B=jr[j]?.res?.[opp];const done=!!(A&&B);const win=done&&A.total>B.total,loss=done&&B.total>A.total;
+        const s=here?jStatus(j):'live';const lbl={live:'En cours',pending:'En attente des stats',upcoming:'À venir',done:'Terminé'}[s]||'En cours';
+        const go1=()=>here?openMatchup(j,pair[0],pair[1]):switchLeague(L.id);
+        row=h('button',{type:'button',class:'mr-row',onclick:go1},h('span',{class:'mr-j'},'J'+j),
           h('span',{class:'mr-vs'},h('b',{},name(me)),' vs ',name(opp)),
           /* Badge de statut en deux parties (d'après 21st.dev « Status Badge », serafimcloud) : résultat | score */
           done?h('span',{class:'sbadge '+(win?'win':loss?'loss':'tie')},h('span',{class:'sb-l'},h('span',{class:'sb-ico','aria-hidden':'true'},win?'✓':loss?'✕':'='),win?'Victoire':loss?'Défaite':'Nul'),h('span',{class:'sb-sep','aria-hidden':'true'}),h('span',{class:'sb-r'},Math.round(A.total)+' – '+Math.round(B.total)))
-            :h('span',{class:'sbadge '+(j===curJ?'live':'wait')},h('span',{class:'sb-l'},j===curJ?h('span',{class:'live-dot','aria-hidden':'true'}):null,j===curJ?'En cours':'En attente'),h('span',{class:'sb-sep','aria-hidden':'true'}),h('span',{class:'sb-r'},'– – –'))))}
-      const more=rows.length>3?h('button',{type:'button',class:'link mr-more',onclick:e=>{const c=e.currentTarget.closest('.mr-card');c.classList.toggle('open');e.currentTarget.textContent=c.classList.contains('open')?'Voir moins':'Voir toutes les journées ('+rows.length+')'}},'Voir toutes les journées ('+rows.length+')'):null;rows.forEach((r,i)=>{if(i>=3)r.classList.add('mr-old')});return h('div',{class:'card mr-card'},head,...rows,more)});
+            :h('span',{class:'sbadge '+(s==='live'?'live':'wait')},h('span',{class:'sb-l'},s==='live'?h('span',{class:'live-dot','aria-hidden':'true'}):null,lbl)))}
+      return h('div',{class:'card mr-card'},head,kpis,row)});
     box.replaceChildren(h('h2',{},'Mes matchs'),...(cards.length?cards:[h('p',{class:'muted'},'Aucune ligue pour l\'instant.')]))});
   return box}
 function vRecap(){const me=myTeam(),j=cur(),m=sched(j).find(x=>x.includes(me));const st=standings();const cd=myCompoDoc();const ro=roster(me);
