@@ -143,6 +143,7 @@ dialog.sheet::backdrop{background:rgba(10,11,13,.6)}
 /* Badge de statut en deux parties (« Status Badge ») : résultat | score */
 .mr-row{grid-template-columns:38px 1fr auto;border-radius:10px;transition:background .15s,transform .12s}.mr-row:hover{background:light-dark(rgba(0,0,0,.04),rgba(255,255,255,.04))}.mr-row:active{transform:scale(.985)}
 .sbadge{display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border-radius:999px;border:1px solid var(--line,rgba(127,127,127,.3));background:var(--card);font-size:12.5px;white-space:nowrap}
+.sbadge.wait{gap:4px;padding:2px 8px;font-size:11px;font-weight:600;color:var(--mut)}
 .sb-l{display:inline-flex;align-items:center;gap:5px;font-weight:700}.sb-r{font-weight:800;font-variant-numeric:tabular-nums;opacity:.85}.sb-sep{width:1px;height:14px;background:var(--line,rgba(127,127,127,.35))}
 .sb-ico{font-size:11px}.sbadge.win .sb-ico,.sbadge.win .sb-l{color:light-dark(#15803D,#4ADE80)}.sbadge.loss .sb-ico,.sbadge.loss .sb-l{color:var(--bad)}.sbadge.live .sb-l{color:var(--acc)}.sbadge.wait{opacity:.7}
 .mr-card .mr-old{display:none}.mr-card.open .mr-old{display:grid}.mr-more{margin-top:6px;padding:4px;font-weight:600}
