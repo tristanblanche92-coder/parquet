@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 260" role="img" aria-label="La mascotte à lunettes étudie le classement sur son ordinateur portable">
+<defs><radialGradient id="skin" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#C3CAD2"/><stop offset="1" stop-color="#8E98A3"/></radialGradient><symbol id="head" viewBox="18 10 184 170"><g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M110 16C168 16 198 50 196 92C194 128 152 160 112 174C70 160 26 128 24 92C22 50 52 16 110 16Z" fill="url(#skin)" stroke-width="5"/>
+  <ellipse cx="78" cy="44" rx="22" ry="9" transform="rotate(-22 78 44)" fill="#FFF" opacity=".4" stroke="none"/>
+  <path d="M40 86C54 70 94 74 104 102C92 120 56 118 40 86Z" fill="#14161A" stroke-width="3"/>
+  <path d="M182 84C166 66 124 72 116 102C128 122 166 118 182 84Z" fill="#14161A" stroke-width="3"/>
+  <circle cx="80" cy="90" r="7" fill="#FFF" stroke="none"/><circle cx="91" cy="103" r="2.8" fill="#FFF" stroke="none"/>
+  <circle cx="141" cy="89" r="8" fill="#FFF" stroke="none"/><circle cx="130" cy="104" r="3" fill="#FFF" stroke="none"/>
+  <circle cx="106" cy="130" r="1.8" fill="#14161A"/><circle cx="115" cy="130" r="1.8" fill="#14161A"/>
+  <path d="M84 142Q114 166 142 136Q118 152 84 142Z" fill="#14161A" stroke-width="3.5"/>
+  <path d="M120 147L123 153L128 146" fill="#FFF" stroke-width="1.5"/></g></symbol></defs>
+<g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+  <!-- corps : pull vert et nœud papillon -->
+  <path d="M60 168Q96 154 132 168L142 250H50Z" fill="#34D399" stroke-width="4"/>
+  <path d="M82 162L96 180L110 162Z" fill="#F6F4EF" stroke-width="3"/>
+  <path d="M84 170L96 176L84 182ZM108 170L96 176L108 182Z" fill="#E8853D" stroke-width="2.5"/><circle cx="96" cy="176" r="3" fill="#E8853D" stroke-width="2"/>
+  <!-- table -->
+  <rect x="20" y="228" width="292" height="14" rx="4" fill="#92400E" stroke-width="4"/>
+  <path d="M40 242V260M292 242V260" stroke-width="6"/>
+  <!-- ordinateur portable : écran avec le classement en barres -->
+  <path d="M150 222H300L306 230H144Z" fill="#9CA3AF" stroke-width="4"/>
+  <rect x="166" y="104" width="128" height="118" rx="8" fill="#374151" stroke-width="4"/>
+  <rect x="176" y="114" width="108" height="96" rx="4" fill="#0F172A" stroke-width="3"/>
+  <g stroke="none"><rect x="186" y="164" width="16" height="38" fill="#F2B134"/><rect x="208" y="148" width="16" height="54" fill="#E8853D"/><rect x="230" y="176" width="16" height="26" fill="#60A5FA"/><rect x="252" y="186" width="16" height="16" fill="#A78BFA"/></g>
+  <path d="M184 202H274" stroke="#E5E7EB" stroke-width="2"/>
+  <path d="M188 142L210 128L232 150L262 124" fill="none" stroke="#34D399" stroke-width="3"/>
+  <path d="M254 124H262V132" fill="none" stroke="#34D399" stroke-width="3"/>
+  <text x="216" y="142" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="11" fill="#FACC15" stroke="none">1er</text>
+  <!-- bras : une main sur le clavier, l'autre se gratte le menton -->
+  <path d="M126 186Q150 214 170 220" fill="none" stroke-width="12"/><path d="M126 186Q150 214 170 220" fill="none" stroke="#34D399" stroke-width="6"/>
+  <circle cx="172" cy="221" r="8" fill="#9EA7B1" stroke-width="3.5"/>
+  <path d="M66 184Q44 172 66 146" fill="none" stroke-width="12"/><path d="M66 184Q44 172 66 146" fill="none" stroke="#34D399" stroke-width="6"/>
+  <!-- tasse de café -->
+  <path d="M34 200H58V222Q58 228 52 228H40Q34 228 34 222Z" fill="#F6F4EF" stroke-width="3.5"/><path d="M58 206Q66 206 66 213Q66 220 58 220" fill="none" stroke-width="3"/>
+  <path d="M42 194Q38 188 42 182M50 194Q46 188 50 182" fill="none" stroke="#9CA3AF" stroke-width="2.5"/>
+</g>
+<use href="#head" xlink:href="#head" x="32" y="36" width="128" height="118"/>
+<g stroke="#14161A" stroke-linejoin="round"><circle cx="70" cy="94" r="15" fill="#FFF" fill-opacity=".18" stroke-width="3.5"/><circle cx="123" cy="94" r="15" fill="#FFF" fill-opacity=".18" stroke-width="3.5"/><path d="M85 94H108" stroke-width="3.5"/></g>
+<circle cx="70" cy="146" r="8" fill="#9EA7B1" stroke="#14161A" stroke-width="3.5"/>
+<g fill="#FACC15"><path d="M300 70l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g>
+</svg>
