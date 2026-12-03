@@ -2019,7 +2019,7 @@ async function start(){let user=null;
   /* Mode automatique (?auto=1) : ouvert chaque heure par la tâche planifiée du PC (Edge invisible, connecté en commissaire).
      La page fait son travail habituel de commissaire (stats, calcul, compos) et écrit son état dans la console pour le journal de la tâche. */
   if(new URLSearchParams(location.search).get('auto')==='1'){const rep=tag=>{try{const js=[];for(let j=1;j<=NB_J;j++){const s=jStatus(j);if(s!=='upcoming')js.push('J'+j+':'+s)}
-      console.log('[parquet-auto] '+tag+' connecte='+(S.uid&&!S.anon?'oui':'non')+' commissaire='+(S.owner?'oui':'non')+' ligue='+(S.lid||'?')+' journee='+(S.cfg?cur():'?')+' '+js.join(' '))}catch(e){console.log('[parquet-auto] erreur '+e.message)}};
+      {const msg='[parquet-auto] '+tag+' connecte='+(S.uid&&!S.anon?'oui':'non')+' commissaire='+(S.owner?'oui':'non')+' ligue='+(S.lid||'?')+' journee='+(S.cfg?cur():'?')+' '+js.join(' ');console.log(msg);document.title=msg}}catch(e){document.title='[parquet-auto] erreur '+e.message}};
     setTimeout(()=>rep('etat'),40e3);setTimeout(()=>rep('fin'),80e3)}
   fetch('meta.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(m=>{S.meta=m;rerender()});
   pend++;fetch('players.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(a=>{S.cat=(Array.isArray(a)?a:[]).map(p=>({id:p.id,name:p.n,base:p.c,avg:p.a,gp:p.g||0,stats:p.s||null,photo:!!p.e,spr:p.x??null,nba:p.t,rk:p.r||0,pos:p.pos||'',cats:p.k||'GFC',inj:p.i||null}));if(!S.cat.length)toast('Liste des joueurs NBA indisponible');merge();ready()});
