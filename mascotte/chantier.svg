@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -20 310 396" role="img" aria-label="La mascotte en tenue de chantier plante un panneau Nouvelle saison au marteau">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 -16 308 392" role="img" aria-label="La mascotte en tenue de chantier plante un panneau Nouvelle saison au marteau">
+<defs><radialGradient id="skin" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#C3CAD2"/><stop offset="1" stop-color="#8E98A3"/></radialGradient>
 <defs><radialGradient id="skin" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#C3CAD2"/><stop offset="1" stop-color="#8E98A3"/></radialGradient><symbol id="head" viewBox="18 10 184 170"><g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
   <path d="M110 16C168 16 198 50 196 92C194 128 152 160 112 174C70 160 26 128 24 92C22 50 52 16 110 16Z" fill="url(#skin)" stroke-width="5"/>
   <ellipse cx="78" cy="44" rx="22" ry="9" transform="rotate(-22 78 44)" fill="#FFF" opacity=".4" stroke="none"/>
@@ -8,8 +9,7 @@
   <circle cx="141" cy="89" r="8" fill="#FFF" stroke="none"/><circle cx="130" cy="104" r="3" fill="#FFF" stroke="none"/>
   <circle cx="106" cy="130" r="1.8" fill="#14161A"/><circle cx="115" cy="130" r="1.8" fill="#14161A"/>
   <path d="M84 142Q114 166 142 136Q118 152 84 142Z" fill="#14161A" stroke-width="3.5"/>
-  <path d="M120 147L123 153L128 146" fill="#FFF" stroke-width="1.5"/></g></symbol></defs>
-<g transform="translate(330 0) scale(-1 1)">
+  <path d="M120 147L123 153L128 146" fill="#FFF" stroke-width="1.5"/></g></symbol></defs></defs>
 <g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
   <!-- jambes écartées, en appui -->
   <path d="M82 318L66 354M136 318L148 354" stroke-width="14"/><path d="M82 318L66 354M136 318L148 354" stroke="#9EA7B1" stroke-width="8"/>
@@ -17,21 +17,20 @@
   <path d="M168 370Q168 352 154 350H142Q128 352 128 364V372H168Z" fill="#92400E" stroke-width="4"/><path d="M128 368H168" stroke="#FACC15" stroke-width="4"/>
   <path d="M70 282H150L157 322H117L110 304L103 322H63Z" fill="#1E3A8A" stroke-width="4"/>
   <!-- panneau -->
-  <path d="M244 282V372M260 282V372" stroke-width="4"/><rect x="244" y="282" width="16" height="90" fill="#A16207" stroke="none"/><path d="M244 282V372M260 282V372" stroke-width="4"/>
-  <rect x="184" y="186" width="136" height="96" rx="7" fill="#F59E0B" stroke-width="5"/>
-  <path d="M192 228H312M192 254H312" stroke="#B45309" stroke-width="2" opacity=".7"/>
+  <rect x="243" y="276" width="16" height="96" fill="#A16207" stroke="none"/><path d="M243 276V372M259 276V372" stroke-width="4"/>
+  <rect x="186" y="192" width="130" height="86" rx="7" fill="#F59E0B" stroke-width="5"/>
+  <text x="251" y="241" text-anchor="middle" font-family="'Arial Black','Space Grotesk',Arial,sans-serif" font-weight="900" font-size="15" fill="#14161A" stroke="none">NOUVELLE</text>
+  <text x="251" y="265" text-anchor="middle" font-family="'Arial Black','Space Grotesk',Arial,sans-serif" font-weight="900" font-size="21" fill="#14161A" stroke="none">SAISON</text>
   <!-- gilet de chantier -->
   <path d="M78 208Q110 198 142 208L150 284Q110 294 70 284Z" fill="#475569" stroke-width="4"/>
   <path d="M78 208Q92 204 100 204L104 288Q86 288 70 284Z" fill="#F97316" stroke-width="4"/>
   <path d="M142 208Q128 204 120 204L116 288Q134 288 150 284Z" fill="#F97316" stroke-width="4"/>
   <path d="M74 248H102M118 248H146M72 266H103M117 266H148" stroke="#E5E7EB" stroke-width="6"/>
   <path d="M103 164L101 206H120L118 164Z" fill="#9EA7B1" stroke-width="4"/>
-  <!-- bras droit levé : le marteau s'abat sur le clou -->
-  <path d="M140 214Q206 214 228 168" fill="none" stroke-width="14"/><path d="M140 214Q206 214 228 168" fill="none" stroke="#9EA7B1" stroke-width="8"/>
-  <path d="M228 166L204 206" stroke-width="11"/><path d="M228 166L204 206" stroke="#B45309" stroke-width="6"/>
-  <rect x="178" y="202" width="42" height="16" rx="3" transform="rotate(31 199 210)" fill="#6B7280" stroke-width="4"/>
-  <circle cx="228" cy="166" r="10" fill="#9EA7B1" stroke-width="4"/>
-  <path d="M256 136Q270 166 252 194M272 146Q282 168 270 190" fill="none" stroke="#FACC15" stroke-width="3.5"/>
+  <!-- bras gauche (côté droit de l'image) : il tient le clou sur la pancarte -->
+  <path d="M140 214Q170 252 186 248" fill="none" stroke-width="14"/><path d="M140 214Q170 252 186 248" fill="none" stroke="#9EA7B1" stroke-width="8"/>
+  <circle cx="188" cy="247" r="9" fill="#9EA7B1" stroke-width="4"/>
+  <path d="M194 238L196 222" stroke="#D1D5DB" stroke-width="4"/><path d="M190 222H202" stroke-width="4"/>
 </g>
 <!-- tête penchée vers le panneau, casque -->
 <g transform="rotate(10 110 172)">
@@ -44,14 +43,13 @@
   </g>
 </g>
 <g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
-  <!-- bras gauche devant le corps : il tient le clou -->
-  <path d="M80 216Q104 266 186 248" fill="none" stroke-width="14"/><path d="M80 216Q104 266 186 248" fill="none" stroke="#9EA7B1" stroke-width="8"/>
-  <circle cx="188" cy="247" r="9" fill="#9EA7B1" stroke-width="4"/>
-  <path d="M194 238L196 222" stroke="#D1D5DB" stroke-width="4"/><path d="M190 222H202" stroke-width="4"/>
+  <!-- bras droit (côté gauche de l'image) : il passe devant le cou et abat le marteau sur le clou -->
+  <path d="M80 216Q122 196 168 176" fill="none" stroke-width="14"/><path d="M80 216Q122 196 168 176" fill="none" stroke="#9EA7B1" stroke-width="8"/>
+  <path d="M170 174L196 206" stroke-width="11"/><path d="M170 174L196 206" stroke="#B45309" stroke-width="6"/>
+  <rect x="178" y="200" width="42" height="16" rx="3" transform="rotate(-38 199 208)" fill="#6B7280" stroke-width="4"/>
+  <circle cx="169" cy="175" r="10" fill="#9EA7B1" stroke-width="4"/>
+  <path d="M196 150Q216 160 216 184M208 140Q232 152 232 176" fill="none" stroke="#FACC15" stroke-width="3.5"/>
   <!-- choc -->
   <path d="M180 214L172 206M184 202L180 190M170 224L160 222" stroke="#FACC15" stroke-width="3.5"/>
 </g>
-</g>
-<text x="66" y="246" font-size="15" font-family="Arial Black,Space Grotesk,Arial,sans-serif" font-weight="900" fill="#14161A" text-anchor="middle">NOUVELLE</text>
-<text x="66" y="272" font-size="22" font-family="Arial Black,Space Grotesk,Arial,sans-serif" font-weight="900" fill="#14161A" text-anchor="middle">SAISON</text>
 </svg>
