@@ -793,10 +793,15 @@ function pickTeam(){const live=Object.values(S.claims).filter(c=>!isDemo(c));con
 
 /* État d'une journée selon la date américaine du jour : à venir, en cours (fenêtre de matchs), en attente des stats, terminée */
 const todayUS=()=>{const ny=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'}));return ny.getFullYear()+'-'+String(ny.getMonth()+1).padStart(2,'0')+'-'+String(ny.getDate()).padStart(2,'0')};
-function jStatus(j){const wd=windowDates(j),t=todayUS();if(Object.keys(S.jr[j]?.res||{}).length)return'done';if(!wd.length)return'upcoming';if(t<wd[0])return'upcoming';if(t<=wd[wd.length-1])return'live';return'pending'}
+function jStatus(j){const wd=windowDates(j),t=todayUS();if(Object.keys(S.jr[j]?.res||{}).length)return'done';if(!wd.length)return'upcoming';if(!jStarted(j))return'upcoming';if(t<=wd[wd.length-1])return'live';return'pending'}
 /* Journée que l'onglet Tactique prépare : la première qui n'a pas encore commencé (pendant une journée, on anticipe la suivante) */
-const tacJ=()=>{let j=cur();const t=todayUS();while(j<NB_J){const wd=windowDates(j);if(wd.length&&t>=wd[0])j++;else break}return j};
-const jStarted=j=>{const wd=windowDates(j);return !!wd.length&&todayUS()>=wd[0]};
+const tacJ=()=>{let j=cur();while(j<NB_J&&jStarted(j))j++;return j};
+/* Une journée « commence » au coup d'envoi de son premier match NBA (heure de New York, season.json), pas à minuit :
+   tant que le premier match n'a pas commencé, on prépare encore la tactique de cette journée ; ensuite on anticipe la suivante. */
+const nyNow=()=>{const ny=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'}));return{d:todayUS(),m:ny.getHours()*60+ny.getMinutes()}};
+const tipMin=s=>{const m=/^(\d{1,2}):(\d{2})\s*([ap])/i.exec(s||'');if(!m)return null;let hh=+m[1]%12;if(m[3].toLowerCase()==='p')hh+=12;return hh*60+(+m[2])};
+function firstGame(wd){for(const d of wd){const gs=S.season?.[d]||[];const pairs=S.sched?.[d]||[];if(gs.length||pairs.length){const ts=gs.map(g=>tipMin(g.t)).filter(x=>x!=null);return{d,m:ts.length?Math.min(...ts):19*60}}}return wd.length?{d:wd[0],m:19*60}:null}
+function jStarted(j){const fg=firstGame(windowDates(j));if(!fg)return false;const n=nyNow();return n.d>fg.d||(n.d===fg.d&&n.m>=fg.m)}
 /* Compos révélées : dès que la journée commence, la vue du commissaire publie les 5 de chaque équipe (lineups/j<N>, lisible par tous) */
 let lineupBusy=false;
 async function autoLineups(){if(lineupBusy||S.actAs)return;const j=cur(),s=jStatus(j);if(s!=='live'&&s!=='pending')return;
@@ -1123,7 +1128,7 @@ const teamReady=k=>roster(k).length>=MIN_ROSTER&&(faDone(k)||!S.cfg?.mercatoOpen
 const readyTeams=()=>teams().filter(t=>teamReady(t.k));
 const compoOpen=()=>!!S.cfg?.compoOpen||readyTeams().length===teams().length;
 const COURT_SVG='<svg viewBox="0 0 500 470" preserveAspectRatio="none"><g fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="496" height="466" rx="10"/><path d="M190 2a60 60 0 0 0 120 0"/><rect x="170" y="280" width="160" height="188" fill="var(--paint)"/><circle cx="250" cy="280" r="60"/><path d="M30 468V353A230 230 0 0 1 470 353V468"/><path d="M220 446h60" stroke-width="5"/><circle cx="250" cy="430" r="10" stroke="var(--acc)" stroke-width="4"/><path d="M210 430a40 40 0 0 0 80 0"/></g></svg>';
-function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc();const fin=!!cd?.j?.[j]?.final,began=jStarted(j),lk=fin||began||(j===cur()&&locked()&&!S.owner);const c=clone(cd?.j?.[j])||{st:[],bench:[],subs:[],choice:{},bonus:'',bp:''};
+function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc();const fin=!!cd?.j?.[j]?.final,began=jStarted(j),lk=fin||began;const c=clone(cd?.j?.[j])||{st:[],bench:[],subs:[],choice:{},bonus:'',bp:''};
   if(!compoOpen()){const rt=readyTeams();
     return h('div',{},h('h1',{},'Tactique'),h('div',{class:'card warn'},h('strong',{},'Les compos ouvrent quand tout le monde a terminé sa free agency.'),h('p',{class:'small',style:'margin:6px 0 0'},rt.length+' équipe(s) sur '+teams().length+' ont terminé : '+(teams().map(t=>tname(t.k)+(teamReady(t.k)?' ✓':roster(t.k).length<MIN_ROSTER?' ('+roster(t.k).length+'/'+MIN_ROSTER+' joueurs)':' (en cours)')).join(' · ')))),
       h('h2',{},'Mon effectif'),ro.length?h('div',{class:'card'},ro.map(p=>h('div',{class:'line',style:'align-items:center'},h('span',{},pbtn(p,h('span',{class:'small muted',style:'display:block'},posLabel(p)+(p.avg!=null?' · score moyen '+p.avg:'')))),h('span',{class:'num'},p.salary+' M$')))):h('p',{class:'muted'},'Aucun joueur pour l\'instant.'),
@@ -1231,7 +1236,7 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
       h('div',{class:'row',style:'justify-content:flex-start;gap:8px'},h('button',{type:'button',class:'pri',onclick:doFin},'Oui, valider'),h('button',{type:'button',class:'sec',onclick:drawFin},'Annuler'))))};
   const drawFin=()=>finBox.replaceChildren(fin?h('span',{}):h('button',{type:'button',class:'pri',disabled:lk,onclick:askFin},'Valider ma tactique'));
   const doFin=()=>{
-    const ids=st.map(s=>s.value);if(ids.some(v=>!v)||new Set(ids).size<5)return toast('Choisis 5 titulaires différents');if((locked()&&!S.owner)||fin)return toast('Tactique verrouillée');
+    const ids=st.map(s=>s.value);if(ids.some(v=>!v)||new Set(ids).size<5)return toast('Choisis 5 titulaires différents');if(jStarted(j)||fin)return toast('Tactique verrouillée');
     const choice={};ids.forEach((id,i)=>{if(ch[i].value.trim())choice[id]=ch[i].value.trim().slice(0,30)});
     const sb=subs.map(s=>({o:s.o.value,s:s.s.value,v:n(s.v.value),i:s.i.value})).filter(s=>s.o&&s.i&&s.v>0);
     const bad=sb.find(s=>!canPlay(s.i,SLOTS[ids.indexOf(s.o)]));if(bad)return toast(pname(bad.i)+' ne peut pas remplacer '+pname(bad.o)+' : pas au poste de '+SLOT_LBL[SLOTS[ids.indexOf(bad.o)]].toLowerCase());
@@ -1789,6 +1794,7 @@ async function start(){let user=null;
   db.doc('league/config').onSnapshot(once(s=>{S.cfg=s.exists?s.data():null;merge()}),err);
   coll('mercato',d=>{S.rounds=d.filter(x=>/^r\d+$/.test(x.id)).sort((a,b)=>n(b.n)-n(a.n))});
   fetch('schedule.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(s=>{S.sched=s;rerender()});
+  loadSeason().then(()=>rerender());setInterval(()=>{if(document.visibilityState==='visible')rerender()},60e3);
   fetch('meta.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(m=>{S.meta=m;rerender()});
   pend++;fetch('players.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(a=>{S.cat=(Array.isArray(a)?a:[]).map(p=>({id:p.id,name:p.n,base:p.c,avg:p.a,gp:p.g||0,stats:p.s||null,photo:!!p.e,spr:p.x??null,nba:p.t,rk:p.r||0,pos:p.pos||'',cats:p.k||'GFC',inj:p.i||null}));if(!S.cat.length)toast('Liste des joueurs NBA indisponible');merge();ready()});
   coll('players',d=>{S.dbp=d;merge()});
