@@ -483,6 +483,13 @@ table.hist td,table.hist th{font-size:13px;padding:6px 5px}table.hist td:nth-chi
 .rc-adj{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
 .rc-adj .num{font-weight:700}
 .rc-sum{display:flex;justify-content:space-between;padding-top:8px;border-top:2px solid var(--line);font-weight:700}
+.rc-line:not(.off):not(.abs) .rc-pts:not(.neg){color:var(--good)}
+.rc-sep{margin:14px 0 2px;font:700 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.rc-line.off{opacity:.75}.rc-line.off .av{filter:grayscale(1)}
+.rc-chip.off{background:var(--soft);color:var(--mut)}
+.rc-pts.off{color:var(--mut)}
+.mu-chip.abs .av{filter:grayscale(1);opacity:.55}.mu-chip.abs .mu-nm{opacity:.6}
+.mu-chip.subd .mu-g{color:var(--acc)}
 .res-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .res-match{margin-bottom:18px}
 .replay-badge{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border-radius:999px;border:1.5px solid var(--accline);background:var(--acc2);color:var(--acc);font:700 13px Inter,sans-serif;cursor:pointer}
@@ -801,7 +808,7 @@ function openProfile(){leagueSheet('Mon profil',close=>{const me=myTeam();const 
     h('button',{type:'button',class:'sec',style:'margin-top:12px',onclick:()=>{close();setTimeout(()=>go('accueil'),200)}},'Mes ligues'),
     S.fb?h('button',{type:'button',class:'link',style:'margin-top:4px',onclick:fbLogout},'Se déconnecter'):null)})}
 /* Rubriques d'une ligue : visibles seulement quand on a ouvert une ligue depuis Mon Parquet (sous-onglets sous le nom de la ligue) */
-const LIGUE=[['detail','Vestiaire'],['compo','Tactique'],['echanges','Échanges'],['mercato','Free agency'],['classement','Classement'],['resultats','Journées']];
+const LIGUE=[['detail','Vestiaire'],['compo','Tactique'],['echanges','Échanges'],['mercato','Free agency'],['classement','Classement'],['resultats','Résultats']];
 function go(t){S.tab=t;if(LIGUE.some(x=>x[0]===t))S.lastLigue=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
 function render(){syncFormat();if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoStats();autoCalc();applySales();autoRound();autoLineups();if(!S.cfg.start&&!S.actAs&&!S.startBusy){S.startBusy=true;db.doc('league/config').set({...S.cfg,start:defaultStart()}).catch(()=>{}).finally(()=>{S.startBusy=false})}}if(S.ok&&db&&S.cfg)autoFaDone();app.replaceChildren();document.querySelector('.bnav')?.remove();{const w=document.getElementById('who');w.replaceChildren();if(S.uid&&db)w.append(h('button',{type:'button',class:'who-btn',onclick:openProfile},myAvatar(),'Mon profil'))}
   /* Version claude.ai : la ligue a déménagé sur le site web */
@@ -886,9 +893,9 @@ function courtSvgFull(vert){const half=x=>{const s=x?-1:1,b=x?940:0,X=v=>b+s*v;
 /* Positions sur une demi-largeur (x en % depuis le panier de l'équipe, y en %) : 2 arrières hauts, 2 ailiers sur les ailes, pivot près du cercle */
 /* Ordre : meneur, arrière, ailier, ailier, pivot. La ligne à 3 points culmine à ~62 (en % de la demi-largeur) :
    les deux arrières jouent au-delà, le meneur un peu plus haut que l'arrière ; les ailiers dans les ailes ; le pivot près du cercle */
-const MU_POS=[[80,42],[67,77],[44,12],[44,88],[15,50]];
+const MU_POS=[[80,44],[67,74],[44,22],[44,80],[15,50]];
 /* Terrain vertical (téléphone) : [gauche %, haut % depuis la ligne de fond de l'équipe] (3 points culmine à ~31 %) */
-const MU_POSV=[[36,43],[68,37],[13,20],[87,20],[50,8]];
+const MU_POSV=[[36,42],[68,36],[14,21],[86,21],[50,11]];
 function openMatchup(j,a,b){document.querySelector('dialog.sheet')?.remove();const wd=windowDates(j),s=jStatus(j);
   const A=result(j,a),B=result(j,b),scoreTxt=(B?B.total:'–')+' – '+(A?A.total:'–');
   const tag={live:'Journée en cours',done:'Résultat',pending:'En attente des stats',upcoming:'À venir'}[s];
@@ -899,13 +906,13 @@ function openMatchup(j,a,b){document.querySelector('dialog.sheet')?.remove();con
   const chips=[],missing=[];
   for(const[k,R,right]of[[b,B,false],[a,A,true]]){const lu=lineupOf(j,k);
     if(!lu||!(lu.st||[]).length){missing.push(h('div',{class:'mu-missing'+(right?' r':'')},h('strong',{},tname(k)),h('span',{},s==='upcoming'?'Compo révélée au début de la journée'+(wd[0]?' ('+dLabel(wd[0])+')':''):'Pas de compo connue')));continue}
-    const ord=(assignSlots(lu.st)||lu.st).slice();
+    /* Avec un résultat, le terrain montre les joueurs qui ont vraiment compté : un remplaçant prend la place du titulaire remplacé */const ord=(assignSlots(lu.st)||lu.st).slice().map((id,i)=>{const l=R?.lines?.[i];return l&&l.r!=='abs'&&l.r!=='euro'?l.p:id});
     /* Le meneur (PG) prend la place avancée : si seul le 2e arrière est PG, on inverse les deux arrières */
     if(pl(ord[1])?.pos==='PG'&&pl(ord[0])?.pos!=='PG')[ord[0],ord[1]]=[ord[1],ord[0]];
     ord.forEach((id,i)=>{const p=pl(id);if(!p)return;const g=gamesFor(p,j),pick=g.find(x=>x.d===lu.choice?.[id])||g[0];const line=R?.lines?.find(x=>x.p===id);const pts=line?(line.paul!=null?line.paul:line.s):null;
       const[x,y]=MU_POS[i]||[30,50];const X=right?100-x/2:x/2;const[vx,vy]=MU_POSV[i]||[50,30];
-      chips.push(h('button',{type:'button',class:'mu-chip'+(right?' home':' away'),style:'--x:'+X+'%;--y:'+y+'%;--vx:'+(right?100-vx:vx)+'%;--vy:'+(right?100-vy:vy)+'%','aria-label':p.name+', '+(SLOT_LBL[SLOTS[i]]||'')+(pts!=null?', '+pts+' points':''),onclick:()=>{d.close();openPlayer(id)}},
-        h('span',{class:'mu-av'},avatar(p),pts!=null?h('b',{class:'mu-pts num'},String(pts)):null),h('span',{class:'mu-nm'},p.name.split(' ').slice(-1)[0]),h('span',{class:'mu-g'},pick?dLabel(pick.d).split(' ').slice(0,2).join(' ')+' · '+(pick.home?'vs ':'@ ')+ab(pick.opp):'pas de match')))})}
+      chips.push(h('button',{type:'button',class:'mu-chip'+(right?' home':' away')+(line?.r==='abs'?' abs':line?.from?' subd':''),style:'--x:'+X+'%;--y:'+y+'%;--vx:'+(right?100-vx:vx)+'%;--vy:'+(right?100-vy:vy)+'%','aria-label':p.name+', '+(SLOT_LBL[SLOTS[i]]||'')+(pts!=null?', '+pts+' points':''),onclick:()=>{d.close();openPlayer(id)}},
+        h('span',{class:'mu-av'},avatar(p),pts!=null?h('b',{class:'mu-pts num'},String(pts)):null),h('span',{class:'mu-nm'},p.name.split(' ').slice(-1)[0]),h('span',{class:'mu-g'},line?.from?'↺ pour '+pname(line.from).split(' ').slice(-1)[0]:line?.r==='abs'?'absent':pick?dLabel(pick.d).split(' ').slice(0,2).join(' ')+' · '+(pick.home?'vs ':'@ ')+ab(pick.opp):'pas de match')))})}
   const court=h('div',{class:'mu-court'},h('div',{class:'mu-lines','aria-hidden':'true',innerHTML:courtSvgFull(false)+courtSvgFull(true)}),h('span',{class:'mu-half l','aria-hidden':'true'},abbrOf(b)),h('span',{class:'mu-half r','aria-hidden':'true'},abbrOf(a)),...chips,...missing);
   /* Récap des tactiques : remplacements des deux équipes ; le bonus adverse reste caché jusqu'au résultat */
   const me0=myTeam(),SL=Object.fromEntries(SUBSTAT);
@@ -1362,13 +1369,24 @@ function resLine(j,l){const st=S.jr[j]?.stats?.[l.p]||{},p=pl(l.p);const g=p&&st
   return h('div',{class:'rc-line'+(l.r==='abs'?' abs':'')},p?avatar(p):null,
     h('div',{class:'rc-mid'},h('div',{class:'rc-nm'},h('strong',{},pname(l.p)),role),sub?h('div',{class:'small muted'},sub):null,chips.length?h('div',{class:'rc-chips'},...chips):l.r!=='abs'&&!base?h('div',{class:'small muted'},'Aucun point'):null),
     h('span',{class:'rc-pts num'+(val<0?' neg':'')},String(val)))}
+/* Joueurs de l'effectif qui ne comptent pas pour ce match (remplacés, banc) : leur score est affiché en gris pour comparer */
+function unusedLines(j,k,r){const used=new Set(r.lines.map(l=>l.p));const cp=S.jr[j]?.compos?.[k];const from=new Set(r.lines.map(l=>l.from).filter(Boolean));
+  const ids=[...new Set([...(cp?.st||[]),...(cp?.bench||[]),...roster(k).map(p=>p.id)])].filter(id=>!used.has(id)&&pl(id));
+  if(!ids.length)return[];const stats=S.jr[j]?.stats||{};
+  const rows=ids.map(id=>{const st=stats[id],p=pl(id),played=!!st?.played;const sc=played?E.score(st):null;const g=played&&st.date?gamesFor(p,j).find(x=>x.d===st.date):null;
+    const parts=played?E.breakdown(st):[];
+    return{sc,el:h('div',{class:'rc-line off'},avatar(p),h('div',{class:'rc-mid'},h('div',{class:'rc-nm'},h('strong',{},pname(id)),h('span',{class:'tagx'},from.has(id)?'remplacé':'banc')),
+      h('div',{class:'small muted'},played?(g?dLabel(g.d)+' · '+(g.home?'vs ':'@ ')+ab(g.opp):'a joué'):'n\'a pas joué'),
+      parts.length?h('div',{class:'rc-chips'},...parts.map(([t,v],i)=>h('span',{class:'rc-chip off'},h('b',{},SGN(v)),i===0&&/^[0-9]+ pts$/.test(t)?' pts':' ('+t+')'))):null),
+      h('span',{class:'rc-pts num off'},sc==null?'–':String(sc)))}}).sort((a,b)=>(b.sc??-999)-(a.sc??-999));
+  return[h('div',{class:'rc-sep'},'Non comptabilisés'),...rows.map(x=>x.el)]}
 function teamCard(j,k){const r=result(j,k);if(!r)return null;const sum=r.lines.reduce((s,l)=>s+(l.paul!=null?0:l.s),0),adj=r.total-sum;
   return h('div',{class:'card rc'},
     h('div',{class:'rc-head'},h('strong',{class:'rc-team'},teamJersey(k,26),tname(k),r.auto?h('span',{class:'tagx'},'compo auto'):null),h('span',{class:'rc-total num'},String(r.total))),
     h('div',{class:'rc-bonus'+(r.bonus?' on':'')},r.bonus?[bonusIcon(r.bonus,22),h('span',{},h('strong',{},'Bonus utilisé : '+BN(r.bonus)),h('span',{class:'small muted',style:'display:block'},BONUS_TXT[r.bonus]||''))]:[h('span',{class:'rc-nob','aria-hidden':'true'},'–'),h('span',{class:'muted'},'Aucun bonus utilisé')]),
     ...r.lines.map(l=>resLine(j,l)),
     adj||r.notes.length?h('div',{class:'rc-adj'},h('span',{},r.notes.join(' ')||'Ajustement'),adj?h('span',{class:'num'+(adj<0?' neg':'')},SGN(adj)):null):null,
-    h('div',{class:'rc-sum'},h('span',{},'Total'),h('span',{class:'num'},String(r.total))))}
+    h('div',{class:'rc-sum'},h('span',{},'Total'),h('span',{class:'num'},String(r.total))),...unusedLines(j,k,r))}
 /* Animation récap d'une journée : jouée automatiquement la 1re fois qu'on ouvre les résultats après la fin des matchs, puis « Revoir l'animation » */
 const jDone=j=>sched(j).length>0&&sched(j).every(([a,b])=>!a||!b||(result(j,a)&&result(j,b)));
 const lastDoneJ=()=>{for(let j=NB_J;j>=1;j--)if(jDone(j))return j;return 0};
