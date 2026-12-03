@@ -582,6 +582,8 @@ dialog.reveal::backdrop{background:rgba(10,11,13,.72)}
 {
 /* ================= Règles du jeu : tout vient de config.js, le calcul de engine.js ================= */
 const C=window.PARQUET_CONFIG, E=window.ParquetEngine;
+/* Mode automatique de la tâche horaire du PC : lu dès le chargement, avant que l'adresse soit réécrite (?ligue=...) */
+const AUTO_MODE=new URLSearchParams(location.search).get('auto')==='1';
 const BUDGET=C.budget, MIN_ROSTER=C.minRoster, BONUS_N=C.bonusPerSeason, NB_J0=C.journees;let NB_J=NB_J0;
 const BONUS=C.bonus, BONUS_TXT=C.bonusText, BONUS_FLAV=C.bonusFlavor||{};const BN=b=>(C.bonusName&&C.bonusName[b])||b;
 /* Illustrations maison des bonus (SVG originaux, couleurs du thème) */
@@ -2018,7 +2020,7 @@ async function start(){let user=null;
   loadSeason().then(()=>rerender());setInterval(()=>{if(document.visibilityState==='visible')rerender()},60e3);
   /* Mode automatique (?auto=1) : ouvert chaque heure par la tâche planifiée du PC (Edge invisible, connecté en commissaire).
      La page fait son travail habituel de commissaire (stats, calcul, compos) et écrit son état dans la console pour le journal de la tâche. */
-  if(new URLSearchParams(location.search).get('auto')==='1'){const rep=tag=>{try{const js=[];for(let j=1;j<=NB_J;j++){const s=jStatus(j);if(s!=='upcoming')js.push('J'+j+':'+s)}
+  if(AUTO_MODE){const rep=tag=>{try{const js=[];for(let j=1;j<=NB_J;j++){const s=jStatus(j);if(s!=='upcoming')js.push('J'+j+':'+s)}
       {const msg='[parquet-auto] '+tag+' connecte='+(S.uid&&!S.anon?'oui':'non')+' commissaire='+(S.owner?'oui':'non')+' ligue='+(S.lid||'?')+' journee='+(S.cfg?cur():'?')+' '+js.join(' ');console.log(msg);document.title=msg}}catch(e){document.title='[parquet-auto] erreur '+e.message}};
     setTimeout(()=>rep('etat'),40e3);setTimeout(()=>rep('fin'),80e3)}
   fetch('meta.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(m=>{S.meta=m;rerender()});
