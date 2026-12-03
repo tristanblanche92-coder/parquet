@@ -1,7 +1,7 @@
 {
   "name": "Parquet",
   "short_name": "Parquet",
-  "description": "La ligue fantasy NBA entre amis",
+  "description": "La ligue fantasy de basket entre amis",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
