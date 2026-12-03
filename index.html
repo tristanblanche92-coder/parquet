@@ -1449,7 +1449,7 @@ function vTrades(){const me=myTeam();const box=h('div',{},h('h1',{},'Échanges')
   const others=teams().filter(t=>t.k!==me);const to=h('select',{'aria-label':'Équipe'},others.map(t=>h('option',{value:t.k},t.n)));const pick=h('div',{});const sel={give:new Set(),get:new Set()};
   const bal=h('p',{class:'small',role:'status',style:'margin:10px 0 0'});
   const drawBal=()=>{const b=tradeBalance([...sel.give],[...sel.get]);if(!sel.give.size&&!sel.get.size){bal.className='small muted';bal.textContent='Les cotes doivent être équivalentes à ±'+TOL_PCT+' % près.';return}bal.className='small '+(b.ok?'good':'bad');bal.textContent=b.msg};
-  const drawPick=()=>{sel.get.clear();const mk=(k,set)=>roster(k).map(p=>{const cb=h('input',{type:'checkbox'});cb.addEventListener('change',()=>{cb.checked?set.add(p.id):set.delete(p.id);drawBal()});return h('label',{class:'inl small'},cb,p.name+' (cote '+fmt(n(p.cote))+' M$'+(n(p.salary)!==n(p.cote)?' · acheté '+fmt(n(p.salary))+' M$':'')+')')});
+  const drawPick=()=>{sel.get.clear();const mk=(k,set)=>roster(k).map(p=>{const cb=h('input',{type:'checkbox'});cb.addEventListener('change',()=>{cb.checked?set.add(p.id):set.delete(p.id);drawBal()});return h('label',{class:'inl small'},cb,p.name+' (cote '+fmt(n(p.cote))+' M$'+')')});
     pick.replaceChildren(h('h3',{},'Je donne'),...mk(me,sel.give),h('h3',{},'Je reçois de '+tname(to.value)),...(roster(to.value).length?mk(to.value,sel.get):[h('p',{class:'muted small'},'Cette équipe n\'a pas encore de joueurs.')]),bal);drawBal()};
   to.addEventListener('change',drawPick);drawPick();
   box.append(h('h2',{},'Proposer un échange'),h('div',{class:'card'},h('label',{},'Avec',to),pick,h('button',{type:'button',class:'pri',style:'margin-top:12px',onclick:()=>{
