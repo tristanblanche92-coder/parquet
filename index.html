@@ -146,6 +146,8 @@ dialog.sheet::backdrop{background:rgba(10,11,13,.6)}
 .ht-art{display:block;width:100%;height:128px;object-fit:contain;margin:0 0 8px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
 .site-foot{margin:36px 0 8px;text-align:center;font-size:12px;color:var(--mut)}
 .site-foot a{color:var(--mut);text-decoration:underline}
+.rule-art{display:block;width:min(260px,68%);height:auto;margin:22px auto 0;filter:drop-shadow(0 8px 14px rgba(0,0,0,.2))}
+.rule-art.r{margin-right:0}.rule-art.l{margin-left:0}
 .page-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
 .ph-txt{min-width:0}.ph-txt p{margin:4px 0 0}
 .ph-art{height:150px;width:auto;max-width:48%;flex:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.2))}
@@ -1672,14 +1674,14 @@ function vRules(){const T=(head,rows)=>h('div',{class:'scroll'},h('table',{},h('
     T(['Rookies : rang à la draft','Cote'],[['1 à 4','12 M$'],['5 à 10','7 M$'],['11 à 20','4 M$'],['21 à 30','2 M$'],['2nd tour, non draftés','1 M$']]),
     h('h2',{},'Calendrier'),h('p',{},'Journée impaire : matchs NBA du lundi au mercredi. Journée paire : du jeudi au dimanche. Un seul match compte par joueur et par journée : tu choisis lequel, sinon c\'est le premier. La compo est figée au premier match de la fenêtre.'),
     h('h2',{},'Compo et remplacements'),h('ul',{},h('li',{},'5 titulaires : 2 arrières (PG/SG), 2 ailiers (SF/PF) et 1 pivot (C). Un joueur à double poste, par exemple arrière-ailier, peut occuper les deux cases. Un banc, sans ordre.'),h('li',{},'Titulaire absent : remplacé automatiquement par le remplaçant du même poste qui a le meilleur score.'),h('li',{},'Jusqu\'à 5 remplacements tactiques, au même poste : « si mon titulaire fait moins de 20 points, tel remplaçant entre ». Le remplaçant apporte son propre score.'),h('li',{},'Joueur blessé : sa cote baisse en proportion des semaines d\'absence prévues sur la saison. Absent toute la saison (5 semaines pour 6 équipes) : 1 M$.')),
-    h('h2',{},'Barème'),h('p',{},'Score = points marqués + bonus de paliers − malus. Seul le palier le plus haut compte.'),
+    h('img',{class:'rule-art r',src:'mascotte/tableau.svg?v=1',alt:'',loading:'lazy'}),h('h2',{},'Barème'),h('p',{},'Score = points marqués + bonus de paliers − malus. Seul le palier le plus haut compte.'),
     T(['Stat','Paliers'],[['Rebonds','10 → +2 · 15 → +4 · 20 → +6 · 25 → +8 · 30 → +15'],['Passes','10 → +3 · 15 → +6 · 20 → +10 · 25 → +15 · 30 → +20'],['Contres','3 → +2 · 5 → +6 · 10 → +12'],['Interceptions','3 → +2 · 5 → +6 · 8 → +10'],['Paniers à 3 pts','5 → +2 · 8 → +5 · 10 → +10'],['Triple-double','+5']]),
     T(['Malus','Points'],[['5 pertes de balle ou plus','−3'],['8 pertes de balle ou plus','−10'],['Moins de 35 % au tir (12 tirs ou plus)','−5'],['Exclu','−10']]),
     h('p',{class:'small muted'},'Exemple : 28 points, 12 rebonds, 6 pertes = 28 + 2 − 3 = 27.'),
     h('h2',{},'Bonus de match'),h('p',{},'6 bonus par manager sur la saison (60 % des 10 matchs), un seul par match.'),
     h('div',{class:'bgrid'},BONUS.map(b=>h('div',{class:'bcard',style:'cursor:default'},bonusIcon(b,44),h('span',{},h('strong',{},BN(b)),BONUS_FLAV[b]?h('em',{class:'bflav'},BONUS_FLAV[b]):'',h('small',{},BONUS_TXT[b]))))),
     h('p',{class:'small muted'},'Not in my house : Euro Step ou Wilt profitent à celui qui joue le Not in my house ; Pas comme eux, Donkey ou Coach Pingouin frappent celui qui les a posés. Deux Not in my house s\'annulent.'),
-    h('h2',{},'Victoire et classement'),h('ul',{},h('li',{},'Le plus gros total gagne.'),h('li',{},'Égalité : prolongation au banc, le meilleur remplaçant départage (+1).'),h('li',{},'Classement au nombre de victoires, puis à la différence de points.'),h('li',{},'Ligue de 6 : 10 matchs en aller-retour, soit 5 semaines.')))}
+    h('img',{class:'rule-art l',src:'mascotte/loupe.svg?v=1',alt:'',loading:'lazy'}),h('h2',{},'Victoire et classement'),h('ul',{},h('li',{},'Le plus gros total gagne.'),h('li',{},'Égalité : prolongation au banc, le meilleur remplaçant départage (+1).'),h('li',{},'Classement au nombre de victoires, puis à la différence de points.'),h('li',{},'Ligue de 6 : 10 matchs en aller-retour, soit 5 semaines.')))}
 
 /* ---------- Commissaire ---------- */
 function vAdmin(){const c=S.cfg;const box=h('div',{},h('h1',{},'Commissaire'));

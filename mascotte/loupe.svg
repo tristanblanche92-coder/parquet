@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 300 260" role="img" aria-label="La mascotte à lunettes examine le trophée à la loupe">
+<defs><radialGradient id="skin" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#C3CAD2"/><stop offset="1" stop-color="#8E98A3"/></radialGradient><symbol id="head" viewBox="18 10 184 170"><g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M110 16C168 16 198 50 196 92C194 128 152 160 112 174C70 160 26 128 24 92C22 50 52 16 110 16Z" fill="url(#skin)" stroke-width="5"/>
+  <ellipse cx="78" cy="44" rx="22" ry="9" transform="rotate(-22 78 44)" fill="#FFF" opacity=".4" stroke="none"/>
+  <path d="M40 86C54 70 94 74 104 102C92 120 56 118 40 86Z" fill="#14161A" stroke-width="3"/>
+  <path d="M182 84C166 66 124 72 116 102C128 122 166 118 182 84Z" fill="#14161A" stroke-width="3"/>
+  <circle cx="80" cy="90" r="7" fill="#FFF" stroke="none"/><circle cx="91" cy="103" r="2.8" fill="#FFF" stroke="none"/>
+  <circle cx="141" cy="89" r="8" fill="#FFF" stroke="none"/><circle cx="130" cy="104" r="3" fill="#FFF" stroke="none"/>
+  <circle cx="106" cy="130" r="1.8" fill="#14161A"/><circle cx="115" cy="130" r="1.8" fill="#14161A"/>
+  <path d="M84 142Q114 166 142 136Q118 152 84 142Z" fill="#14161A" stroke-width="3.5"/>
+  <path d="M120 147L123 153L128 146" fill="#FFF" stroke-width="1.5"/></g></symbol></defs>
+<g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+  <!-- pile de livres et trophée -->
+  <rect x="176" y="232" width="116" height="20" rx="3" fill="#1E3A8A" stroke-width="4"/>
+  <rect x="184" y="214" width="100" height="18" rx="3" fill="#C2410C" stroke-width="4"/>
+  <rect x="180" y="198" width="108" height="16" rx="3" fill="#1F6B4A" stroke-width="4"/>
+  <path d="M192 236H276M196 218H272" stroke="#FFF" stroke-width="2" opacity=".5"/>
+  <rect x="212" y="182" width="44" height="16" rx="3" fill="#B45309" stroke-width="4"/>
+  <rect x="228" y="160" width="12" height="22" fill="#F2B134" stroke-width="4"/>
+  <path d="M206 98H262Q262 152 234 160Q206 152 206 98Z" fill="#F2B134" stroke-width="4"/>
+  <path d="M206 108Q186 110 190 126Q194 138 210 136M262 108Q282 110 278 126Q274 138 258 136" fill="none" stroke-width="4"/>
+  <path d="M216 108Q218 132 230 146" fill="none" stroke="#FFF" stroke-width="4" opacity=".55"/>
+  <text x="234" y="134" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="20" fill="#14161A" stroke="none">1</text>
+  <!-- corps : pull et nœud papillon -->
+  <path d="M40 168Q74 154 108 168L118 260H30Z" fill="#A78BFA" stroke-width="4"/>
+  <path d="M60 162L74 180L88 162Z" fill="#F6F4EF" stroke-width="3"/>
+  <path d="M62 170L74 176L62 182ZM86 170L74 176L86 182Z" fill="#E8853D" stroke-width="2.5"/><circle cx="74" cy="176" r="3" fill="#E8853D" stroke-width="2"/>
+  <!-- bras tendu : la loupe sur le trophée -->
+  <path d="M104 184Q136 196 158 176" fill="none" stroke-width="12"/><path d="M104 184Q136 196 158 176" fill="none" stroke="#A78BFA" stroke-width="6"/>
+  <path d="M160 174L192 146" stroke="#92400E" stroke-width="9"/>
+  <circle cx="160" cy="176" r="8" fill="#9EA7B1" stroke-width="3.5"/>
+  <circle cx="214" cy="124" r="32" fill="#BAE6FD" fill-opacity=".35" stroke="#4B5563" stroke-width="7"/>
+  <path d="M196 110Q202 100 212 98" fill="none" stroke="#FFF" stroke-width="3.5" opacity=".8"/>
+</g>
+<use href="#head" xlink:href="#head" x="10" y="36" width="128" height="118"/>
+<g stroke="#14161A" stroke-linejoin="round"><circle cx="48" cy="94" r="15" fill="#FFF" fill-opacity=".18" stroke-width="3.5"/><circle cx="101" cy="94" r="15" fill="#FFF" fill-opacity=".18" stroke-width="3.5"/><path d="M63 94H86" stroke-width="3.5"/></g>
+<g fill="#FACC15"><path d="M276 70l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M176 70l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>
+</svg>
