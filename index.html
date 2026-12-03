@@ -554,6 +554,11 @@ table.hist td,table.hist th{font-size:13px;padding:6px 5px}table.hist td:nth-chi
  .sub-arrow.l{left:0;justify-content:flex-start;padding-left:6px;background:linear-gradient(to right,var(--card) 45%,transparent);border-radius:18px 0 0 18px}
  .sa-dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;font:700 18px/1 Inter,sans-serif;padding-bottom:2px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 }
+.crop-box{position:relative;overflow:hidden;margin:0 auto;border-radius:18px;background:#0B0C0E;touch-action:none;cursor:grab;user-select:none}
+.crop-box:active{cursor:grabbing}
+img.crop-img{position:absolute;left:0;top:0;max-width:none!important;max-height:none!important;transform-origin:0 0;pointer-events:none;-webkit-user-drag:none}
+.crop-guide{position:absolute;inset:0;border-radius:18px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.9);pointer-events:none;background:linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.25)) 33.3% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.25)) 66.6% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.25)) 0 33.3%/100% 1px no-repeat,linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.25)) 0 66.6%/100% 1px no-repeat}
+.crop-zoom{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;margin:14px auto 0;max-width:300px;font-weight:700;color:var(--mut)}.crop-zoom input{flex:1}
 .res-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .res-pick{display:flex;align-items:center;gap:8px;flex:1;min-width:240px}.res-pick select{flex:1;margin:0}
 .res-arrow{width:42px;height:42px;flex:none;font-size:22px;line-height:1}
@@ -785,13 +790,33 @@ function clubForm(gate){const me=myTeam(),mine=S.claims[S.uid];if(!me||!mine)ret
   /* Carte mise en avant : la mascotte sur son échelle invite à personnaliser l'équipe */
   const d=h('details',{class:'card club-cta',id:'club'},h('summary',{},h('img',{class:'cc-art',src:'mascotte/echelle.svg?v=4',alt:''}),h('span',{class:'cc-txt'},h('small',{},'Mon équipe'),h('strong',{},'Personnalise ton équipe'),h('span',{class:'muted'},'Nom, stade, maillot, couleurs et parquet')),h('span',{class:'cc-go','aria-hidden':'true'},'Personnaliser')),h('div',{style:'margin-top:14px'},body));
   d.addEventListener('toggle',()=>{const g=d.querySelector('.cc-go');if(g)g.textContent=d.open?'Fermer':'Personnaliser'});return d}
-async function resizePhoto(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});
-  const S2=160,cv=document.createElement('canvas');cv.width=cv.height=S2;const x=cv.getContext('2d');const m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S2,S2);return cv.toDataURL('image/jpeg',.82)}finally{URL.revokeObjectURL(url)}}
+/* Photo choisie (profil, ligue) : fenêtre de recadrage carrée — glisser pour déplacer, pincer / molette / curseur pour zoomer.
+   Renvoie l'image recadrée (JPEG 200 px) ou null si on annule. */
+async function resizePhoto(file){const url=URL.createObjectURL(file);let img;try{img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url})}catch(e){URL.revokeObjectURL(url);throw e}
+  return new Promise(resolve=>{const V=Math.min(300,Math.round(innerWidth*.76)),W=img.naturalWidth,H=img.naturalHeight,base=V/Math.min(W,H);let z=1,x=(V-W*base)/2,y=(V-H*base)/2;
+    const im=h('img',{src:url,alt:'',draggable:false,class:'crop-img'});const box=h('div',{class:'crop-box',style:'width:'+V+'px;height:'+V+'px'},im,h('div',{class:'crop-guide','aria-hidden':'true'}));
+    const draw=()=>{const s=base*z,w=W*s,hh=H*s;x=Math.min(0,Math.max(V-w,x));y=Math.min(0,Math.max(V-hh,y));im.style.width=w+'px';im.style.height=hh+'px';im.style.transform='translate('+x+'px,'+y+'px)'};
+    const sl=h('input',{type:'range',min:1,max:4,step:.01,value:1,'aria-label':'Zoom'});
+    const zoomTo=(nz,cx=V/2,cy=V/2)=>{nz=Math.max(1,Math.min(4,nz));const k=nz/z;x=cx-(cx-x)*k;y=cy-(cy-y)*k;z=nz;sl.value=String(z);draw()};
+    sl.addEventListener('input',()=>zoomTo(+sl.value));draw();
+    const pts=new Map();let pinch=null;
+    box.addEventListener('pointerdown',e=>{e.preventDefault();box.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z}}});
+    box.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(pts.size===2&&pinch){const[a,b]=[...pts.values()],r=box.getBoundingClientRect();zoomTo(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top)}else if(pts.size===1){x+=dx;y+=dy;draw()}});
+    const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null};box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+    box.addEventListener('wheel',e=>{e.preventDefault();const r=box.getBoundingClientRect();zoomTo(z*(e.deltaY<0?1.1:1/1.1),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+    let done=false;const finish=v=>{if(done)return;done=true;URL.revokeObjectURL(url);resolve(v);d.close()};
+    const ok=()=>{const OUT=200,cv=document.createElement('canvas');cv.width=cv.height=OUT;const c=cv.getContext('2d'),s=base*z;c.drawImage(img,-x/s,-y/s,V/s,V/s,0,0,OUT,OUT);finish(cv.toDataURL('image/jpeg',.85))};
+    const d=h('dialog',{class:'sheet crop-sheet','aria-label':'Recadrer la photo'},h('div',{class:'sh-body'},h('strong',{},'Recadre ta photo'),
+      h('p',{class:'small muted',style:'margin:4px 0 12px'},'Fais glisser la photo pour la placer, pince ou utilise le curseur pour zoomer.'),box,
+      h('label',{class:'crop-zoom'},h('span',{'aria-hidden':'true'},'−'),sl,h('span',{'aria-hidden':'true'},'+')),
+      h('div',{class:'row',style:'gap:8px;margin-top:14px'},h('button',{type:'button',class:'sec',style:'flex:1',onclick:()=>finish(null)},'Annuler'),h('button',{type:'button',class:'pri',style:'flex:1',onclick:ok},'Valider'))));
+    d.addEventListener('close',()=>{d.remove();if(!done){done=true;URL.revokeObjectURL(url);resolve(null)}});document.body.append(d);d.showModal()})}
 function profileCard(){const me=myTeam();const mine=S.claims[S.uid];if(S.actAs||!mine)return null;
   const nm=h('input',{value:mine.name||'',maxLength:24,placeholder:teams().find(t=>t.k===me)?.n||'Ton nom','aria-label':'Ton nom dans la ligue'});let photo=mine.photo||null;
   const pv=h('span',{class:'me-photo'});const drawPv=()=>{pv.replaceChildren(photo?h('img',{src:photo,alt:'Ta photo',class:'me-photo'}):initials(nm.value||mgr(me)))};drawPv();
   const file=h('input',{type:'file',accept:'image/*',style:'display:none'});
-  file.addEventListener('change',async()=>{const f=file.files?.[0];if(!f)return;try{photo=await resizePhoto(f);drawPv()}catch(e){toast('Image illisible, essaie un JPG ou un PNG')}});
+  file.addEventListener('change',async()=>{const f=file.files?.[0];if(!f)return;try{const r=await resizePhoto(f);if(r){photo=r;drawPv()}}catch(e){toast('Image illisible, essaie un JPG ou un PNG')}});
   return h('details',{class:'card',id:'profil',open:!(mine.name||'').trim()&&!mine.photo},h('summary',{style:'cursor:pointer;font-weight:700'},'Mon profil de manager : pseudo et photo'),
     h('div',{class:'row',style:'margin-top:12px;justify-content:flex-start;gap:14px'},pv,h('div',{style:'flex:1'},h('label',{},'Ton pseudo de manager',nm),
       h('div',{class:'row',style:'justify-content:flex-start;gap:8px;margin-top:8px'},h('button',{type:'button',class:'sec',onclick:()=>file.click()},'Choisir une photo'),photo||mine.photo?h('button',{type:'button',class:'link',onclick:()=>{photo=null;drawPv()}},'Retirer'):null),file)),
@@ -905,7 +930,7 @@ function openProfile(){leagueSheet('Mon profil',close=>{const me=myTeam();const 
     h('p',{class:'small muted'},'Connecte-toi pour créer ton profil Parquet, avoir ton équipe et rejoindre des ligues.'),h('button',{type:'button',class:'pri',onclick:fbLogout},'Se connecter'));
   const p=myProf();let photo=p.photo||null;const nm=h('input',{value:p.name||'',maxLength:24,placeholder:'Ton pseudo','aria-label':'Ton pseudo Parquet'});
   const pv=h('span',{class:'who-av prof-av'});const drawPv=()=>pv.replaceChildren(photo?h('img',{src:photo,alt:''}):initials(nm.value||'Manager'));drawPv();nm.addEventListener('input',drawPv);
-  const file=h('input',{type:'file',accept:'image/*',style:'display:none'});file.addEventListener('change',async()=>{const f0=file.files?.[0];if(!f0)return;try{photo=await resizePhoto(f0);drawPv()}catch(e){toast('Image illisible, essaie un JPG ou un PNG')}file.value=''});
+  const file=h('input',{type:'file',accept:'image/*',style:'display:none'});file.addEventListener('change',async()=>{const f0=file.files?.[0];if(!f0)return;try{const r=await resizePhoto(f0);if(r){photo=r;drawPv()}}catch(e){toast('Image illisible, essaie un JPG ou un PNG')}file.value=''});
   const doSave=async btn=>{const name=nm.value.trim().slice(0,24);if(name.length<2)return toast('Choisis un pseudo (2 caractères minimum)');btn.disabled=true;const prof={name,photo:photo||null};
     try{if(S.fs&&!S.demo)await S.fs.doc('profiles/'+S.uid).set(prof);else localStorage.setItem('parquet-profile',JSON.stringify(prof));S.prof=prof;
       const mine=S.claims[S.uid];if(mine&&!S.spect&&!S.actAs&&db){const{id:_,...rest}=mine;await db.doc('claims/'+S.uid).set({...rest,name,photo:photo||null})}
@@ -1986,7 +2011,7 @@ function photoPicker(cur){let photo=cur||null;const wrap=h('div',{class:'art-pic
     wrap.replaceChildren(...LEAGUE_ART.map(([k,lbl])=>h('button',{type:'button',class:'art-opt',role:'radio','aria-checked':String(photo==='preset:'+k),'aria-label':lbl,title:lbl,onclick:()=>{photo='preset:'+k;draw()}},h('img',{src:'logos/ligue-'+k+'.svg',alt:''}))),
       h('button',{type:'button',class:'art-opt art-own',role:'radio','aria-checked':String(own),'aria-label':own?'Ma photo (changer)':'Ajouter ma photo',title:own?'Changer ma photo':'Ajouter ma photo',onclick:()=>file.click()},
         own?h('img',{src:photo,alt:''}):h('span',{'aria-hidden':'true'},'＋'),h('small',{},own?'Changer':'Ma photo')),file)};
-  file.addEventListener('change',async()=>{const f0=file.files?.[0];if(!f0)return;try{photo=await resizePhoto(f0);draw()}catch(e){toast('Image illisible, essaie un JPG ou un PNG')}file.value=''});
+  file.addEventListener('change',async()=>{const f0=file.files?.[0];if(!f0)return;try{const r=await resizePhoto(f0);if(r){photo=r;draw()}}catch(e){toast('Image illisible, essaie un JPG ou un PNG')}file.value=''});
   draw();return{el:wrap,get:()=>photo}}
 function openCreateLeague(){leagueSheet('Créer une ligue',close=>{const nm=h('input',{maxLength:40,placeholder:'Ex. : La ligue du bureau'});const ph=photoPicker('preset:'+(1+Math.floor(Math.random()*5)));const fp=formatPicker(6,'ar');
   return h('div',{class:'club-form'},h('p',{class:'small muted',style:'margin:8px 0 0'},'Tu seras le commissaire de cette ligue : tu choisis le nombre d\'équipes (4 à 10), le format et leurs noms, tu invites tes amis avec un lien et tu gères la ligue. Ta ligue actuelle ne change pas.'),
