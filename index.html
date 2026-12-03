@@ -119,6 +119,10 @@ dialog.sheet::backdrop{background:rgba(10,11,13,.6)}
 .kopt{width:36px;height:36px;border-radius:50%;cursor:pointer;border:2px solid var(--line);background:linear-gradient(135deg,var(--p) 55%,var(--s) 55%)}
 .kopt[aria-checked=true]{outline:3px solid var(--acc);outline-offset:2px}
 .jopt:focus-visible,.kopt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.kopt.cu{position:relative}.kopt.cu::after{content:"✎";position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.col-row{display:flex;gap:14px;flex-wrap:wrap}
+.col-pick{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.col-pick input[type=color]{width:46px;height:36px;padding:2px;border:2px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
 .topbar .brand small{display:block;font:600 12px Inter,sans-serif;letter-spacing:0;opacity:.85;margin-top:4px}
 .topbar img.brand-mascot{width:auto;height:64px;margin:-14px -2px -12px -4px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}@media(max-width:420px){.topbar img.brand-mascot{height:54px}}
 .topbar #who{font:700 13px Inter,sans-serif;background:rgba(0,0,0,.14);padding:6px 12px;border-radius:999px}.topbar #who:empty{display:none}.topbar #who{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}.who-edit{background:var(--accink);color:var(--acc);border:none;border-radius:999px;padding:4px 10px;font:700 12px Inter,sans-serif;cursor:pointer;min-height:28px}
@@ -640,7 +644,9 @@ const clubOf=k=>{const c=claimOf(k)?.club;return c&&typeof c==='object'&&String(
 const mgr=k=>(claimOf(k)?.name||'').trim()||teams().find(t=>t.k===k)?.n||'—';
 const abbrOf=k=>clubOf(k)?.ab||mgr(k).normalize('NFD').replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase().padEnd(3,'X');
 let jsvgN=0;
-function jerseySvg(design,kit,ab,size,label){const K=KITS.find(x=>x[0]===kit)||KITS[0],[,,p,s]=K,id='js'+(++jsvgN);ab=String(ab||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);
+/* Coloris d'un maillot : un coloris de la liste, ou des couleurs libres « #principale/#secondaire » */
+const kitCols=c=>{const m=/^(#[0-9a-f]{6})\/(#[0-9a-f]{6})$/i.exec(c||'');if(m)return[m[1],m[2]];const K=KITS.find(x=>x[0]===c)||KITS[0];return[K[2],K[3]]};
+function jerseySvg(design,kit,ab,size,label){const[p,s]=kitCols(kit),id='js'+(++jsvgN);ab=String(ab||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);
   const body='M30 6H40Q50 22 60 6H70L72 20Q76 31 90 32V102Q50 110 10 102V32Q24 31 28 20Z';
   const pat={classique:'',rayures:[18,28,38,62,72,82].map(x=>`<rect x="${x-1.2}" y="0" width="2.4" height="110" fill="${s}" opacity=".55"/>`).join(''),
     echarpe:`<path d="M0 46L100 6V30L0 70Z" fill="${s}"/>`,bicolore:`<rect x="50" y="0" width="50" height="110" fill="${s}"/>`,
@@ -665,10 +671,17 @@ function clubForm(gate){const me=myTeam(),mine=S.claims[S.uid];if(!me||!mine)ret
   const fs=h('input',{value:c0.st||'',maxLength:40,placeholder:'Ex. : Le Hangar',required:true});
   const err=h('p',{class:'small bad',role:'alert',style:'margin:6px 0 0'});
   const pv=h('div',{class:'club-pv'}),jr=h('div',{class:'jpick',role:'radiogroup','aria-label':'Motif du maillot'}),kr=h('div',{class:'kpick',role:'radiogroup','aria-label':'Coloris'});
+  /* Couleurs libres : deux sélecteurs (principale, secondaire) en plus des coloris proposés */
+  const isCu=()=>/^#/.test(st.c);const[c1,c2]=kitCols(st.c);
+  const cp=h('input',{type:'color',value:c1.toLowerCase(),'aria-label':'Couleur principale'}),cs=h('input',{type:'color',value:c2.toLowerCase(),'aria-label':'Couleur secondaire'});
+  const syncCol=()=>{const[a1,a2]=kitCols(st.c);cp.value=a1.toLowerCase();cs.value=a2.toLowerCase()};
+  for(const x of[cp,cs])x.addEventListener('input',()=>{st.c=cp.value+'/'+cs.value;draw()});
+  const colRow=h('div',{class:'col-row'},h('label',{class:'col-pick'},cp,h('span',{},'Couleur principale')),h('label',{class:'col-pick'},cs,h('span',{},'Couleur secondaire')));
   const ab=()=>fa.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,3);
   const draw=()=>{if(fa.value!==ab())fa.value=ab();pv.replaceChildren(jerseySvg(st.j,st.c,ab()||'???',120,'Aperçu de ton maillot'),h('div',{},h('strong',{class:'club-pv-n'},fn.value.trim()||'Nom de ton équipe'),h('div',{class:'small muted'},(ab()||'???')+' · '+(fs.value.trim()||'ton stade'))));
     jr.replaceChildren(...JERSEYS.map(([k,l])=>h('button',{type:'button',role:'radio','aria-checked':String(st.j===k),class:'jopt',onclick:()=>{st.j=k;draw()}},jerseySvg(k,st.c,ab(),54,''),h('span',{},l))));
-    kr.replaceChildren(...KITS.map(([k,l,p,s])=>h('button',{type:'button',role:'radio','aria-checked':String(st.c===k),class:'kopt',title:l,'aria-label':l,style:`--p:${p};--s:${s}`,onclick:()=>{st.c=k;draw()}})))};
+    kr.replaceChildren(...KITS.map(([k,l,p,s])=>h('button',{type:'button',role:'radio','aria-checked':String(st.c===k),class:'kopt',title:l,'aria-label':l,style:`--p:${p};--s:${s}`,onclick:()=>{st.c=k;syncCol();draw()}})),
+      h('button',{type:'button',role:'radio','aria-checked':String(isCu()),class:'kopt cu',title:'Mes couleurs','aria-label':'Mes couleurs',style:`--p:${cp.value};--s:${cs.value}`,onclick:()=>{st.c=cp.value+'/'+cs.value;draw()}}))};
   for(const i of[fn,fa,fs])i.addEventListener('input',draw);draw();
   const submit=async()=>{err.textContent='';const n=fn.value.trim().slice(0,28),a=ab(),s=fs.value.trim().slice(0,40);
     if(n.length<2)return err.textContent='Donne un nom à ton équipe (2 caractères minimum).',fn.focus();
@@ -678,7 +691,7 @@ function clubForm(gate){const me=myTeam(),mine=S.claims[S.uid];if(!me||!mine)ret
     const{id:_,...rest}=mine;if(await save(db.doc('claims/'+S.uid),{...rest,club:{n,ab:a,st:s,j:st.j,c:st.c,at:Date.now()}},gate?'Bienvenue, '+n+' !':'Équipe mise à jour'))render()};
   const body=h('div',{class:'club-form'},pv,
     h('label',{},"Nom de l'équipe",fn),h('div',{class:'grid2'},h('label',{},'Abréviation (3 lettres)',fa),h('label',{},'Nom du stade',fs)),
-    h('div',{class:'lbl'},'Maillot'),jr,h('div',{class:'lbl'},'Coloris'),kr,err,
+    h('div',{class:'lbl'},'Maillot'),jr,h('div',{class:'lbl'},'Coloris'),kr,h('div',{class:'small muted',style:'margin:10px 0 6px'},'Ou choisis tes propres couleurs :'),colRow,err,
     h('button',{type:'button',class:'pri',style:'margin-top:12px',onclick:submit},gate?'Créer mon équipe':'Enregistrer mon équipe'));
   if(gate)return h('div',{},h('h1',{},'Crée ton équipe'),h('p',{class:'muted'},"Avant d'entrer dans la ligue, donne une identité à ta franchise : un nom, une abréviation, un stade et un maillot. Tu pourras tout changer plus tard depuis Mon profil."),h('div',{class:'card'},body));
   return h('details',{class:'card',id:'club'},h('summary',{style:'cursor:pointer;font-weight:700'},'Mon équipe : nom, stade et maillot'),h('div',{style:'margin-top:12px'},body))}
