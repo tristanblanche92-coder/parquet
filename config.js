@@ -12,7 +12,7 @@
  * @property {number} budget              Plafond salarial par équipe (M$)
  * @property {number} minRoster           Nombre minimum de joueurs par effectif
  * @property {number} maxRoster           Nombre maximum de joueurs par effectif
- * @property {number} bonusPerSeason      Bonus par manager sur la saison (60 % des matchs, arrondi à l'inférieur)
+ * @property {number} bonusShare          Part des matchs avec un bonus par manager (0.6 = 60 %, arrondi à l'inférieur)
  * @property {number} journees            Nombre de journées (aller-retour, ligue de 6)
  * @property {number} starters            Nombre de titulaires qui marquent
  * @property {number} maxTacticalSubs     Remplacements tactiques autorisés
@@ -39,7 +39,7 @@ const PARQUET_CONFIG = Object.freeze({
   budget: 165,
   minRoster: 10,
   maxRoster: 17,
-  bonusPerSeason: 6,
+  bonusShare: 0.6,
   journees: 10,
   starters: 5,
   maxTacticalSubs: 5,
