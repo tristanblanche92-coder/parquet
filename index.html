@@ -944,7 +944,7 @@ async function applySales(){if(salesBusy)return;salesBusy=true;try{for(const c o
   const{id:_,...rest}=c;await db.doc('claims/'+c.id).set({...rest,sales:ss})}}catch(e){}finally{salesBusy=false}}
 const payroll=k=>roster(k).reduce((s,p)=>s+n(p.salary),0);
 const cur=()=>Math.min(NB_J,Math.max(1,n(S.cfg?.journee)||1));
-/* Formats de ligue (4 à 10 équipes) : « ar » = aller-retour (chacun affronte les autres 2 fois), « fin » = on enchaîne les tours jusqu'à la fin de la saison régulière.
+/* Formats de ligue (4 à 20 équipes) : « ar » = aller-retour (chacun affronte les autres 2 fois), « fin » = on enchaîne les tours jusqu'à la fin de la saison régulière.
    Sans format (ligue historique) : le calendrier fixe de config.js (6 équipes, 10 journées). Nombre impair d'équipes : une équipe est exemptée à chaque journée. */
 const FORMATS=[['ar','Aller-retour'],['fin','Jusqu\'à la fin']];
 const rrCache={};
@@ -1075,10 +1075,10 @@ function render(){syncFormat();if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoSt
   else if(S.actAs)app.append(h('div',{class:'card warn row small'},h('span',{},'Mode test : tu joues pour '+tname(S.actAs)+'.'),h('button',{type:'button',class:'link',onclick:()=>{S.actAs=null;render()}},'Revenir à mon équipe')));
   setTimeout(maybeReveal,0);app.append(({accueil:vHome,recap:vVestiaire,mesres:vMesResultats,detail:vRecap,mercato:vMercato,compo:vCompo,echanges:vTrades,resultats:vResultats,classement:vClassement,saison:vSaison,regles:vRules,admin:vAdmin})[S.tab](),siteFooter());pageFx()}
 
-/* Choix du format : nombre d'équipes (4 à 10) et durée du championnat */
-function formatPicker(size,format){let N=Math.min(10,Math.max(4,n(size)||6)),fm=format==='fin'?'fin':'ar';const wrap=h('div',{class:'fmt-pick'});const onCh=[];
+/* Choix du format : nombre d'équipes (4 à 20) et durée du championnat */
+function formatPicker(size,format){let N=Math.min(20,Math.max(4,n(size)||6)),fm=format==='fin'?'fin':'ar';const wrap=h('div',{class:'fmt-pick'});const onCh=[];
   const desc=()=>fm==='ar'?'Chaque équipe affronte toutes les autres 2 fois : '+(2*rrRounds(N).length)+' journées.'+(N%2?' Une équipe est au repos à chaque journée.':''):'Les équipes s\'affrontent en boucle jusqu\'aux derniers matchs de la saison régulière.'+(N%2?' Une équipe est au repos à chaque journée.':'');
-  const draw=()=>{wrap.replaceChildren(h('div',{class:'lbl'},'Nombre d\'équipes'),h('div',{class:'seg-n',role:'radiogroup','aria-label':'Nombre d\'équipes'},Array.from({length:7},(_,i)=>i+4).map(k=>h('button',{type:'button',role:'radio','aria-checked':String(k===N),class:k===N?'on':'',onclick:()=>{N=k;draw();onCh.forEach(f=>f())}},String(k)))),
+  const draw=()=>{wrap.replaceChildren(h('div',{class:'lbl'},'Nombre d\'équipes'),h('div',{class:'seg-n',role:'radiogroup','aria-label':'Nombre d\'équipes'},Array.from({length:17},(_,i)=>i+4).map(k=>h('button',{type:'button',role:'radio','aria-checked':String(k===N),class:k===N?'on':'',onclick:()=>{N=k;draw();onCh.forEach(f=>f())}},String(k)))),
     h('div',{class:'lbl',style:'margin-top:10px'},'Format du championnat'),h('div',{class:'fmt-opts',role:'radiogroup','aria-label':'Format'},
       FORMATS.map(([k,l])=>h('button',{type:'button',role:'radio','aria-checked':String(k===fm),class:'fmt-opt'+(k===fm?' on':''),onclick:()=>{fm=k;draw()}},h('strong',{},l),h('span',{class:'small muted'},k==='ar'?'Chacun affronte les autres 2 fois':'Jusqu\'aux derniers matchs de la saison régulière')))),
     h('p',{class:'small muted',style:'margin:8px 0 0'},desc()))};
@@ -1087,7 +1087,7 @@ function vSetup(){const root=!S.lid||S.lid==='parquet';const fp=formatPicker(S.l
   const def=['Ari','Tito','Tibo','Tristan','Bourhane','Rod'];
   const drawNames=()=>{const N=fp.get().size;const old=names.map(i=>i.value);names=Array.from({length:N},(_,x)=>h('input',{value:old[x]??(root&&def[x]?def[x]:'Équipe '+(x+1)),'aria-label':'Nom de l\'équipe '+(x+1)}));box.replaceChildren(...names)};
   fp.onChange(drawNames);drawNames();
-  return h('div',{},h('h1',{},'Lancer '+(S.league?.name||'la ligue')),h('p',{class:'muted'},'Choisis le nombre d\'équipes (de 4 à 10) et le format, puis donne un nom à chaque équipe (le prénom de chaque ami par exemple) : chacun choisira la sienne en rejoignant la ligue.'),
+  return h('div',{},h('h1',{},'Lancer '+(S.league?.name||'la ligue')),h('p',{class:'muted'},'Choisis le nombre d\'équipes (de 4 à 20) et le format, puis donne un nom à chaque équipe (le prénom de chaque ami par exemple) : chacun choisira la sienne en rejoignant la ligue.'),
     h('div',{class:'card'},fp.el),box,
     h('button',{type:'button',class:'pri',style:'margin-top:12px',onclick:()=>{const{format}=fp.get();const t=names.map((i,x)=>({k:'t'+x,n:i.value.trim().slice(0,30)||('Équipe '+(x+1))}));save(db.doc('league/config'),{teams:t,format,journee:1,deadline:'',mercatoOpen:true},'Ligue lancée')}},'Lancer la ligue'))}
 
@@ -1888,9 +1888,9 @@ function vRules(){const T=(head,rows)=>h('div',{class:'scroll'},h('table',{},h('
     h('h2',{},'Bonus de match'),h('p',{},'Chaque manager a des bonus pour 60 % des matchs de sa ligue, arrondi à l\x27inférieur, et un seul par match. Exemple : 6 matchs donnent 3 bonus, 10 matchs donnent 6 bonus.'+(myTeam()?' Dans ta ligue : '+bonusN()+' bonus pour '+NB_J+' matchs.':'')),
     h('div',{class:'bgrid'},BONUS.map(b=>h('div',{class:'bcard',style:'cursor:default'},bonusIcon(b,44),h('span',{},h('strong',{},BN(b)),BONUS_FLAV[b]?h('em',{class:'bflav'},BONUS_FLAV[b]):'',h('small',{},BONUS_TXT[b]))))),
     h('p',{class:'small muted'},'Not in my house : Euro Step ou Wilt profitent à celui qui joue le Not in my house ; Pas comme eux, Donkey ou Coach Pingouin frappent celui qui les a posés. Deux Not in my house s\'annulent.'),
-    h('h2',{},'Victoire et classement'),h('ul',{},h('li',{},'Le plus gros total gagne.'),h('li',{},'Égalité : prolongation au banc, le meilleur remplaçant départage (+1).'),h('li',{},'Classement au nombre de victoires, puis à la différence de points.'),h('li',{},'Une ligue se joue de 4 à 10 managers.'),h('li',{},'Aller-retour : chacun affronte les autres deux fois. Par exemple, 4 managers jouent 6 matchs (3 × 2) et 6 managers en jouent 10.'),h('li',{},'Jusqu\x27à la fin : les matchs s\x27enchaînent jusqu\x27à la fin de la saison régulière.')));
+    h('h2',{},'Victoire et classement'),h('ul',{},h('li',{},'Le plus gros total gagne.'),h('li',{},'Égalité : prolongation au banc, le meilleur remplaçant départage (+1).'),h('li',{},'Classement au nombre de victoires, puis à la différence de points.'),h('li',{},'Une ligue se joue de 4 à 20 managers.'),h('li',{},'Aller-retour : chacun affronte les autres deux fois. Par exemple, 4 managers jouent 6 matchs (3 × 2) et 6 managers en jouent 10.'),h('li',{},'Jusqu\x27à la fin : les matchs s\x27enchaînent jusqu\x27à la fin de la saison régulière.')));
   /* L'essentiel en un coup d'oeil : les chiffres clés du règlement, juste sous le titre */
-  const KEY=[[BUDGET+' M$','de salaires max'],[MIN_ROSTER+' à '+MAX_ROSTER,'joueurs par équipe'],['5','titulaires qui marquent'],['2','matchs par semaine'],['4 à 10','managers par ligue'],['60 %','des matchs avec un bonus']];
+  const KEY=[[BUDGET+' M$','de salaires max'],[MIN_ROSTER+' à '+MAX_ROSTER,'joueurs par équipe'],['5','titulaires qui marquent'],['2','matchs par semaine'],['4 à 20','managers par ligue'],['60 %','des matchs avec un bonus']];
   root.children[0].after(h('div',{class:'rl-key',role:'list','aria-label':'L\x27essentiel'},KEY.map(([v,l])=>h('div',{class:'rl-k',role:'listitem'},h('b',{class:'num'},v),h('span',{},l)))));
   return root}
 
@@ -2183,7 +2183,7 @@ function photoPicker(cur){let photo=cur||null;const wrap=h('div',{class:'art-pic
   file.addEventListener('change',async()=>{const f0=file.files?.[0];if(!f0)return;try{const r=await resizePhoto(f0);if(r){photo=r;draw()}}catch(e){toast('Image illisible, essaie un JPG ou un PNG')}file.value=''});
   draw();return{el:wrap,get:()=>photo}}
 function openCreateLeague(){leagueSheet('Créer une ligue',close=>{const nm=h('input',{maxLength:40,placeholder:'Ex. : La ligue du bureau'});const ph=photoPicker('preset:'+(1+Math.floor(Math.random()*5)));const fp=formatPicker(6,'ar');
-  return h('div',{class:'club-form'},h('p',{class:'small muted',style:'margin:8px 0 0'},'Tu seras le commissaire de cette ligue : tu choisis le nombre d\'équipes (4 à 10), le format et leurs noms, tu invites tes amis avec un lien et tu gères la ligue. Ta ligue actuelle ne change pas.'),
+  return h('div',{class:'club-form'},h('p',{class:'small muted',style:'margin:8px 0 0'},'Tu seras le commissaire de cette ligue : tu choisis le nombre d\'équipes (4 à 20), le format et leurs noms, tu invites tes amis avec un lien et tu gères la ligue. Ta ligue actuelle ne change pas.'),
     h('label',{},'Nom de la ligue',nm),h('div',{class:'lbl'},'Image de la ligue'),ph.el,fp.el,
     h('button',{type:'button',class:'pri',style:'margin-top:8px',onclick:async e=>{const name=nm.value.trim().slice(0,40);if(name.length<2)return toast('Donne un nom à ta ligue (2 caractères minimum)');
       e.currentTarget.disabled=true;try{const id=S.fs.collection('leagueIndex').doc().id;await S.fs.doc('leagueIndex/'+id).set({name,photo:ph.get(),...fp.get(),owner:S.uid,members:[S.uid],createdAt:Date.now()});toast('Ligue créée !');switchLeague(id)}
