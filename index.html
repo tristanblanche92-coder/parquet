@@ -149,6 +149,8 @@ dialog.sheet::backdrop{background:rgba(10,11,13,.6)}
 /* Règles : les mascottes intellos en filigrane derrière le texte (sans prendre de place entre les paragraphes) */
 .rules{position:relative;isolation:isolate}
 .rules>:not(.page-hero){max-width:780px}
+.rl-key{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 14px}.rl-k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.rl-k b{font:700 22px 'Space Grotesk',sans-serif;color:var(--acc);line-height:1.2}.rl-k span{font-size:13px;color:var(--mut);line-height:1.3}
+@media(min-width:1100px){.rl-key{grid-template-columns:repeat(6,1fr)}}
 .rules p,.rules li{font-size:16px;line-height:1.7}.rules ul{padding-left:22px;margin:0 0 6px}.rules li{margin:0 0 12px}.rules li::marker{color:var(--acc)}
 .rules h2{margin:34px 0 12px;padding-top:22px;border-top:1px solid var(--line);font-size:22px}.rules .scroll{margin:10px 0 16px}.rules table td{line-height:1.5}
 .club-cta{padding:0;overflow:hidden;border:1.5px solid var(--accline);background:linear-gradient(135deg,var(--acc2),var(--card) 70%)}
@@ -1885,8 +1887,9 @@ function vRules(){const T=(head,rows)=>h('div',{class:'scroll'},h('table',{},h('
     h('div',{class:'bgrid'},BONUS.map(b=>h('div',{class:'bcard',style:'cursor:default'},bonusIcon(b,44),h('span',{},h('strong',{},BN(b)),BONUS_FLAV[b]?h('em',{class:'bflav'},BONUS_FLAV[b]):'',h('small',{},BONUS_TXT[b]))))),
     h('p',{class:'small muted'},'Not in my house : Euro Step ou Wilt profitent à celui qui joue le Not in my house ; Pas comme eux, Donkey ou Coach Pingouin frappent celui qui les a posés. Deux Not in my house s\'annulent.'),
     h('h2',{},'Victoire et classement'),h('ul',{},h('li',{},'Le plus gros total gagne.'),h('li',{},'Égalité : prolongation au banc, le meilleur remplaçant départage (+1).'),h('li',{},'Classement au nombre de victoires, puis à la différence de points.'),h('li',{},'Ligue de 6 : 10 matchs en aller-retour, soit 5 semaines.')));
-  /* Première phrase (jusqu'au premier « . » ou « : ») en gras pour lire les règles en diagonale */
-  for(const el of root.querySelectorAll('li,.card>p:not(.small),.rules>p:not(.small)')){if(el.children.length)continue;const t=el.textContent,m=t.match(/^.*?[.:](?=\s|$)/);if(!m)continue;el.replaceChildren(h('strong',{},m[0]),t.slice(m[0].length))}
+  /* L'essentiel en un coup d'oeil : les chiffres clés du règlement, juste sous le titre */
+  const KEY=[[BUDGET+' M$','de salaires max'],[MIN_ROSTER+' à '+MAX_ROSTER,'joueurs par équipe'],['5','titulaires qui marquent'],['2','matchs par semaine'],[String(BONUS_N),'bonus sur la saison'],[String(NB_J),'journées']];
+  root.children[0].after(h('div',{class:'rl-key',role:'list','aria-label':'L\x27essentiel'},KEY.map(([v,l])=>h('div',{class:'rl-k',role:'listitem'},h('b',{class:'num'},v),h('span',{},l)))));
   return root}
 
 /* ---------- Commissaire ---------- */
