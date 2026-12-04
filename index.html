@@ -740,7 +740,7 @@ const BONUS_ICON={
  'Coach Thibs':SV('<rect x="9" y="7" width="26" height="36" rx="3" fill="var(--soft)"/><path d="M17 7V4.5h10V7"/><path d="M15 19h13l-3-3M29 28H16l3 3"/><path d="M6 42L42 8" stroke="var(--acc)" stroke-width="3.2"/><circle cx="39" cy="37" r="4" fill="currentColor" stroke="none"/><path d="M35 37h-4"/>'),
  'No no no':SV('<path d="M19 44h11c3 0 5-2.5 5-5.5V28c0-1.7-1.3-3-3-3s-3 1.3-3 3v-1.5c0-1.7-1.3-3-3-3s-3 1.3-3 3V8.5C23 6.6 21.7 5 20 5s-3 1.6-3 3.5V30l-2.5-3c-1.2-1.4-3.2-1.5-4.4-.3-1.1 1.1-1.1 2.9-.1 4.1L17 40c.6 2.4 1.4 4 2 4z" fill="var(--soft)"/><path d="M8.5 11c-2.6 2.6-2.6 7.4 0 10M4 8c-4.4 4.4-4.4 11.6 0 16M31.5 11c2.6 2.6 2.6 7.4 0 10M36 8c4.4 4.4 4.4 11.6 0 16" stroke="var(--acc)"/>')};
 /* Illustrations : seulement des personnages inventés (les portraits ressemblant à de vrais joueurs ont été retirés) */
-const BONUS_IMG={'Paul':'bonus/paul.webp'},BONUS_POS={};
+const BONUS_IMG={'Paul':'bonus/pas-comme-eux.svg?v=1','Euro Step':'bonus/euro-step.svg?v=1','Wilt Chamberlain':'bonus/wilt.svg?v=1','Donkey':'bonus/rachid.svg?v=1','Coach Thibs':'bonus/coach-pingouin.svg?v=1','No no no':'bonus/finger-wag.svg?v=1'},BONUS_POS={};
 function bonusIcon(b,size){const z=size||28;
   if(BONUS_IMG[b])return h('img',{class:'bimg',src:BONUS_IMG[b],alt:'',loading:'lazy',style:'width:'+z+'px;height:'+z+'px;border-radius:'+Math.max(6,Math.round(z/5))+'px'+(BONUS_POS[b]?';object-position:'+BONUS_POS[b]:'')});
   const s=h('span',{class:'bico',style:'width:'+z+'px;height:'+z+'px'});s.innerHTML=BONUS_ICON[b]||'';return s}

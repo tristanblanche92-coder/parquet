@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Bonus Euro Step : un joueur chauve, numéro 21, qui fait tourner le ballon sur un doigt de la main gauche">
+<defs>
+  <radialGradient id="eg" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#3A3E46"/><stop offset="1" stop-color="#1C1E22"/></radialGradient>
+  <radialGradient id="eb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#F59A55"/><stop offset="1" stop-color="#C2410C"/></radialGradient>
+  <clipPath id="ec"><circle cx="156" cy="40" r="22"/></clipPath>
+</defs>
+<rect width="200" height="200" fill="url(#eg)"/>
+<g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+  <!-- bras gauche levé (à droite de l'image) -->
+  <path d="M132 160Q164 136 156 80" fill="none" stroke-width="18"/>
+  <path d="M132 160Q164 136 156 80" fill="none" stroke="#F1C7A5" stroke-width="11"/>
+  <circle cx="156" cy="80" r="9" fill="#F1C7A5" stroke-width="4"/>
+  <path d="M156 74V62" stroke-width="9"/><path d="M156 74V62" stroke="#F1C7A5" stroke-width="4"/>
+  <!-- maillot 21 -->
+  <path d="M26 204Q30 158 62 148H116Q146 156 152 204Z" fill="#F6F4EF" stroke-width="5"/>
+  <path d="M74 148L88 164L102 148" fill="none" stroke-width="4"/>
+  <path d="M62 148Q56 170 58 204M116 148Q124 170 122 204" fill="none" stroke="#E8853D" stroke-width="4"/>
+  <text x="90" y="198" text-anchor="middle" font-family="'Arial Black','Space Grotesk',Arial,sans-serif" font-weight="900" font-size="30" fill="#14161A" stroke="none">21</text>
+  <!-- cou -->
+  <path d="M78 126L76 150H100L98 126Z" fill="#F1C7A5" stroke-width="4"/>
+  <!-- tête chauve, couronne de cheveux sur les côtés -->
+  <ellipse cx="54" cy="94" rx="7" ry="10" fill="#F1C7A5" stroke-width="4"/>
+  <ellipse cx="122" cy="94" rx="7" ry="10" fill="#F1C7A5" stroke-width="4"/>
+  <path d="M88 50C110 50 122 66 122 90C122 116 106 134 88 134C70 134 54 116 54 90C54 66 66 50 88 50Z" fill="#F1C7A5" stroke-width="5"/>
+  <path d="M56 98Q52 76 62 66Q60 82 64 98Z" fill="#5A3A22" stroke-width="3"/>
+  <path d="M120 98Q124 76 114 66Q116 82 112 98Z" fill="#5A3A22" stroke-width="3"/>
+  <ellipse cx="80" cy="62" rx="11" ry="5" transform="rotate(-12 80 62)" fill="#FFF" opacity=".55" stroke="none"/>
+  <!-- visage concentré -->
+  <path d="M68 82L80 80M96 80L108 82" fill="none" stroke-width="3.5"/>
+  <circle cx="75" cy="90" r="3.6" fill="#14161A" stroke="none"/><circle cx="101" cy="90" r="3.6" fill="#14161A" stroke="none"/>
+  <path d="M88 92L84 108L91 109" fill="none" stroke-width="3"/>
+  <path d="M60 106Q66 128 88 132Q110 128 116 106Q110 120 88 122Q66 120 60 106Z" fill="#B98F70" opacity=".5" stroke="none"/>
+  <path d="M77 116Q88 123 100 116" fill="none" stroke-width="3.5"/>
+  <!-- ballon qui tourne sur le doigt -->
+  <circle cx="156" cy="40" r="22" fill="url(#eb)" stroke-width="4"/>
+  <g clip-path="url(#ec)" fill="none" stroke-width="3"><path d="M156 16V64M132 40H180M142 22Q152 40 142 58M170 22Q160 40 170 58"/></g>
+  <path d="M147 28Q152 23 159 22" fill="none" stroke="#FFF" stroke-width="3" opacity=".45"/>
+  <path d="M124 30Q122 14 138 8M188 50Q190 66 174 72" fill="none" stroke="#E8853D" stroke-width="3.5"/>
+</g>
+</svg>

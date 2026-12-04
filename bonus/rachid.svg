@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Bonus Rachid : un basketteur souriant avec un bandeau et une dent cassée, derrière les barreaux d'une fenêtre">
+<defs>
+  <radialGradient id="rg" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#3A3E46"/><stop offset="1" stop-color="#1C1E22"/></radialGradient>
+  <linearGradient id="rw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A505A"/><stop offset="1" stop-color="#2C3037"/></linearGradient>
+  <linearGradient id="rbar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A929C"/><stop offset=".45" stop-color="#D3D8DE"/><stop offset="1" stop-color="#6B727C"/></linearGradient>
+  <clipPath id="rc"><rect x="28" y="26" width="144" height="152" rx="6"/></clipPath>
+</defs>
+<rect width="200" height="200" fill="url(#rg)"/>
+<!-- mur de briques -->
+<g stroke="#14161A" stroke-width="2" opacity=".35" fill="none"><path d="M0 14H200M0 190H200M14 0V14M60 0V14M106 0V14M152 0V14M36 190V200M84 190V200M132 190V200M180 190V200"/></g>
+<g clip-path="url(#rc)">
+  <rect x="28" y="26" width="144" height="152" fill="url(#rw)"/>
+  <g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+    <!-- épaules, maillot -->
+    <path d="M30 184Q36 150 100 146Q164 150 170 184Z" fill="#E8853D" stroke-width="5"/>
+    <path d="M84 147L100 162L116 147" fill="none" stroke-width="4"/>
+    <path d="M88 126L86 150H114L112 126Z" fill="#8A5A3C" stroke-width="4"/>
+    <!-- tête -->
+    <ellipse cx="56" cy="102" rx="7" ry="10" fill="#8A5A3C" stroke-width="4"/>
+    <ellipse cx="144" cy="102" rx="7" ry="10" fill="#8A5A3C" stroke-width="4"/>
+    <path d="M100 52C126 52 144 70 144 98C144 124 124 140 100 140C76 140 56 124 56 98C56 70 74 52 100 52Z" fill="#8A5A3C" stroke-width="5"/>
+    <path d="M58 86C58 64 76 50 100 50C124 50 142 64 142 86Q100 70 58 86Z" fill="#221C19" stroke-width="4"/>
+    <!-- bandeau -->
+    <path d="M57 84Q100 68 143 84L143 96Q100 80 57 96Z" fill="#F6F4EF" stroke-width="4"/>
+    <path d="M58 90Q100 74 142 90" fill="none" stroke="#E8853D" stroke-width="3"/>
+    <!-- yeux rieurs -->
+    <path d="M76 106Q83 99 90 106M110 106Q117 99 124 106" fill="none" stroke-width="4"/>
+    <path d="M97 108Q95 116 100 118Q105 116 103 108" fill="none" stroke-width="3"/>
+    <!-- grand sourire, une dent cassée -->
+    <path d="M74 122Q100 146 126 122Q100 130 74 122Z" fill="#14161A" stroke-width="3.5"/>
+    <path d="M79 123Q100 129 121 123L119 129Q100 134 81 129Z" fill="#FFF" stroke-width="1.5"/>
+    <path d="M104 126L106 132L111 126Z" fill="#14161A" stroke="none"/>
+    <ellipse cx="72" cy="116" rx="6" ry="3.5" fill="#B5745A" opacity=".55" stroke="none"/>
+    <ellipse cx="128" cy="116" rx="6" ry="3.5" fill="#B5745A" opacity=".55" stroke="none"/>
+  </g>
+</g>
+<!-- barreaux -->
+<g stroke="#14161A" stroke-width="3">
+  <rect x="38" y="26" width="9" height="152" fill="url(#rbar)"/>
+  <rect x="64" y="26" width="9" height="152" fill="url(#rbar)"/>
+  <rect x="127" y="26" width="9" height="152" fill="url(#rbar)"/>
+  <rect x="153" y="26" width="9" height="152" fill="url(#rbar)"/>
+  <rect x="28" y="58" width="144" height="7" fill="url(#rbar)"/>
+</g>
+<rect x="24" y="22" width="152" height="160" rx="8" fill="none" stroke="#14161A" stroke-width="10"/>
+<rect x="24" y="22" width="152" height="160" rx="8" fill="none" stroke="#6B727C" stroke-width="5"/>
+</svg>

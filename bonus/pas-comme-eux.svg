@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Bonus Pas comme eux : un alien dominant qui tient un cadenas">
+<defs>
+  <radialGradient id="pk" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#C3CAD2"/><stop offset="1" stop-color="#8E98A3"/></radialGradient>
+  <radialGradient id="pg" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#3A3E46"/><stop offset="1" stop-color="#1C1E22"/></radialGradient>
+  <linearGradient id="pl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD37A"/><stop offset="1" stop-color="#E09A1F"/></linearGradient>
+</defs>
+<rect width="200" height="200" fill="url(#pg)"/>
+<g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+  <!-- épaules et maillot -->
+  <path d="M18 204Q22 150 64 138H136Q178 150 182 204Z" fill="#E8853D" stroke-width="5"/>
+  <path d="M84 138L100 156L116 138" fill="none" stroke-width="4"/>
+  <!-- cou -->
+  <path d="M88 116L86 140H114L112 116Z" fill="#9EA7B1" stroke-width="4"/>
+  <!-- tête -->
+  <path d="M100 14C144 14 166 40 164 70C162 98 132 120 100 130C68 120 38 98 36 70C34 40 56 14 100 14Z" fill="url(#pk)" stroke-width="5"/>
+  <ellipse cx="72" cy="36" rx="16" ry="6" transform="rotate(-22 72 36)" fill="#FFF" opacity=".4" stroke="none"/>
+  <!-- regard dominant : yeux plissés, sourcils froncés -->
+  <path d="M48 66C60 60 82 64 92 78C78 86 58 82 48 66Z" fill="#14161A" stroke-width="3"/>
+  <path d="M152 66C140 60 118 64 108 78C122 86 142 82 152 66Z" fill="#14161A" stroke-width="3"/>
+  <circle cx="78" cy="73" r="3.5" fill="#FFF" stroke="none"/><circle cx="122" cy="73" r="3.5" fill="#FFF" stroke="none"/>
+  <path d="M46 52L90 66M154 52L110 66" fill="none" stroke-width="5"/>
+  <circle cx="96" cy="96" r="1.6" fill="#14161A"/><circle cx="104" cy="96" r="1.6" fill="#14161A"/>
+  <path d="M84 108Q100 114 118 102" fill="none" stroke-width="4"/>
+  <!-- cadenas tenu à deux mains -->
+  <path d="M84 152V136Q84 118 100 118Q116 118 116 136V152" fill="none" stroke-width="12"/>
+  <path d="M84 152V136Q84 118 100 118Q116 118 116 136V152" fill="none" stroke="#C9CED6" stroke-width="6"/>
+  <rect x="70" y="148" width="60" height="46" rx="9" fill="url(#pl)" stroke-width="5"/>
+  <circle cx="100" cy="166" r="6" fill="#14161A" stroke="none"/><path d="M100 168V182" stroke-width="5"/>
+  <ellipse cx="66" cy="172" rx="12" ry="15" fill="#9EA7B1" stroke-width="4"/>
+  <ellipse cx="134" cy="172" rx="12" ry="15" fill="#9EA7B1" stroke-width="4"/>
+  <path d="M60 166H70M60 174H70M130 166H140M130 174H140" stroke-width="2.5" opacity=".6"/>
+</g>
+</svg>
