@@ -1607,10 +1607,10 @@ function resLine(j,l,mvp){const st=S.jr[j]?.stats?.[l.p]||{},p=pl(l.p);const g=p
   const parts=l.r==='abs'?[]:E.breakdown(st);const base=parts.reduce((s,x)=>s+x[1],0);
   const chips=[...parts.map(([t,v],i)=>h('span',{class:'rc-chip'+(v<0?' neg':'')},h('b',{},SGN(v)),i===0&&/^[0-9]+ pts$/.test(t)?' pts':' ('+t+')')),
     ...(l.wilt?[h('span',{class:'rc-chip bon'},h('b',{},'×2'),' '+BN('Wilt Chamberlain')+' ('+SGN(l.paul!=null?l.paul/2:l.s/2)+')')]:[]),
-    ...(l.paul!=null?[h('span',{class:'rc-chip neg'},h('b',{},SGN(-l.paul)),' annulé par '+BN('Paul'))]:[])];
+    ...(l.paul!=null?[h('span',{class:'rc-chip neg'},h('b',{},SGN(-(l.paul-l.s))),' '+BN('Paul')+(l.s?' (÷ 2)':''))]:[])];
   const role=l.r==='tit'?null:h('span',{class:'tagx'+(l.r==='abs'?' bad':'')},ROLE[l.r]+(l.from?' · pour '+pname(l.from):''));
   const sub=[g?dLabel(g.d)+' · '+(g.home?'vs ':'@ ')+ab(g.opp):st.played===false||l.r==='abs'?'n\'a pas joué':'',l.why?'condition : '+l.why:''].filter(Boolean).join(' · ');
-  const val=l.paul!=null?0:l.s;
+  const val=l.s;
   return h('div',{class:'rc-line'+(l.r==='abs'?' abs':'')},p?avatar(p):null,
     h('div',{class:'rc-mid'},h('div',{class:'rc-nm'},h('strong',{},pname(l.p)),l.p===mvp?h('span',{class:'mvp-tag'},'MVP'):null,role),sub?h('div',{class:'small muted'},sub):null,chips.length?h('div',{class:'rc-chips'},...chips):l.r!=='abs'&&!base?h('div',{class:'small muted'},'Aucun point'):null),
     h('span',{class:'rc-pts num'+(val<0?' neg':'')},String(val)))}
@@ -1625,7 +1625,7 @@ function unusedLines(j,k,r){const used=new Set(r.lines.map(l=>l.p));const cp=S.j
       parts.length?h('div',{class:'rc-chips'},...parts.map(([t,v],i)=>h('span',{class:'rc-chip off'},h('b',{},SGN(v)),i===0&&/^[0-9]+ pts$/.test(t)?' pts':' ('+t+')'))):null),
       h('span',{class:'rc-pts num off'},sc==null?'–':String(sc)))}}).sort((a,b)=>(b.sc??-999)-(a.sc??-999));
   return[h('div',{class:'rc-sep'},'Non comptabilisés'),...rows.map(x=>x.el)]}
-function teamCard(j,k){const r=result(j,k);if(!r)return null;const sum=r.lines.reduce((s,l)=>s+(l.paul!=null?0:l.s),0),adj=r.total-sum;
+function teamCard(j,k){const r=result(j,k);if(!r)return null;const sum=r.lines.reduce((s,l)=>s+l.s,0),adj=r.total-sum;
   return h('div',{class:'card rc'},
     h('div',{class:'rc-head'},h('strong',{class:'rc-team'},teamJersey(k,26),tname(k),r.auto?h('span',{class:'tagx'},'compo auto'):null),h('span',{class:'rc-total num'},String(r.total))),
     h('div',{class:'rc-bonus'+(r.bonus?' on':'')},r.bonus?[bonusIcon(r.bonus,22),h('span',{},h('strong',{},'Bonus utilisé : '+BN(r.bonus)),h('span',{class:'small muted',style:'display:block'},BONUS_TXT[r.bonus]||''))]:[h('span',{class:'rc-nob','aria-hidden':'true'},'–'),h('span',{class:'muted'},'Aucun bonus utilisé')]),
@@ -1655,7 +1655,7 @@ function showMatchRecap(j){document.querySelector('dialog.reveal')?.remove();con
   body.append(h('div',{class:'mr-score'},sideEl(b,B,scB),h('span',{class:'mr-vs'},'–'),sideEl(a,A,scA)));
   const col=(k,R)=>{const box=h('div',{class:'mr-col'},h('div',{class:'rv-sec'},tname(k)));
     box.append(An(h('div',{class:'mr-bonus'+(R.bonus?' on':'')},R.bonus?[bonusIcon(R.bonus,20),h('span',{},'Bonus : '+BN(R.bonus))]:h('span',{class:'muted'},'Aucun bonus utilisé')),.25));
-    for(const l of R.lines){const v=l.paul!=null?0:l.s;box.append(An(h('div',{class:'mr-pl'+(l.r==='abs'?' abs':'')},h('span',{},pname(l.p).split(' ').slice(-1)[0],l.r!=='tit'?h('small',{},' '+(l.r==='abs'?'absent':l.r==='euro'?'Euro Step':'remplaçant')):null,l.wilt?h('small',{},' ×2'):null,l.p===mvp?h('span',{class:'mvp-tag'},'MVP'):null),h('b',{class:'num'},String(v))),.22))}
+    for(const l of R.lines){const v=l.s;box.append(An(h('div',{class:'mr-pl'+(l.r==='abs'?' abs':'')},h('span',{},pname(l.p).split(' ').slice(-1)[0],l.r!=='tit'?h('small',{},' '+(l.r==='abs'?'absent':l.r==='euro'?'Euro Step':'remplaçant')):null,l.wilt?h('small',{},' ×2'):null,l.p===mvp?h('span',{class:'mvp-tag'},'MVP'):null),h('b',{class:'num'},String(v))),.22))}
     return box};
   const t0=d;const cols=h('div',{class:'mr-cols'});body.append(cols);
   /* Les deux colonnes apparaissent ligne par ligne, en alternance */
@@ -1887,7 +1887,7 @@ function vRules(){const T=(head,rows)=>h('div',{class:'scroll'},h('table',{},h('
     h('p',{class:'small muted'},'Exemple : 28 points, 12 rebonds, 6 pertes = 28 + 2 − 3 = 27.'),
     h('h2',{},'Bonus de match'),h('p',{},'Chaque manager a des bonus pour 60 % des matchs de sa ligue, arrondi à l\x27inférieur, et un seul par match. Exemple : 6 matchs donnent 3 bonus, 10 matchs donnent 6 bonus.'+(myTeam()?' Dans ta ligue : '+bonusN()+' bonus pour '+NB_J+' matchs.':'')),
     h('div',{class:'bgrid'},BONUS.map(b=>h('div',{class:'bcard',style:'cursor:default'},bonusIcon(b,44),h('span',{},h('strong',{},BN(b)),BONUS_FLAV[b]?h('em',{class:'bflav'},BONUS_FLAV[b]):'',h('small',{},BONUS_TXT[b]))))),
-    h('p',{class:'small muted'},'Not in my house : Euro Step ou Wilt profitent à celui qui joue le Not in my house ; Pas comme eux, Donkey ou Coach Pingouin frappent celui qui les a posés. Deux Not in my house s\'annulent.'),
+    h('p',{class:'small muted'},'Finger wag : Euro Step ou Wilt profitent à celui qui joue le Finger wag ; Pas comme eux, Rachid ou Coach Pingouin frappent celui qui les a posés. Deux Finger wag s\'annulent.'),
     h('h2',{},'Victoire et classement'),h('ul',{},h('li',{},'Le plus gros total gagne.'),h('li',{},'Égalité : prolongation au banc, le meilleur remplaçant départage (+1).'),h('li',{},'Classement au nombre de victoires, puis à la différence de points.'),h('li',{},'Une ligue se joue de 4 à 20 managers.'),h('li',{},'Aller-retour : chacun affronte les autres deux fois. Par exemple, 4 managers jouent 6 matchs (3 × 2) et 6 managers en jouent 10.'),h('li',{},'Jusqu\x27à la fin : les matchs s\x27enchaînent jusqu\x27à la fin de la saison régulière.')));
   /* L'essentiel en un coup d'oeil : les chiffres clés du règlement, juste sous le titre */
   const KEY=[[BUDGET+' M$','de salaires max'],[MIN_ROSTER+' à '+MAX_ROSTER,'joueurs par équipe'],['5','titulaires qui marquent'],['2','matchs par semaine'],['4 à 20','managers par ligue'],['60 %','des matchs avec un bonus']];

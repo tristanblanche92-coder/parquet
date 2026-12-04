@@ -119,9 +119,9 @@ function createEngine(C) {
       else if (x === 'Coach Thibs') e[opp].thibs = true;
     };
     const a = A.bonus || '', b = B.bonus || '';
-    if (a === 'No no no' && b === 'No no no') notes.push("Double Not in my house : les effets s'annulent.");
-    else if (a === 'No no no' && b) { give(b, 'a', 'b', null); notes.push('Not in my house : le ' + bn(b) + ' adverse se retourne contre lui.'); }
-    else if (b === 'No no no' && a) { give(a, 'b', 'a', null); notes.push('Not in my house : le ' + bn(a) + ' adverse se retourne contre lui.'); }
+    if (a === 'No no no' && b === 'No no no') notes.push("Double " + bn('No no no') + " : les effets s'annulent.");
+    else if (a === 'No no no' && b) { give(b, 'a', 'b', null); notes.push(bn('No no no') + ' : le ' + bn(b) + ' adverse se retourne contre lui.'); }
+    else if (b === 'No no no' && a) { give(a, 'b', 'a', null); notes.push(bn('No no no') + ' : le ' + bn(a) + ' adverse se retourne contre lui.'); }
     else { if (a && a !== 'No no no') give(a, 'a', 'b', A.bp); if (b && b !== 'No no no') give(b, 'b', 'a', B.bp); }
     return { e, notes };
   }
@@ -153,7 +153,7 @@ function createEngine(C) {
       const rep = c.free ? best(benchOrder.filter((b) => !tact.has(b))) || best(benchOrder) : benchOrder.find(ok);
       if (rep) { used.add(rep); lines.push({ p: rep, r: 'auto', from: id, s: 0 }); } else lines.push({ p: id, r: 'abs', s: 0 });
     });
-    if (eff.thibs && (c.subs || []).length) notes.push('Coach Pingouin adverse : remplacements tactiques annulés.');
+    if (eff.thibs && (c.subs || []).length) notes.push(bn('Coach Thibs') + ' adverse : remplacements tactiques annulés.');
     else for (const s of (c.subs || []).slice(0, C.maxTacticalSubs)) {
       const i = lines.findIndex((l) => l.p === s.o && l.r === 'tit'); if (i < 0) continue;
       const v = num(/** @type {any} */ (stats[s.o] || {})[s.s]);
@@ -174,9 +174,9 @@ function createEngine(C) {
       if (!l) l = [...lines].sort((x, y) => y.s - x.s)[0];
       if (l) { l.s *= 2; l.wilt = true; }
     }
-    if (eff.paul) { const l = [...lines].filter((x) => x.r !== 'abs').sort((x, y) => y.s - x.s)[0]; if (l) { l.paul = l.s; l.s = 0; } }
+    if (eff.paul) { const l = [...lines].filter((x) => x.r !== 'abs').sort((x, y) => y.s - x.s)[0]; if (l) { l.paul = l.s; l.s = Math.floor(l.s / 2); } }
     let total = lines.reduce((s, l) => s + l.s, 0);
-    if (eff.donkey) { total -= C.donkeyMalus; notes.push('Donkey adverse : −' + C.donkeyMalus + '.'); }
+    if (eff.donkey) { total -= C.donkeyMalus; notes.push(bn('Donkey') + ' adverse : −' + C.donkeyMalus + '.'); }
     const benchScores = roster.filter((id) => !used.has(id)).map(sc).filter((v) => v != null);
     const benchBest = Math.max(0, .../** @type {number[]} */ (benchScores));
     return { lines, total, notes, benchBest, bonus: c.bonus || '', auto: !!c.auto };

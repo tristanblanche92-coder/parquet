@@ -23,7 +23,7 @@
  * @property {number} tripleDouble        Bonus triple-double
  * @property {{ minAttempts: number, maxPct: number, malus: number }} shooting  Malus adresse
  * @property {number} ejectionMalus       Malus exclusion
- * @property {number} donkeyMalus         Effet du bonus Donkey
+ * @property {number} donkeyMalus         Effet du bonus Donkey (affiché « Rachid »)
  * @property {number} tieBreakBonus       Point donné au vainqueur de la prolongation au banc
  * @property {number} tradeTolerance      Écart de salaires toléré dans un échange (0.1 = 10 %)
  * @property {number} maxSales            Joueurs revendables par équipe sur la saison
@@ -69,22 +69,22 @@ const PARQUET_CONFIG = Object.freeze({
   },
   bonus: ['Paul', 'Euro Step', 'Wilt Chamberlain', 'Donkey', 'Coach Thibs', 'No no no'],
   bonusText: {
-    'Paul': 'La performance du meilleur joueur adverse est annulée.',
+    'Paul': 'Le score du meilleur joueur adverse est divisé par 2.',
     'Euro Step': 'Un remplaçant choisi compte en plus des 5 titulaires.',
     'Wilt Chamberlain': "Le score d'un joueur choisi est doublé.",
-    'Donkey': "−10 points pour l'adversaire.",
+    'Donkey': "−10 points sur le score final de l'adversaire.",
     'Coach Thibs': "Annule les remplacements tactiques de l'adversaire.",
     'No no no': "Le bonus de l'adversaire se retourne contre lui.",
   },
   // Nom affiché (les clés internes restent inchangées pour ne pas casser les compos déjà enregistrées)
-  bonusName: { 'Paul': 'Pas comme eux', 'No no no': 'Not in my house', 'Wilt Chamberlain': 'Wilt', 'Coach Thibs': 'Coach Pingouin' },
+  bonusName: { 'Paul': 'Pas comme eux', 'No no no': 'Finger wag', 'Donkey': 'Rachid', 'Wilt Chamberlain': 'Wilt', 'Coach Thibs': 'Coach Pingouin' },
   bonusFlavor: {
-    'Paul': 'Un joueur « différent » rejoint ton équipe et vient la renforcer.',
+    'Paul': 'Un joueur « différent » vient renforcer ta défense (92 dans la maison).',
     'Euro Step': "Ton 6e homme réussit ses appuis décalés et s'ajoute à ton 5.",
     'Wilt Chamberlain': 'Un colosse débarque pour salir la feuille de stats.',
-    'Donkey': "Le joueur d'en face pète les plombs : exclusion !",
-    'Coach Thibs': "Le coach d'en face se transforme en pingouin et oublie de faire tourner son banc !",
-    'No no no': "Le géant d'en face agite le doigt : ce sera non.",
+    'Donkey': "Rachid a encore fait des siennes… C'est la faute technique de trop. Exclusion !",
+    'Coach Thibs': "Le coach d'en face se transforme en pingouin et n'a pas compris qu'il pouvait utiliser plus de 5 joueurs.",
+    'No no no': "55 ! C'est le nombre de fois que ton pivot a prononcé ces mots : « Not in my house ! »",
   },
   subStats: [['pts', 'points'], ['reb', 'rebonds'], ['ast', 'passes'], ['blk', 'contres'], ['stl', 'interceptions'], ['tp', 'paniers à 3 pts']],
   rounds: [

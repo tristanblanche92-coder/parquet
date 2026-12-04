@@ -107,7 +107,7 @@
     const m = E.match(A, B, stats, all);
     eq('Égalité 100–100 : le meilleur banc gagne la prolongation (+1)', [m.a.total, m.b.total], [101, 100]);
     const m2 = E.match({ ...A, compo: { ...A.compo, bonus: 'Paul' } }, B, stats, all);
-    eq('Paul annule le meilleur joueur adverse (100 → 80)', m2.b.total, 80);
+    eq('Paul divise par 2 le meilleur joueur adverse (100 → 90)', m2.b.total, 90);
     const m3 = E.match({ ...A, compo: { ...A.compo, bonus: 'Euro Step', bp: 'x6' } }, B, stats, all);
     eq('Euro Step : le remplaçant choisi compte en plus (100 + 15)', m3.a.total, 115);
   }
