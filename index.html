@@ -670,11 +670,48 @@ dialog.reveal::backdrop{background:rgba(10,11,13,.72)}
 dialog.sheet[open]{animation:sheetIn .34s cubic-bezier(.2,1,.3,1)}@keyframes sheetIn{from{opacity:0;transform:translateY(18px) scale(.97)}}
 :root.no-motion .rv{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}#app.pg-in,dialog.sheet[open]{animation:none}}
+/* ===== Barre orange : décor de l'univers de l'alien (étoiles, planète à anneau, lune, orbite, soucoupe qui passe) ===== */
+.topbar{position:relative;isolation:isolate;background:radial-gradient(120% 160% at 0% 0%,color-mix(in srgb,#fff 16%,var(--acc)) 0%,var(--acc) 45%,color-mix(in srgb,#000 14%,var(--acc)) 100%)}
+.topbar>:not(.tb-deco){position:relative;z-index:1}
+.tb-deco{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.tb-deco svg{position:absolute;display:block}
+.tb-planet{width:86px;height:58px;left:56%;top:50%;transform:translateY(-50%) rotate(-6deg);opacity:.9;animation:tbFloat 7s ease-in-out infinite}
+.tb-moon{width:30px;height:30px;left:40%;top:6px;animation:tbFloat 9s ease-in-out infinite reverse}
+.tb-orbit{left:28%;right:22%;width:auto;height:100%;top:0;opacity:.9}
+.tb-ufo{position:absolute;top:8px;left:-70px;width:44px;height:30px;animation:tbUfo 26s linear infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+.tb-ufo svg{position:static;width:100%;height:100%;animation:tbBob 1.6s ease-in-out infinite}
+.tb-star{position:absolute;width:10px;height:10px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:.75;animation:tbTwinkle 2.8s ease-in-out infinite}
+.tb-star.s1{left:24%;top:14%}.tb-star.s2{left:33%;top:64%;width:7px;height:7px;animation-delay:.7s}.tb-star.s3{left:48%;top:22%;width:8px;height:8px;animation-delay:1.4s}.tb-star.s4{left:70%;top:18%;animation-delay:.3s}.tb-star.s5{left:76%;top:66%;width:7px;height:7px;animation-delay:2s}.tb-star.s6{left:52%;top:72%;width:6px;height:6px;animation-delay:1s}.tb-star.s7{left:18%;top:70%;width:6px;height:6px;animation-delay:1.8s}
+.tb-dot{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.5}
+.tb-dot.d1{left:29%;top:40%}.tb-dot.d2{left:44%;top:56%}.tb-dot.d3{left:64%;top:80%}.tb-dot.d4{left:73%;top:42%}.tb-dot.d5{left:38%;top:20%}
+@keyframes tbTwinkle{0%,100%{opacity:.75;transform:scale(1) rotate(0)}50%{opacity:.2;transform:scale(.55) rotate(45deg)}}
+@keyframes tbFloat{0%,100%{margin-top:0}50%{margin-top:-4px}}
+@keyframes tbBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(3px) rotate(4deg)}}
+@keyframes tbUfo{0%{left:-70px;top:10px}45%{top:26px}100%{left:calc(100% + 70px);top:6px}}
+@media(max-width:640px){.tb-planet{left:auto;right:34%;width:64px;height:44px}.tb-moon,.tb-orbit,.tb-star.s1,.tb-star.s7,.tb-dot.d1{display:none}.tb-ufo{width:34px;height:24px;animation-duration:18s}}
+@media(prefers-reduced-motion:reduce){.tb-deco *{animation:none!important}.tb-ufo{left:62%}}
+:root.no-motion .tb-ufo{left:62%}
+@media(min-width:1100px){
+ body.has-side .topbar{top:10px;left:12px;right:12px;height:68px;border-radius:20px;box-shadow:0 10px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.25)}
+ body.has-side{padding-top:88px}
+ body.has-side .sidenav{top:90px;left:12px;bottom:12px;border:1px solid var(--line);border-radius:20px}
+ body.has-side{padding-left:256px}
+ body.has-side .topbar img.brand-mascot{height:58px;margin:0 -2px 0 -6px}
+ .tb-planet{width:112px;height:76px}.tb-star{width:12px;height:12px}.tb-ufo{width:52px;height:36px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="topbar"><div class="brand" id="brand-home" role="button" tabindex="0" aria-label="Parquet : mes ligues" title="Mes ligues"><img class="logo brand-mascot" src="mascotte.svg" alt="" width="40" height="58"><span>PARQUET</span></div><span class="top-r"><span id="who"></span><button type="button" id="menu-btn" class="menu-btn" aria-label="Menu et paramètres" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></span></header>
+  <header class="topbar"><div class="tb-deco" aria-hidden="true">
+    <svg class="tb-planet" viewBox="0 0 120 80"><defs><radialGradient id="tbpl" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFD9B8"/><stop offset=".55" stop-color="#F59A5B"/><stop offset="1" stop-color="#B9481A"/></radialGradient><clipPath id="tbpc"><circle cx="60" cy="40" r="22"/></clipPath></defs><ellipse cx="60" cy="44" rx="50" ry="11" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" transform="rotate(-14 60 44)"/><circle cx="60" cy="40" r="22" fill="url(#tbpl)"/><g clip-path="url(#tbpc)" fill="#8A3412" opacity=".35"><circle cx="52" cy="33" r="5"/><circle cx="70" cy="48" r="4"/><circle cx="66" cy="29" r="2.5"/></g><path d="M12 47a50 11 -14 0 0 96 -18" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" transform="rotate(-14 60 44) translate(0 4)"/></svg>
+    <svg class="tb-moon" viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="#fff" fill-opacity=".22"/><circle cx="15" cy="16" r="3" fill="#fff" fill-opacity=".18"/><circle cx="24" cy="25" r="2" fill="#fff" fill-opacity=".18"/></svg>
+    <svg class="tb-orbit" viewBox="0 0 400 80" preserveAspectRatio="none"><path d="M0 70 Q200 -20 400 60" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5" stroke-dasharray="3 7"/></svg>
+    <span class="tb-ufo"><svg viewBox="0 0 64 44"><path d="M22 26 L10 44 H54 L42 26z" fill="#B6F5C9" opacity=".28"/><ellipse cx="32" cy="12" rx="11" ry="10" fill="#CFF6FF" fill-opacity=".75" stroke="#14161A" stroke-width="2"/><ellipse cx="32" cy="22" rx="27" ry="8" fill="#D9DCE2" stroke="#14161A" stroke-width="2"/><ellipse cx="32" cy="19" rx="16" ry="3.5" fill="#A6ABB5"/><g fill="#7CF29A" stroke="#14161A" stroke-width="1.2"><circle cx="15" cy="23" r="2.3"/><circle cx="32" cy="26" r="2.3"/><circle cx="49" cy="23" r="2.3"/></g></svg></span>
+    <i class="tb-star s1"></i><i class="tb-star s2"></i><i class="tb-star s3"></i><i class="tb-star s4"></i><i class="tb-star s5"></i><i class="tb-star s6"></i><i class="tb-star s7"></i>
+    <i class="tb-dot d1"></i><i class="tb-dot d2"></i><i class="tb-dot d3"></i><i class="tb-dot d4"></i><i class="tb-dot d5"></i>
+  </div>
+  <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="Parquet : mes ligues" title="Mes ligues"><img class="logo brand-mascot" src="mascotte.svg" alt="" width="40" height="58"><span>PARQUET</span></div><span class="top-r"><span id="who"></span><button type="button" id="menu-btn" class="menu-btn" aria-label="Menu et paramètres" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></span></header>
   <div id="app"><p class="muted">Chargement de la ligue…</p></div>
 </div>
 <script src="config.js"></script>
