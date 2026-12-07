@@ -673,10 +673,7 @@ dialog.sheet[open]{animation:sheetIn .34s cubic-bezier(.2,1,.3,1)}@keyframes she
 :root.no-motion .rv{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}#app.pg-in,dialog.sheet[open]{animation:none}}
 /* ===== Barre orange : décor de l'univers de l'alien (étoiles, planète à anneau, lune, orbite, soucoupe qui passe) ===== */
-/* Barre orange : dégradé coucher de soleil doux, reflet en haut, liseré clair et ombre teintée (moins « bloc » qu'un orange plat) */
-.topbar{position:relative;isolation:isolate;
-  background:radial-gradient(70% 160% at 12% -20%,rgba(255,255,255,.28),transparent 60%),radial-gradient(60% 120% at 100% 120%,rgba(120,30,0,.28),transparent 65%),linear-gradient(120deg,color-mix(in srgb,#FFC08A 38%,var(--acc)) 0%,var(--acc) 48%,color-mix(in srgb,#8A2E0C 30%,var(--acc)) 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.12),0 10px 26px -10px color-mix(in srgb,var(--acc) 70%,transparent);border:1px solid rgba(255,255,255,.14)}
+.topbar{position:relative;isolation:isolate;background:radial-gradient(120% 160% at 0% 0%,color-mix(in srgb,#fff 16%,var(--acc)) 0%,var(--acc) 45%,color-mix(in srgb,#000 14%,var(--acc)) 100%)}
 .topbar>:not(.tb-deco){position:relative;z-index:1}
 .tb-deco{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
 .tb-deco svg{position:absolute;display:block}
@@ -685,11 +682,11 @@ dialog.sheet[open]{animation:sheetIn .34s cubic-bezier(.2,1,.3,1)}@keyframes she
 .tb-orbit{left:28%;right:22%;width:auto;height:100%;top:0;opacity:.9}
 .tb-ufo{position:absolute;top:8px;left:-70px;width:44px;height:30px;animation:tbUfo 26s linear infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
 .tb-ufo svg{position:static;width:100%;height:100%;animation:tbBob 1.6s ease-in-out infinite}
-.tb-star{position:absolute;width:10px;height:10px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:.6;animation:tbTwinkle 2.8s ease-in-out infinite}
+.tb-star{position:absolute;width:10px;height:10px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:.75;animation:tbTwinkle 2.8s ease-in-out infinite}
 .tb-star.s1{left:24%;top:14%}.tb-star.s2{left:33%;top:64%;width:7px;height:7px;animation-delay:.7s}.tb-star.s3{left:48%;top:22%;width:8px;height:8px;animation-delay:1.4s}.tb-star.s4{left:70%;top:18%;animation-delay:.3s}.tb-star.s5{left:76%;top:66%;width:7px;height:7px;animation-delay:2s}.tb-star.s6{left:52%;top:72%;width:6px;height:6px;animation-delay:1s}.tb-star.s7{left:18%;top:70%;width:6px;height:6px;animation-delay:1.8s}
 .tb-dot{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.5}
 .tb-dot.d1{left:29%;top:40%}.tb-dot.d2{left:44%;top:56%}.tb-dot.d3{left:64%;top:80%}.tb-dot.d4{left:73%;top:42%}.tb-dot.d5{left:38%;top:20%}
-@keyframes tbTwinkle{0%,100%{opacity:.6;transform:scale(1) rotate(0)}50%{opacity:.2;transform:scale(.55) rotate(45deg)}}
+@keyframes tbTwinkle{0%,100%{opacity:.75;transform:scale(1) rotate(0)}50%{opacity:.2;transform:scale(.55) rotate(45deg)}}
 @keyframes tbFloat{0%,100%{margin-top:0}50%{margin-top:-4px}}
 @keyframes tbBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(3px) rotate(4deg)}}
 @keyframes tbUfo{0%{left:-70px;top:10px}45%{top:26px}100%{left:calc(100% + 70px);top:6px}}
@@ -697,7 +694,7 @@ dialog.sheet[open]{animation:sheetIn .34s cubic-bezier(.2,1,.3,1)}@keyframes she
 @media(prefers-reduced-motion:reduce){.tb-deco *{animation:none!important}.tb-ufo{left:62%}}
 :root.no-motion .tb-ufo{left:62%}
 @media(min-width:1100px){
- body.has-side .topbar{top:10px;left:12px;right:12px;height:68px;border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.12),0 12px 30px -12px color-mix(in srgb,var(--acc) 75%,#000),0 2px 6px rgba(0,0,0,.12)}
+ body.has-side .topbar{top:10px;left:12px;right:12px;height:68px;border-radius:20px;box-shadow:0 10px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.25)}
  body.has-side{padding-top:88px}
  body.has-side .sidenav{top:90px;left:12px;bottom:12px;border:1px solid var(--line);border-radius:20px}
  body.has-side{padding-left:256px}
