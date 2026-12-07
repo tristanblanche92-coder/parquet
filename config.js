@@ -28,7 +28,7 @@
  * @property {number} tieBreakBonus       Point donné au vainqueur de la prolongation au banc
  * @property {number} tradeTolerance      Écart de salaires toléré dans un échange (0.2 = 20 %)
  * @property {number} [luxuryMax]         Dépassement du salary cap permis par un échange (M$) : l'équipe passe en luxury tax
- * @property {number} maxSales            Joueurs revendables par équipe sur la saison
+ * @property {number} [luxuryMalus]       Points retirés à chaque match d'une équipe en luxury tax
  * @property {{ coef: number, min: number, max: number, rookie: [dernierChoix: number, cote: number][] }} cote
  * @property {string[]} bonus             Noms des bonus
  * @property {Record<string, string>} bonusText
@@ -64,8 +64,7 @@ const PARQUET_CONFIG = Object.freeze({
   // Échanges : la masse salariale donnée et reçue doit être équivalente, écart max 10 % du plus gros des deux côtés
   tradeTolerance: 0.2,
   luxuryMax: 15,
-  // Ventes : nombre maximum de joueurs qu'une équipe peut revendre sur la saison (salaire rendu, joueur libre)
-  maxSales: 3,
+  luxuryMalus: 10,
   cote: {
     coef: 0.032, min: 1, max: 40,
     // Rookies : cote selon le rang à la draft (choix 1 à 4 : 12 M$, etc.) ; au-delà du dernier seuil : min

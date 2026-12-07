@@ -835,7 +835,7 @@ dialog.sheet[open]{animation:sheetIn .34s cubic-bezier(.2,1,.3,1)}@keyframes she
   <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="Parquet : mes ligues" title="Mes ligues"><img class="logo brand-mascot" src="mascotte.svg" alt="" width="40" height="58"><span>PARQUET</span></div><span class="top-r"><span id="who"></span><button type="button" id="menu-btn" class="menu-btn" aria-label="Menu et paramètres" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></span></header>
   <div id="app"><p class="muted">Chargement de la ligue…</p></div>
 </div>
-<script src="config.js?v=20261207"></script>
+<script src="config.js?v=20261207b"></script>
 <script src="firebase-config.js"></script>
 <script src="engine.js"></script>
 <script>
@@ -895,7 +895,7 @@ function h(tag,props,...kids){const e=document.createElement(tag);for(const[k,v]
   for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c instanceof Node?c:String(c))}return e}
 /* Notifications : d'après 21st.dev « Sonner Toast » — carte avec icône (succès / erreur / info), glisse depuis le bas, disparaît seule ou au toucher */
 function toast(t){clearTimeout(toastT);document.querySelector('.msg')?.remove();
-  const bad=/échec|impossible|pas le droit|dépass|déjà|passée|ne peut pas|choisis|indisponible|interrompu|trop|il te faut|enregistre d'abord/i.test(t),ok=!bad&&/enregistr|validé|envoy|accept|vendu|retir|bienvenue|mis à jour|terminé|attribué|calculée/i.test(t);
+  const bad=/échec|impossible|pas le droit|dépass|déjà|passée|ne peut pas|choisis|indisponible|interrompu|trop|il te faut|enregistre d'abord/i.test(t),ok=!bad&&/enregistr|validé|envoy|accept|vendu|coupé|retir|bienvenue|mis à jour|terminé|attribué|calculée/i.test(t);
   const m=h('div',{class:'msg '+(bad?'bad-t':ok?'ok-t':'info-t'),role:bad?'alert':'status',onclick:()=>m.remove()},h('span',{class:'msg-ico','aria-hidden':'true'},bad?'!':ok?'✓':'i'),h('span',{},t));
   document.body.append(m);toastT=setTimeout(()=>{m.classList.add('out');setTimeout(()=>m.remove(),250)},bad?4200:2800)}
 const clone=o=>JSON.parse(JSON.stringify(o??null));
@@ -1045,27 +1045,25 @@ const myTeam=()=>S.actAs||S.claims[S.uid]?.team||null;
 const myKey=()=>S.actAs?'demo-'+S.actAs:S.uid;
 const pl=id=>S.players.find(p=>p.id===id);
 const pname=id=>pl(id)?.name||'Joueur retiré';
-/* Ventes : chaque équipe peut revendre MAX_SALES joueurs par saison (claims.sales). Le joueur quitte l'effectif tout de suite (salaire remboursé) ;
+/* Joueurs coupés : chaque équipe peut couper autant de joueurs qu'elle veut (claims.sales). Le joueur quitte l'effectif tout de suite (salaire remboursé) ;
    la vue du commissaire le remet ensuite dans la liste des joueurs libres (seul le commissaire peut écrire les joueurs) */
-const MAX_SALES=C.maxSales??3;
 const salesOf=k=>{const c=claimOf(k);return Array.isArray(c?.sales)?c.sales:[]};
-const salesLeft=k=>Math.max(0,MAX_SALES-salesOf(k).length);
 const pendingSold=k=>new Set(salesOf(k).filter(s=>!s.done).map(s=>s.p));
 /* Échanges acceptés par les deux managers : effectifs mis à jour tout de suite à l'écran ; le commissaire automatique les inscrit ensuite en base sans validation manuelle */
 const ackedTrades=()=>S.trades.flatMap(t=>(t.list||[]).map(x=>({...x,doc:t.id,from:t.team}))).filter(x=>isAcked(x.id)&&x.give.every(id=>pl(id)?.owner===x.from)&&x.get.every(id=>pl(id)?.owner===x.to));
 const tradeMoves=()=>{const m=new Map();for(const x of ackedTrades()){for(const id of x.give)m.set(id,x.to);for(const id of x.get)m.set(id,x.from)}return m};
 const roster=k=>{const ps=pendingSold(k),mv=tradeMoves();return S.players.filter(p=>(mv.get(p.id)??p.owner)===k&&!ps.has(p.id)).sort((a,b)=>n(b.salary)-n(a.salary))};
-async function sellPlayer(k,p){const c=claimOf(k);if(salesLeft(k)<=0)return toast('Tu as déjà vendu '+MAX_SALES+' joueurs cette saison');if(p.owner!==k)return toast('Ce joueur n\'est plus dans ton équipe');
+async function sellPlayer(k,p){const c=claimOf(k);if(p.owner!==k)return toast('Ce joueur n\'est plus dans ton équipe');
   const id=c?c.id:(S.actAs?'demo-'+k:S.uid);const{id:_,...rest}=c||{team:k};
-  if(await save(db.doc('claims/'+id),{...rest,team:k,sales:[...salesOf(k),{p:p.id,s:n(p.salary),at:Date.now()}]},p.name+' vendu : '+n(p.salary)+' M$ récupérés'))render()}
-/* Côté commissaire : rend libres les joueurs vendus */
+  if(await save(db.doc('claims/'+id),{...rest,team:k,sales:[...salesOf(k),{p:p.id,s:n(p.salary),at:Date.now()}]},p.name+' coupé : '+n(p.salary)+' M$ récupérés'))render()}
+/* Côté commissaire : rend libres les joueurs coupés */
 let salesBusy=false;
 async function applySales(){if(salesBusy)return;salesBusy=true;try{for(const c of Object.values(S.claims)){const ss=Array.isArray(c.sales)?c.sales:[];if(!ss.some(s=>!s.done))continue;
   for(const s of ss){if(s.done)continue;const p=pl(s.p);if(p&&p.owner===c.team)await db.doc('players/'+p.id).set(pdoc(p,{owner:null,salary:0}));s.done=true}
   const{id:_,...rest}=c;await db.doc('claims/'+c.id).set({...rest,sales:ss})}}catch(e){}finally{salesBusy=false}}
 const payroll=k=>roster(k).reduce((s,p)=>s+n(p.salary),0);
 /* Luxury tax : un échange peut faire dépasser le salary cap de LUX_MAX M$ au plus ; l'équipe au-dessus du cap est en luxury tax */
-const LUX_MAX=C.luxuryMax??15,TRADE_CAP=BUDGET+LUX_MAX;
+const LUX_MAX=C.luxuryMax??15,TRADE_CAP=BUDGET+LUX_MAX;const LUX_MALUS=C.luxuryMalus??10;
 const inLux=k=>payroll(k)>BUDGET;
 const luxTag=()=>h('span',{class:'lux-tag',title:'Au-dessus du salary cap de '+BUDGET+' M$'},'Luxury tax');
 const cur=()=>Math.min(NB_J,Math.max(1,n(S.cfg?.journee)||1));
@@ -1139,6 +1137,8 @@ async function autoStats(){if(statsBusy||S.actAs||!S.jrOk||!S.composOk||!S.playe
 function computeJournee(j){const stats=S.jr[j]?.stats||{},res={},compos={};
   for(const[a,b]of sched(j)){if(!a||!b||!roster(a).length||!roster(b).length)continue;const A=compoFor(j,a),B=compoFor(j,b);compos[a]=A;compos[b]=B;
     const ids=k=>roster(k).map(p=>p.id);const m=E.match({roster:ids(a),compo:A},{roster:ids(b),compo:B},stats,catsOf);
+    /* Luxury tax : malus à chaque match tant que l'équipe dépasse le salary cap ; l'état est figé au premier calcul de la journée */
+    for(const[k,r]of[[a,m.a],[b,m.b]]){const old=S.jr[j]?.res?.[k];const lux=old?!!old.lux:inLux(k);if(lux){r.total-=LUX_MALUS;r.lux=true;r.notes.push('Luxury tax : −'+LUX_MALUS+'.')}}
     res[a]=m.a;res[b]=m.b}
   return{res,compos}}
 
@@ -1218,7 +1218,7 @@ function vSetup(){const root=!S.lid||S.lid==='parquet';const fp=formatPicker(S.l
 
 function pickTeam(){const live=Object.values(S.claims).filter(c=>!isDemo(c));const taken=new Set(live.filter(c=>!c.migrated).map(c=>c.team));
   const old=new Map(live.filter(c=>c.migrated).map(c=>[c.team,c]));
-  /* Reprendre son équipe de la version claude.ai : on recopie son profil (nom, photo, club, ventes…) sous son nouveau compte ; la vue du commissaire déplace ensuite offres et compos */
+  /* Reprendre son équipe de la version claude.ai : on recopie son profil (nom, photo, club, joueurs coupés…) sous son nouveau compte ; la vue du commissaire déplace ensuite offres et compos */
   const reclaim=t=>{const o=old.get(t.k);const{id,migrated,...rest}=o;save(db.doc('claims/'+S.uid),{...rest,team:t.k,from:id},'Bon retour, '+(o.club?.n||t.n)+' !')};
   return h('div',{},h('h1',{},'Qui es-tu ?'),h('p',{class:'muted'},old.size?'Tu jouais déjà sur l\'ancienne version ? Reprends ton équipe : tout est conservé.':'Choisis ton équipe une fois pour toutes.'),
     h('div',{class:'chips'},teams().map(t=>{const o=old.get(t.k);const nm=o?.club?.n||t.n;
@@ -1539,11 +1539,10 @@ function vMercato(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.o
     :bidsBoard(me,open));
   if(S.rounds.length)box.append(bidHistory(me));
   const lastR=S.rounds.find(r=>r.res?.[me]);if(lastR)box.append(h('div',{class:'row'},h('h2',{},'Résultat du dernier tour'),S.rounds[0]?h('button',{type:'button',class:'link',onclick:()=>showReveal(S.rounds[0])},'Revoir l\'animation'):null),roundRecap(lastR,me));
-  const sl=salesLeft(me);
-  const sellBtn=p=>{if(!sl)return null;const b=h('button',{type:'button',class:'link small',style:'min-height:32px',onclick:()=>{b.replaceWith(h('span',{class:'row small',style:'gap:6px;justify-content:flex-end'},h('span',{},'Vendre ? '+(sl-1)+' vente'+(sl-1>1?'s':'')+' restante'+(sl-1>1?'s':'')+' ensuite.'),h('button',{type:'button',class:'pri',style:'min-height:32px;padding:0 10px;font-size:13px',onclick:()=>sellPlayer(me,p)},'Oui, vendre'),h('button',{type:'button',class:'link small',onclick:render},'Annuler')))}},'Vendre');return b};
-  if(ro.length)box.append(h('h2',{},'Mon effectif'),h('p',{class:'small muted',style:'margin-top:-4px'},'Ventes cette saison : '+(MAX_SALES-sl)+' / '+MAX_SALES+'. Vendre un joueur te rend son salaire tout de suite, tu peux ensuite enchérir sur un joueur libre. Une vente est définitive.'),
+  const sellBtn=p=>{const b=h('button',{type:'button',class:'link small',style:'min-height:32px',onclick:()=>{b.replaceWith(h('span',{class:'row small',style:'gap:6px;justify-content:flex-end'},h('span',{},'Couper '+p.name+' ?'),h('button',{type:'button',class:'pri',style:'min-height:32px;padding:0 10px;font-size:13px',onclick:()=>sellPlayer(me,p)},'Oui, couper'),h('button',{type:'button',class:'link small',onclick:render},'Annuler')))}},'Couper');return b};
+  if(ro.length)box.append(h('h2',{},'Mon effectif'),h('p',{class:'small muted',style:'margin-top:-4px'},'Couper un joueur te rend son salaire tout de suite, tu peux ensuite enchérir sur un joueur libre. Un joueur coupé ne revient pas.'),
     h('div',{class:'card'},ro.map(p=>h('div',{class:'line',style:'align-items:center'},h('span',{},pbtn(p,h('span',{class:'small muted',style:'display:block'},posLabel(p)+(p.avg!=null?' · score moyen '+p.avg:''))),p.inj?h('div',{class:'small bad'},injLabel(p)):null),h('span',{style:'display:flex;flex-direction:column;align-items:flex-end'},h('span',{class:'num'},p.salary+' M$'),sellBtn(p))))));
-  const sold=salesOf(me);if(sold.length)box.append(h('p',{class:'small muted'},'Vendus : '+sold.map(s=>pname(s.p)+' ('+s.s+' M$'+(s.done?'':', remis sur le marché sous peu')+')').join(', ')+'.'));
+  const sold=salesOf(me);if(sold.length)box.append(h('p',{class:'small muted'},'Joueurs coupés : '+sold.map(s=>pname(s.p)+' ('+s.s+' M$'+(s.done?'':', remis sur le marché sous peu')+')').join(', ')+'.'));
   /* Pendant la saison (sb), les offres sont validées d'office : elles partent toutes à l'attribution de 8 h */
   function setOffers(o){setBidsOk(me,sb);return save(db.doc('bids/'+myKey()),{team:me,offers:o,validated:sb,at:Date.now()},o.length?(sb?'Offre enregistrée, réponse '+dueLabel(dueAt(o[o.length-1].t||Date.now())):'Offre enregistrée, pense à valider'):'Offres retirées')}
   /* Free agency terminée : pas d'offres, mais la liste des joueurs libres reste visible (cote, stats, tri) en lecture seule */
@@ -1595,7 +1594,7 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
     return h('div',{},h('h1',{},'Tactique'),h('div',{class:'card warn'},h('strong',{},'Les compos ouvrent quand tout le monde a terminé sa free agency.'),h('p',{class:'small',style:'margin:6px 0 0'},rt.length+' équipe(s) sur '+teams().length+' ont terminé : '+(teams().map(t=>tname(t.k)+(teamReady(t.k)?' ✓':roster(t.k).length<MIN_ROSTER?' ('+roster(t.k).length+'/'+MIN_ROSTER+' joueurs)':' (en cours)')).join(' · ')))),
       h('h2',{},'Mon effectif'),ro.length?h('div',{class:'card'},ro.map(p=>h('div',{class:'line',style:'align-items:center'},h('span',{},pbtn(p,h('span',{class:'small muted',style:'display:block'},posLabel(p)+(p.avg!=null?' · score moyen '+p.avg:'')))),h('span',{class:'num'},p.salary+' M$')))):h('p',{class:'muted'},'Aucun joueur pour l\'instant.'),
       h('button',{type:'button',class:'link',onclick:()=>go('mercato')},'Aller à la free agency'))}
-  /* Saison lancée mais effectif trop court (ventes, joueurs pas encore remplacés) : on dit simplement qu'il manque des joueurs, et quand arrivent les offres en cours */
+  /* Saison lancée mais effectif trop court (joueurs coupés, joueurs pas encore remplacés) : on dit simplement qu'il manque des joueurs, et quand arrivent les offres en cours */
   if(ro.length<MIN_ROSTER){const of=myBidDoc()?.offers||[];const due=of.length?Math.min(...of.map(o=>dueAt(n(o.t)))):0;
     return h('div',{},h('h1',{},'Tactique'),h('div',{class:'card warn'},h('strong',{},'Tu n\x27as pas le nombre de joueurs requis pour faire ta tactique.'),
         h('p',{class:'small',style:'margin:6px 0 0'},'Ton effectif compte '+ro.length+' joueur'+(ro.length>1?'s':'')+' sur les '+MIN_ROSTER+' minimum.'+(of.length?' '+(of.length>1?'Tes '+of.length+' offres seront tranchées':'Ton offre sera tranchée')+' '+dueLabel(due)+'.':' Fais une offre sur un joueur libre pour compléter ton effectif.')),
@@ -1727,7 +1726,7 @@ function tradeIssue(x){const rf=roster(x.from).map(p=>p.id),rt=roster(x.to).map(
     if(after>TRADE_CAP)return tname(k)+' dépasserait '+TRADE_CAP+' M$ ('+BUDGET+' M$ + '+LUX_MAX+' M$ de luxury tax)';
     if(roster(k).length-out.length+inn.length>MAX_ROSTER)return tname(k)+' dépasserait '+MAX_ROSTER+' joueurs'}
   return ''}
-const luxNote=x=>{const sal=salOf;return[[x.from,x.give,x.get],[x.to,x.get,x.give]].map(([k,out,inn])=>[k,payroll(k)-sal(out)+sal(inn)]).filter(([,a])=>a>BUDGET).map(([k,a])=>tname(k)+' passerait en luxury tax ('+a+' M$).').join(' ')};
+const luxNote=x=>{const sal=salOf;return[[x.from,x.give,x.get],[x.to,x.get,x.give]].map(([k,out,inn])=>[k,payroll(k)-sal(out)+sal(inn)]).filter(([,a])=>a>BUDGET).map(([k,a])=>tname(k)+' passerait en luxury tax ('+a+' M$) : −'+LUX_MALUS+' pts à chaque match.').join(' ')};
 function vTrades(){const me=myTeam();
   const box=h('div',{class:'tr-page'},h('h1',{},'Échanges'),
     h('div',{class:'tr-rules'},[['⇄','Salaires équivalents à ±'+TOL_PCT+' %'],['€','Jusqu\x27à '+TRADE_CAP+' M$ : au-delà de '+BUDGET+' M$, luxury tax'],['#',MIN_ROSTER+' joueurs minimum'],['✓','Échange conclu dès que les deux managers acceptent']].map(([i,t])=>h('span',{class:'tr-rule'},h('b',{'aria-hidden':'true'},i),t))));
@@ -1795,7 +1794,7 @@ function unusedLines(j,k,r){const used=new Set(r.lines.map(l=>l.p));const cp=S.j
   return[h('div',{class:'rc-sep'},'Non comptabilisés'),...rows.map(x=>x.el)]}
 function teamCard(j,k){const r=result(j,k);if(!r)return null;const sum=r.lines.reduce((s,l)=>s+l.s,0),adj=r.total-sum;
   return h('div',{class:'card rc'},
-    h('div',{class:'rc-head'},h('strong',{class:'rc-team'},teamJersey(k,26),tname(k),r.auto?h('span',{class:'tagx'},'compo auto'):null),h('span',{class:'rc-total num'},String(r.total))),
+    h('div',{class:'rc-head'},h('strong',{class:'rc-team'},teamJersey(k,26),tname(k),r.lux?luxTag():null,r.auto?h('span',{class:'tagx'},'compo auto'):null),h('span',{class:'rc-total num'},String(r.total))),
     h('div',{class:'rc-bonus'+(r.bonus?' on':'')},r.bonus?[bonusIcon(r.bonus,22),h('span',{},h('strong',{},'Bonus utilisé : '+BN(r.bonus)),h('span',{class:'small muted',style:'display:block'},BONUS_TXT[r.bonus]||''))]:[h('span',{class:'rc-nob','aria-hidden':'true'},'–'),h('span',{class:'muted'},'Aucun bonus utilisé')]),
     ...r.lines.map(l=>resLine(j,l,mvpOf(j,k))),
     adj||r.notes.length?h('div',{class:'rc-adj'},h('span',{},r.notes.join(' ')||'Ajustement'),adj?h('span',{class:'num'+(adj<0?' neg':'')},SGN(adj)):null):null,
@@ -2083,7 +2082,7 @@ function playersBoard(me){S.plCat=S.plCat||'pts';S.plMode=S.plMode||'avg';const 
 function vRules(){const T=(head,rows)=>h('div',{class:'scroll'},h('table',{},h('thead',{},h('tr',{},head.map(x=>h('th',{scope:'col'},x)))),h('tbody',{},rows.map(r=>h('tr',{},r.map(x=>h('td',{},x)))))));
   const root=h('div',{class:'rules'},pageHero('Règles du jeu','regles','Tout ce qu\x27il faut savoir, de la free agency aux bonus.'),
     h('div',{class:'card'},h('p',{style:'margin-top:0'},'Chaque manager compose une équipe de vrais joueurs de basket avec 165 M$ de salaires. Deux fois par semaine, les équipes s\'affrontent : le score d\'une équipe est la somme des performances réelles de ses 5 titulaires. Le meilleur bilan remporte la saison.'),h('p',{class:'small muted',style:'margin-bottom:0'},'Les valeurs sont des propositions de départ, à ajuster après ce test.')),
-    h('h2',{},'Free agency'),h('ul',{},h('li',{},'Plafond de 165 M$, 10 joueurs minimum et 17 joueurs maximum par équipe.'),h('li',{},'Un échange peut faire dépasser le plafond de '+LUX_MAX+' M$ au plus ('+TRADE_CAP+' M$) : son équipe passe alors en luxury tax. Un échange est conclu dès que les deux managers acceptent, sans validation du commissaire.'),h('li',{},'Tes offres ne comptent pour un tour que si tu cliques sur « Valider mes offres ». Tu peux les modifier jusqu\'à la clôture du tour.'),h('li',{},'Dès 10 joueurs, tu peux cliquer sur « Terminer ma free agency » : l\'argent restant est gardé pour recruter des agents libres pendant la saison. Les compos ouvrent quand toutes les équipes ont terminé.'),h('li',{},'La cote d\'un joueur est son prix plancher : 0,032 × (score moyen)², entre 1 et 40 M$. Le score moyen est calculé match par match avec le barème, sur la saison en cours. Moins de 5 matchs joués cette saison : on prend la saison passée.'),h('li',{},'Enchères à l\'aveugle : la plus grosse offre l\'emporte, à égalité la première envoyée. Les tours s\'enchaînent jusqu\'à 10 joueurs par équipe.'),h('li',{},'Un joueur n\'appartient qu\'à une équipe. En saison : échanges entre amis, joueur coupé remboursé.'),h('li',{},'Agents libres en saison : même principe d\x27enchère à l\x27aveugle, avec l\x27argent qu\x27il te reste (au moins la cote du joueur). Une offre faite un jour est tranchée le lendemain à 8 h, heure de Paris : la plus haute gagne, à égalité la première envoyée. Tu peux la modifier ou la retirer jusque-là.'),h('li',{},'Échanges : la somme des salaires donnés et celle des salaires reçus doivent être équivalentes, avec un écart de '+TOL_PCT+' % au maximum. Exemple : pour 20 M$ donnés, on peut recevoir entre '+String(Math.round(20*(1-TRADE_TOL)*10)/10).replace('.',',')+' et '+String(Math.round(20/(1-TRADE_TOL)*10)/10).replace('.',',')+' M$. Chaque équipe donne au moins un joueur.'),h('li',{},'Ventes : chaque équipe peut revendre '+MAX_SALES+' joueurs au maximum sur la saison. Le salaire du joueur vendu est rendu tout de suite, le joueur redevient libre et tu peux enchérir sur un autre joueur disponible. Une vente est définitive.')),
+    h('h2',{},'Free agency'),h('ul',{},h('li',{},'Plafond de 165 M$, 10 joueurs minimum et 17 joueurs maximum par équipe.'),h('li',{},'Un échange peut faire dépasser le plafond de '+LUX_MAX+' M$ au plus ('+TRADE_CAP+' M$) : son équipe passe alors en luxury tax et perd '+LUX_MALUS+' pts à chaque match tant qu\x27elle reste au-dessus de '+BUDGET+' M$. Un échange est conclu dès que les deux managers acceptent, sans validation du commissaire.'),h('li',{},'Tes offres ne comptent pour un tour que si tu cliques sur « Valider mes offres ». Tu peux les modifier jusqu\'à la clôture du tour.'),h('li',{},'Dès 10 joueurs, tu peux cliquer sur « Terminer ma free agency » : l\'argent restant est gardé pour recruter des agents libres pendant la saison. Les compos ouvrent quand toutes les équipes ont terminé.'),h('li',{},'La cote d\'un joueur est son prix plancher : 0,032 × (score moyen)², entre 1 et 40 M$. Le score moyen est calculé match par match avec le barème, sur la saison en cours. Moins de 5 matchs joués cette saison : on prend la saison passée.'),h('li',{},'Enchères à l\'aveugle : la plus grosse offre l\'emporte, à égalité la première envoyée. Les tours s\'enchaînent jusqu\'à 10 joueurs par équipe.'),h('li',{},'Un joueur n\'appartient qu\'à une équipe. En saison : échanges entre amis, joueur coupé remboursé.'),h('li',{},'Agents libres en saison : même principe d\x27enchère à l\x27aveugle, avec l\x27argent qu\x27il te reste (au moins la cote du joueur). Une offre faite un jour est tranchée le lendemain à 8 h, heure de Paris : la plus haute gagne, à égalité la première envoyée. Tu peux la modifier ou la retirer jusque-là.'),h('li',{},'Échanges : la somme des salaires donnés et celle des salaires reçus doivent être équivalentes, avec un écart de '+TOL_PCT+' % au maximum. Exemple : pour 20 M$ donnés, on peut recevoir entre '+String(Math.round(20*(1-TRADE_TOL)*10)/10).replace('.',',')+' et '+String(Math.round(20/(1-TRADE_TOL)*10)/10).replace('.',',')+' M$. Chaque équipe donne au moins un joueur.'),h('li',{},'Joueurs coupés : tu peux couper autant de joueurs que tu veux pendant la saison. Le salaire du joueur coupé est rendu tout de suite, le joueur redevient libre et tu peux enchérir sur un autre joueur disponible. Un joueur coupé ne revient pas.')),
     T(['Rookies : rang à la draft','Cote'],[['1 à 4','12 M$'],['5 à 10','7 M$'],['11 à 20','4 M$'],['21 à 30','2 M$'],['2nd tour, non draftés','1 M$']]),
     h('h2',{},'Calendrier'),h('p',{},'Journée impaire : matchs du lundi au mercredi. Journée paire : du jeudi au dimanche. Un seul match compte par joueur et par journée : tu choisis lequel, sinon c\'est le premier. La compo est figée au premier match de la fenêtre.'),
     h('h2',{},'Compo et remplacements'),h('ul',{},h('li',{},'5 titulaires : 2 arrières (PG/SG), 2 ailiers (SF/PF) et 1 pivot (C). Un joueur à double poste, par exemple arrière-ailier, peut occuper les deux cases. Un banc, sans ordre.'),h('li',{},'Titulaire absent : remplacé automatiquement par le remplaçant du même poste qui a le meilleur score.'),h('li',{},'Jusqu\'à 5 remplacements tactiques, au même poste : « si mon titulaire fait moins de 20 points, tel remplaçant entre ». Le remplaçant apporte son propre score.'),h('li',{},'Joueur blessé : sa cote baisse en proportion des semaines d\'absence prévues sur la saison. Absent toute la saison : 1 M$.')),
@@ -2218,7 +2217,7 @@ function showReveal(r){const me=myTeam();const x=r.res?.[me]||{won:[],lost:[]};l
     h('h3',{class:'good'},'Obtenus ('+x.won.length+')'),x.won.length?x.won.map(o=>h('div',{class:'line'},h('span',{},pname(o.p)),h('span',{class:'num'},o.a+' M$'))):h('p',{class:'small muted'},'Aucun.'),
     h('h3',{class:'bad'},'Manqués ('+x.lost.length+')'),x.lost.length?x.lost.map(o=>h('div',{class:'line'},h('span',{},pname(o.p),h('div',{class:'small muted'},(o.by?'Pris par '+tname(o.by)+' · ':'')+o.why)),h('span',{class:'num'},'ton offre '+o.a+' M$'))):h('p',{class:'small muted'},'Aucun.'))}
 /* Inscription en base des échanges conclus (deux acceptations) : faite par le commissaire automatique, sans validation manuelle.
-   Un échange accepté devenu impossible (joueur vendu entre-temps) est retiré. */
+   Un échange accepté devenu impossible (joueur coupé entre-temps) est retiré. */
 async function applyTrade(x){for(const id of x.give)await db.doc('players/'+id).set(pdoc(pl(id),{owner:x.to,salary:n(pl(id).salary)}));for(const id of x.get)await db.doc('players/'+id).set(pdoc(pl(id),{owner:x.from,salary:n(pl(id).salary)}))}
 let tradesBusy=false;
 async function autoTrades(){if(tradesBusy||S.actAs||!S.trades.length)return;const ok=new Set(ackedTrades().map(x=>x.id));
