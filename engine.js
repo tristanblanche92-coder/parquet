@@ -14,6 +14,7 @@
  * @property {number} [fgm] Tirs réussis
  * @property {number} [fga] Tirs tentés
  * @property {boolean} [ex] Exclu (6 fautes ou faute disqualifiante)
+ * @property {boolean} [cl] Clutch : a marqué les points de la victoire dans la dernière minute du match
  * @typedef {Object} Injury     @property {string} [s] Statut ESPN @property {string} [d] Date de retour AAAA-MM-JJ @property {string} [ty] Type
  * @typedef {Object} TacticalSub @property {string} o Titulaire @property {string} s Stat @property {number} v Seuil @property {string} i Remplaçant
  * @typedef {Object} Compo
@@ -52,6 +53,7 @@ function createEngine(C) {
     t -= tier(s('tov'), C.turnoverMalus);
     if (s('fga') >= C.shooting.minAttempts && s('fgm') / s('fga') < C.shooting.maxPct) t -= C.shooting.malus;
     if (st.ex) t -= C.ejectionMalus;
+    if (st.cl) t += num(C.clutch);
     return t;
   }
 
@@ -70,6 +72,7 @@ function createEngine(C) {
     add(s('tov') + ' pertes', -tier(s('tov'), C.turnoverMalus));
     if (s('fga') >= C.shooting.minAttempts && s('fgm') / s('fga') < C.shooting.maxPct) add('adresse ' + s('fgm') + '/' + s('fga'), -C.shooting.malus);
     if (st.ex) add('exclusion', -C.ejectionMalus);
+    if (st.cl) add('clutch', num(C.clutch));
     return out;
   }
 

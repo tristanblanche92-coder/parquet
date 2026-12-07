@@ -587,6 +587,9 @@ table.hist td,table.hist th{font-size:13px;padding:6px 5px}table.hist td:nth-chi
 .mvp-tag{display:inline-flex;align-items:center;padding:1px 6px;border-radius:6px;background:linear-gradient(135deg,#4ADE80,#16A34A);color:#052E16;font:800 10px/1.4 Inter,sans-serif;letter-spacing:.06em;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .mu-av .mvp-tag{position:absolute;left:-10px;top:-6px}
 .mr-pl .mvp-tag{margin-left:4px;vertical-align:middle}
+.clutch-tag{display:inline-flex;align-items:center;padding:1px 6px;border-radius:6px;background:linear-gradient(135deg,#A78BFA,#7C3AED);color:#fff;font:800 10px/1.4 Inter,sans-serif;letter-spacing:.06em;box-shadow:0 1px 4px rgba(0,0,0,.25),0 0 10px rgba(139,92,246,.45)}
+.mu-av .clutch-tag{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-size:9px;padding:0 5px;z-index:2}
+.mr-pl .clutch-tag,.rc-nm .clutch-tag{margin-left:4px;vertical-align:middle}
 .mu-brow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .mu-bbox{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px;border-radius:14px;border:1.5px dashed var(--line);text-align:center}
 .mu-bbox.on{border-style:solid;border-color:var(--accline);background:var(--acc2)}
@@ -1049,7 +1052,7 @@ function windowDone(dates,today){const last=dates[dates.length-1];if(!last||last
   return dates.every(d=>(S.season?.[d]||[]).every(g=>g.pv?.length&&g.ph?.length))}
 function seasonLines(dates){const g={};for(const d of dates)for(const x of S.season?.[d]||[])for(const r of[...(x.pv||[]),...(x.ph||[])]){
   const[id,,min,pts,reb,ast,stl,blk,fgm,fga,tp,tov,pf]=r;if(!(n(min)>0||n(pts)||n(reb)||n(ast)))continue;
-  (g[id]=g[id]||[]).push({date:d,st:{played:true,pts:n(pts),reb:n(reb),ast:n(ast),blk:n(blk),stl:n(stl),tp:n(tp),tov:n(tov),fgm:n(fgm),fga:n(fga),...(n(pf)>=6?{ex:true}:{})}})}
+  (g[id]=g[id]||[]).push({date:d,st:{played:true,pts:n(pts),reb:n(reb),ast:n(ast),blk:n(blk),stl:n(stl),tp:n(tp),tov:n(tov),fgm:n(fgm),fga:n(fga),...(n(pf)>=6?{ex:true}:{}),...(x.cl&&x.cl===id?{cl:true}:{})}})}
   for(const k in g)g[k].sort((a,b)=>a.date<b.date?-1:1);return g}
 async function autoStats(){if(statsBusy||S.actAs||!S.jrOk||!S.composOk||!S.players.length)return;const today=nyToday();
   const todo=[];for(let j=1;j<=NB_J;j++){if(S.jr[j]?.autoAt)continue;const dates=windowDates(j);if(dates.length&&dates[dates.length-1]<today)todo.push([j,dates])}
@@ -1204,7 +1207,7 @@ function openMatchup(j,a,b){document.querySelector('dialog.sheet')?.remove();con
     ord.forEach((id,i)=>{const p=pl(id);if(!p)return;const g=gamesFor(p,j),pick=g.find(x=>x.d===lu.choice?.[id])||g[0];const line=R?.lines?.find(x=>x.p===id);const pts=line?(line.paul!=null?line.paul:line.s):null;
       const[x,y]=MU_POS[i]||[30,50];const X=right?100-x/2:x/2;const[vx,vy]=MU_POSV[i]||[50,30];
       chips.push(h('button',{type:'button',class:'mu-chip'+(right?' home':' away')+(line?.r==='abs'?' abs':line?.from?' subd':''),style:'--x:'+X+'%;--y:'+y+'%;--vx:'+(right?100-vx:vx)+'%;--vy:'+(right?100-vy:vy)+'%','aria-label':p.name+', '+(SLOT_LBL[SLOTS[i]]||'')+(pts!=null?', '+pts+' points':''),onclick:()=>{d.close();openPlayer(id)}},
-        h('span',{class:'mu-av'},avatar(p),pts!=null?h('b',{class:'mu-pts num'},String(pts)):null,id===mvp?h('span',{class:'mvp-tag',title:'Meilleur joueur du match'},'MVP'):null),h('span',{class:'mu-nm'},p.name.split(' ').slice(-1)[0]),h('span',{class:'mu-g'},line?.from?'↺ pour '+pname(line.from).split(' ').slice(-1)[0]:line?.r==='abs'?'absent':pick?dLabel(pick.d).split(' ').slice(0,2).join(' ')+' · '+(pick.home?'vs ':'@ ')+ab(pick.opp):'pas de match')))})}
+        h('span',{class:'mu-av'},avatar(p),pts!=null?h('b',{class:'mu-pts num'},String(pts)):null,id===mvp?h('span',{class:'mvp-tag',title:'Meilleur joueur du match'},'MVP'):null,isCl(j,id)?h('span',{class:'clutch-tag',title:'Clutch : a marqué les points de la victoire dans la dernière minute (+10)'},'CLUTCH'):null),h('span',{class:'mu-nm'},p.name.split(' ').slice(-1)[0]),h('span',{class:'mu-g'},line?.from?'↺ pour '+pname(line.from).split(' ').slice(-1)[0]:line?.r==='abs'?'absent':pick?dLabel(pick.d).split(' ').slice(0,2).join(' ')+' · '+(pick.home?'vs ':'@ ')+ab(pick.opp):'pas de match')))})}
   const court=h('div',{class:'mu-court',style:courtStyle(ctOf(a))},h('div',{class:'mu-lines','aria-hidden':'true',innerHTML:courtSvgFull(false)+courtSvgFull(true)}),ctLogoEl(ctOf(a)?.l,'mid'),h('span',{class:'mu-half l','aria-hidden':'true'},abbrOf(b)),h('span',{class:'mu-half r','aria-hidden':'true'},abbrOf(a)),...chips,...missing);
   /* Récap des tactiques : remplacements des deux équipes ; le bonus adverse reste caché jusqu'au résultat */
   const me0=myTeam(),SL=Object.fromEntries(SUBSTAT);
@@ -1653,6 +1656,8 @@ function vTrades(){const me=myTeam();const box=h('div',{},h('h1',{},'Échanges')
 /* ---------- Résultats & classement ---------- */
 /* Détail d'un résultat (le même partout : onglet Journées, fiche du match, animation) : bonus utilisé ou non, puis chaque joueur avec le détail de ses points */
 const ROLE={tit:'',auto:'remplace un absent',tact:'remplacement tactique',euro:'Euro Step',abs:'absent, personne pour le remplacer'};
+/* Clutch : le joueur a marqué les points de la victoire dans la dernière minute de son match réel (+10, voir tools/fill-clutch.pl) */
+const isCl=(j,id)=>!!S.jr[j]?.stats?.[id]?.cl;
 const SGN=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
 /* MVP : le joueur qui a le plus gros score réel (sans bonus) parmi ceux qui ont compté dans les deux équipes */
 function mvpOf(j,k){const p=sched(j).find(x=>x.includes(k));if(!p)return null;const st=S.jr[j]?.stats||{};let best=null,bs=-1e9;for(const t of p){for(const l of result(j,t)?.lines||[]){if(l.r==='abs')continue;const v=E.score(st[l.p]);if(v>bs){bs=v;best=l.p}}}return best}
@@ -1665,7 +1670,7 @@ function resLine(j,l,mvp){const st=S.jr[j]?.stats?.[l.p]||{},p=pl(l.p);const g=p
   const sub=[g?dLabel(g.d)+' · '+(g.home?'vs ':'@ ')+ab(g.opp):st.played===false||l.r==='abs'?'n\'a pas joué':'',l.why?'condition : '+l.why:''].filter(Boolean).join(' · ');
   const val=l.s;
   return h('div',{class:'rc-line'+(l.r==='abs'?' abs':'')},p?avatar(p):null,
-    h('div',{class:'rc-mid'},h('div',{class:'rc-nm'},h('strong',{},pname(l.p)),l.p===mvp?h('span',{class:'mvp-tag'},'MVP'):null,role),sub?h('div',{class:'small muted'},sub):null,chips.length?h('div',{class:'rc-chips'},...chips):l.r!=='abs'&&!base?h('div',{class:'small muted'},'Aucun point'):null),
+    h('div',{class:'rc-mid'},h('div',{class:'rc-nm'},h('strong',{},pname(l.p)),l.p===mvp?h('span',{class:'mvp-tag'},'MVP'):null,isCl(j,l.p)?h('span',{class:'clutch-tag'},'CLUTCH'):null,role),sub?h('div',{class:'small muted'},sub):null,chips.length?h('div',{class:'rc-chips'},...chips):l.r!=='abs'&&!base?h('div',{class:'small muted'},'Aucun point'):null),
     h('span',{class:'rc-pts num'+(val<0?' neg':'')},String(val)))}
 /* Joueurs de l'effectif qui ne comptent pas pour ce match (remplacés, banc) : leur score est affiché en gris pour comparer */
 function unusedLines(j,k,r){const used=new Set(r.lines.map(l=>l.p));const cp=S.jr[j]?.compos?.[k];const from=new Set(r.lines.map(l=>l.from).filter(Boolean));
@@ -1708,7 +1713,7 @@ function showMatchRecap(j){document.querySelector('dialog.reveal')?.remove();con
   body.append(h('div',{class:'mr-score'},sideEl(b,B,scB),h('span',{class:'mr-vs'},'–'),sideEl(a,A,scA)));
   const col=(k,R)=>{const box=h('div',{class:'mr-col'},h('div',{class:'rv-sec'},tname(k)));
     box.append(An(h('div',{class:'mr-bonus'+(R.bonus?' on':'')},R.bonus?[bonusIcon(R.bonus,20),h('span',{},'Bonus : '+BN(R.bonus))]:h('span',{class:'muted'},'Aucun bonus utilisé')),.25));
-    for(const l of R.lines){const v=l.s;box.append(An(h('div',{class:'mr-pl'+(l.r==='abs'?' abs':'')},h('span',{},pname(l.p).split(' ').slice(-1)[0],l.r!=='tit'?h('small',{},' '+(l.r==='abs'?'absent':l.r==='euro'?'Euro Step':'remplaçant')):null,l.wilt?h('small',{},' ×2'):null,l.p===mvp?h('span',{class:'mvp-tag'},'MVP'):null),h('b',{class:'num'},String(v))),.22))}
+    for(const l of R.lines){const v=l.s;box.append(An(h('div',{class:'mr-pl'+(l.r==='abs'?' abs':'')},h('span',{},pname(l.p).split(' ').slice(-1)[0],l.r!=='tit'?h('small',{},' '+(l.r==='abs'?'absent':l.r==='euro'?'Euro Step':'remplaçant')):null,l.wilt?h('small',{},' ×2'):null,l.p===mvp?h('span',{class:'mvp-tag'},'MVP'):null,isCl(j,l.p)?h('span',{class:'clutch-tag'},'CLUTCH'):null),h('b',{class:'num'},String(v)))),.22))}
     return box};
   const t0=d;const cols=h('div',{class:'mr-cols'});body.append(cols);
   /* Les deux colonnes apparaissent ligne par ligne, en alternance */
@@ -1971,9 +1976,10 @@ function vRules(){const T=(head,rows)=>h('div',{class:'scroll'},h('table',{},h('
     h('h2',{},'Calendrier'),h('p',{},'Journée impaire : matchs du lundi au mercredi. Journée paire : du jeudi au dimanche. Un seul match compte par joueur et par journée : tu choisis lequel, sinon c\'est le premier. La compo est figée au premier match de la fenêtre.'),
     h('h2',{},'Compo et remplacements'),h('ul',{},h('li',{},'5 titulaires : 2 arrières (PG/SG), 2 ailiers (SF/PF) et 1 pivot (C). Un joueur à double poste, par exemple arrière-ailier, peut occuper les deux cases. Un banc, sans ordre.'),h('li',{},'Titulaire absent : remplacé automatiquement par le remplaçant du même poste qui a le meilleur score.'),h('li',{},'Jusqu\'à 5 remplacements tactiques, au même poste : « si mon titulaire fait moins de 20 points, tel remplaçant entre ». Le remplaçant apporte son propre score.'),h('li',{},'Joueur blessé : sa cote baisse en proportion des semaines d\'absence prévues sur la saison. Absent toute la saison : 1 M$.')),
     h('h2',{},'Barème'),h('p',{},'Score = points marqués + bonus de paliers − malus. Seul le palier le plus haut compte.'),
-    T(['Stat','Paliers'],[['Rebonds','10 → +2 · 15 → +4 · 20 → +6 · 25 → +8 · 30 → +15'],['Passes','10 → +3 · 15 → +6 · 20 → +10 · 25 → +15 · 30 → +20'],['Contres','3 → +2 · 5 → +6 · 10 → +12'],['Interceptions','3 → +2 · 5 → +6 · 8 → +10'],['Paniers à 3 pts','5 → +2 · 8 → +5 · 10 → +10'],['Triple-double','+5']]),
+    T(['Stat','Paliers'],[['Rebonds','10 → +2 · 15 → +4 · 20 → +6 · 25 → +8 · 30 → +15'],['Passes','10 → +3 · 15 → +6 · 20 → +10 · 25 → +15 · 30 → +20'],['Contres','3 → +2 · 5 → +6 · 10 → +12'],['Interceptions','3 → +2 · 5 → +6 · 8 → +10'],['Paniers à 3 pts','5 → +2 · 8 → +5 · 10 → +10'],['Triple-double','+5'],['Clutch','+10']]),
     T(['Malus','Points'],[['5 pertes de balle ou plus','−3'],['8 pertes de balle ou plus','−10'],['Moins de 35 % au tir (12 tirs ou plus)','−5'],['Exclu','−10']]),
     h('p',{class:'small muted'},'Exemple : 28 points, 12 rebonds, 6 pertes = 28 + 2 − 3 = 27.'),
+    h('p',{},h('span',{class:'clutch-tag'},'CLUTCH'),' Le joueur qui marque les points de la victoire gagne +10 : le panier ou le lancer franc qui donne à son équipe une avance qu'elle ne perd plus, s'il arrive dans la dernière minute du match (ou de la dernière prolongation). Exemple : à 108-108 et 10 secondes de la fin, il marque à 2 points et son équipe gagne 110-108. Si un coéquipier ajoute ensuite des lancers francs, le bonus reste à celui qui a donné l'avance.'),
     h('h2',{},'Bonus de match'),h('p',{},'Chaque manager a des bonus pour 60 % des matchs de sa ligue, arrondi à l\x27inférieur, et un seul par match. Exemple : 6 matchs donnent 3 bonus, 10 matchs donnent 6 bonus.'+(myTeam()?' Dans ta ligue : '+bonusN()+' bonus pour '+NB_J+' matchs.':'')),
     h('div',{class:'bgrid'},BONUS.map(b=>h('div',{class:'bcard',style:'cursor:default'},bonusIcon(b,44),h('span',{},h('strong',{},BN(b)),BONUS_FLAV[b]?h('em',{class:'bflav'},BONUS_FLAV[b]):'',h('small',{},BONUS_TXT[b]))))),
     h('p',{class:'small muted'},'Finger wag : Euro Step ou Wilt profitent à celui qui joue le Finger wag ; Pas comme eux, Rachid ou Coach Pingouin frappent celui qui les a posés. Deux Finger wag s\'annulent.'),

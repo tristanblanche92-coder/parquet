@@ -28,6 +28,8 @@
   eq('Exactement 35 % : pas de malus (7/20)', E.score({ pts: 16, fgm: 7, fga: 20 }), 16);
   eq('8 pertes = −10 (pas de cumul avec −3)', E.score({ pts: 20, tov: 8 }), 10);
   eq('Exclusion = −10', E.score({ pts: 20, ex: true }), 10);
+  eq('Clutch = +10', E.score({ pts: 20, cl: true }), 30);
+  eq('Détail : clutch', E.breakdown({ pts: 2, cl: true }), [['2 pts', 2], ['clutch', 10]]);
   eq('Dončić 17 nov. : 36 pts, 7 reb, 7 pd, 5 pertes, 13/34 = 33', E.score({ pts: 36, reb: 7, ast: 7, tov: 5, fgm: 13, fga: 34 }), 33);
 
   // ---------- Cotes ----------

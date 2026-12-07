@@ -21,6 +21,7 @@
  * @property {{ reb: Paliers, ast: Paliers, blk: Paliers, stl: Paliers, tp: Paliers }} tiers  Bonus par paliers (seul le plus haut compte)
  * @property {Paliers} turnoverMalus      Malus pertes de balle
  * @property {number} tripleDouble        Bonus triple-double
+ * @property {number} clutch              Bonus clutch : points de la victoire marqués dans la dernière minute
  * @property {{ minAttempts: number, maxPct: number, malus: number }} shooting  Malus adresse
  * @property {number} ejectionMalus       Malus exclusion
  * @property {number} donkeyMalus         Effet du bonus Donkey (affiché « Rachid »)
@@ -54,6 +55,7 @@ const PARQUET_CONFIG = Object.freeze({
   },
   turnoverMalus: [[5, 3], [8, 10]],
   tripleDouble: 5,
+  clutch: 10,
   shooting: { minAttempts: 12, maxPct: 0.35, malus: 5 },
   ejectionMalus: 10,
   donkeyMalus: 10,
