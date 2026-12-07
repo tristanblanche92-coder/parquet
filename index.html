@@ -229,9 +229,12 @@ h1{color:var(--ink)}h2{color:var(--acc)}
 .board .bside.won.play .swish{display:block}
 .swish svg{width:100%;height:100%;overflow:visible;animation:swIn 2.6s ease-out both}
 @keyframes swIn{0%{opacity:0;transform:scale(.7)}10%{opacity:1;transform:scale(1)}84%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}
-.swish .fl{transform-box:fill-box;transform-origin:50% 100%;animation:flIn .4s ease-out var(--d) both,flFl .22s ease-in-out calc(var(--d) + .4s) 8 alternate}
-@keyframes flIn{0%{transform:scaleY(0);opacity:0}30%{opacity:1}100%{transform:scaleY(1);opacity:1}}
-@keyframes flFl{from{transform:scale(1,1)}to{transform:scale(.82,1.07)}}
+.swish .fl{transform-box:fill-box;transform-origin:50% 100%;animation:flIn .35s cubic-bezier(.2,.9,.3,1.2) var(--d) both,flFl .15s ease-in-out calc(var(--d) + .35s) 10 alternate,flOut .45s ease-in 1.95s forwards}
+@keyframes flIn{0%{transform:scaleY(0);opacity:0}25%{opacity:1}60%{transform:scaleY(1.12)}100%{transform:scaleY(1);opacity:1}}
+@keyframes flFl{from{transform:scale(1,1)}to{transform:scale(.88,1.06)}}
+@keyframes flOut{to{transform:scale(.6,1.15);opacity:0}}
+.swish .flb{animation:flB 2.3s ease-out .12s both}
+@keyframes flB{0%{opacity:0}12%{opacity:1}80%{opacity:.85}100%{opacity:0}}
 .swish .ball{animation:swBall 1.1s cubic-bezier(.45,.05,.55,.95) .35s both}
 @keyframes swBall{0%{transform:translate(98px,64px);opacity:0}10%{transform:translate(90px,32px);opacity:1}28%{transform:translate(76px,10px)}44%{transform:translate(61px,10px)}56%{transform:translate(52px,30px)}66%{transform:translate(50px,48px)}82%{transform:translate(50px,74px);opacity:1}100%{transform:translate(50px,104px);opacity:0}}
 .swish .spin{animation:swSpin 1.1s linear .35s both}
@@ -1857,9 +1860,21 @@ addEventListener('keydown',e=>{if(S.tab!=='resultats'||!S.resStep||e.altKey||e.c
    Tout est coupé si « Animations » est désactivé dans les paramètres ou si l'appareil demande moins d'animations */
 const fxOK=()=>!document.documentElement.classList.contains('no-motion')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Panier du vainqueur : ballon en swish, 3 flammes fines qui s'allument par le bas derrière le panier, confettis */
-const SWISH_FL='M0 0C-6 -3 -6 -12 -3 -20C-1 -27 -2 -34 0 -52C3 -38 6 -30 5 -20C7 -12 6 -3 0 0Z',SWISH_CORE='M0 0C-3 -2 -3 -8 -1 -14C0 -18 0 -22 0 -30C2 -22 3 -16 3 -12C4 -6 3 -2 0 0Z';
-const SWISH_SVG='<svg viewBox="0 0 100 110"><defs><linearGradient id="swFlG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFE36B"/><stop offset=".45" stop-color="#FF8A1F"/><stop offset="1" stop-color="#E8361B"/></linearGradient></defs>'
-  +[[16,58,.85,'.15s'],[84,58,.85,'.3s'],[50,48,1.3,'.22s']].map(([x,y,s,d])=>'<g transform="translate('+x+' '+y+') scale('+s+')"><g class="fl" style="--d:'+d+'"><path d="'+SWISH_FL+'" fill="url(#swFlG)" stroke="#14161A" stroke-width="1.2" stroke-linejoin="round"/><path d="'+SWISH_CORE+'" fill="#FFF6C2"/></g></g>').join('')
+/* Flammes façon « pyro » de salle (jets de flamme des temps morts) : 3 jets qui partent d'une même buse sous le panier,
+   ceux des côtés inclinés à 60° (soit 30° de la verticale), celui du milieu à 90°. Trois couches (enveloppe rouge-orangé,
+   cœur jaune, âme blanche) + un filtre de turbulence qui fait onduler les bords et un halo lumineux */
+const SWISH_FL=['M0 0C-3 -8 -7 -20 -8 -36C-9 -52 -6 -62 -9 -74C-6 -71 -5 -80 -2 -86C-1 -92 0 -96 0 -100C2 -92 4 -86 6 -82C5 -76 8 -70 9 -64C10 -50 8 -36 7 -24C6 -14 3 -6 0 0Z','M0 0C-2 -7 -5 -18 -5 -32C-5 -46 -3 -58 0 -72C2 -60 5 -46 5 -32C5 -18 2 -7 0 0Z','M0 0C-1.5 -5 -3 -12 -2.6 -22C-2.2 -32 -1 -40 0 -48C1 -40 2.4 -32 2.6 -22C3 -12 1.5 -5 0 0Z'];
+const SWISH_SVG='<svg viewBox="0 0 100 110"><defs>'
+  +'<linearGradient id="swF0" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFC23A"/><stop offset=".35" stop-color="#FF7A12"/><stop offset=".72" stop-color="#E5370E"/><stop offset="1" stop-color="#9E1208" stop-opacity="0"/></linearGradient>'
+  +'<linearGradient id="swF1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFF4B0"/><stop offset=".55" stop-color="#FFB82E"/><stop offset="1" stop-color="#FF7A12" stop-opacity="0"/></linearGradient>'
+  +'<linearGradient id="swF2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFF3B0" stop-opacity="0"/></linearGradient>'
+  +'<radialGradient id="swFB"><stop offset="0" stop-color="#FFE9A0"/><stop offset=".5" stop-color="#FF9A2A" stop-opacity=".6"/><stop offset="1" stop-color="#FF6A00" stop-opacity="0"/></radialGradient>'
+  +'<filter id="swFx" x="-60%" y="-30%" width="220%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.06 0.13" numOctaves="2" seed="4" result="n"><animate attributeName="baseFrequency" values="0.06 0.13;0.08 0.17;0.05 0.11;0.06 0.13" dur=".7s" repeatCount="indefinite"/></feTurbulence>'
+  +'<feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="1.8" result="g"/><feGaussianBlur in="d" stdDeviation=".4" result="s"/><feMerge><feMergeNode in="g"/><feMergeNode in="s"/></feMerge></filter></defs>'
+  +'<ellipse class="flb" cx="50" cy="99" rx="22" ry="9" fill="url(#swFB)"/><g filter="url(#swFx)">'
+  +[[-30,86,'.12s'],[30,86,'.12s'],[0,104,'.18s']].map(([a,L,d])=>'<g transform="translate(50 99) rotate('+a+')"><g class="fl" style="--d:'+d+'"><g transform="scale(.85 '+(L/100)+')">'
+    +SWISH_FL.map((p,i)=>'<path d="'+p+'" fill="url(#swF'+i+')"/>').join('')+'</g></g></g>').join('')
+  +'</g><path d="M44.5 105L46.5 99.5H53.5L55.5 105Z" fill="#14161A"/><rect x="46" y="98" width="8" height="2.2" rx="1" fill="#3A3D44"/>'
   +'<rect x="24" y="12" width="52" height="34" rx="3" fill="#F7F4EE" stroke="#14161A" stroke-width="2"/><rect x="40" y="28" width="20" height="14" fill="none" stroke="#14161A" stroke-width="1.6"/><path d="M50 46V51" stroke="#14161A" stroke-width="2.4"/>'
   +'<path d="M35 52A15 4 0 0 1 65 52" fill="none" stroke="#14161A" stroke-width="3.6"/><path d="M35 52A15 4 0 0 1 65 52" fill="none" stroke="#E2401F" stroke-width="2"/>'
   +'<g class="ball"><g class="spin"><circle r="7.5" fill="#F08A2C" stroke="#14161A" stroke-width="1.6"/><path d="M-7.5 0H7.5M0 -7.5V7.5M-5.3 -5.3C-2.5 -2 -2.5 2 -5.3 5.3M5.3 -5.3C2.5 -2 2.5 2 5.3 5.3" fill="none" stroke="#14161A" stroke-width="1.1"/></g></g>'
@@ -1868,11 +1883,11 @@ const SWISH_SVG='<svg viewBox="0 0 100 110"><defs><linearGradient id="swFlG" x1=
 const SWISH_COL=['#FFD23F','#FFFFFF','#3DD6C4','#FF5E7E','#7C5CFF','#FFE36B'];
 function playSwish(bd){if(!fxOK()||!bd?.isConnected)return;const sd=bd.querySelector('.bside.won');if(!sd||sd.classList.contains('play'))return;
   let w=sd.querySelector('.swish');if(!w){w=h('span',{class:'swish','aria-hidden':'true'});sd.prepend(w)}
-  w.innerHTML=SWISH_SVG;for(let i=0;i<26;i++){const c=h('i',{class:'cf'});const a=-Math.PI*(.04+.92*Math.random());const d=36+Math.random()*58;
+  w.innerHTML=SWISH_SVG.replace(/swF/g,'swF'+(++swishN)+'_');for(let i=0;i<26;i++){const c=h('i',{class:'cf'});const a=-Math.PI*(.04+.92*Math.random());const d=36+Math.random()*58;
     c.style.cssText='background:'+SWISH_COL[i%SWISH_COL.length]+';--x:calc(-50% + '+(Math.cos(a)*d).toFixed(1)+'px);--y:calc(-50% + '+(Math.sin(a)*d).toFixed(1)+'px);--r:'+(Math.random()*720-360|0)+'deg;animation-delay:'+(1.02+Math.random()*.12).toFixed(2)+'s';w.append(c)}
   sd.classList.add('play');setTimeout(()=>{sd.classList.remove('play');w.replaceChildren()},2700)}
 /* À l'ouverture d'un onglet (ou d'une autre journée), chaque carte gagnante joue l'animation une fois */
-let swishTab=null;const swishSeen=new Set(),swishT={};
+let swishN=0,swishTab=null;const swishSeen=new Set(),swishT={};
 function swishOnOpen(bk){if(swishTab!==S.tab){swishTab=S.tab;swishSeen.clear()}if(swishSeen.has(bk))return;clearTimeout(swishT[bk]);
   swishT[bk]=setTimeout(()=>{const el=[...document.querySelectorAll('.board')].find(b=>b.dataset.bk===bk);if(el){swishSeen.add(bk);playSwish(el)}},500)}
 const FX_ORDER=['accueil','recap','detail','compo','echanges','mercato','classement','resultats','saison','regles','admin'];
