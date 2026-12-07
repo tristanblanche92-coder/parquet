@@ -697,8 +697,6 @@ dialog.reveal::backdrop{background:rgba(10,11,13,.72)}
  .cl-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}.cl-grid>div>h2:first-child{margin-top:0}
  .cp-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start}.cp-col>h2:first-child{margin-top:8px}
  .cp-col:first-child{position:sticky;top:14px}
-.pl-val .pl-alt{display:block;margin-top:2px;font-size:11px;opacity:.7}.lb-name .lb-avg{color:var(--acc);opacity:.95}
-.fa-cote{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05;min-width:58px;padding:6px 10px;border-radius:12px;background:var(--accsoft,rgba(255,140,50,.12));border:1px solid var(--accline,rgba(255,140,50,.35))}.fa-cote b{font-size:20px}.fa-cote small{font-size:11px;opacity:.75}
  .fa-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px;align-items:start}.fa-grid:has(>.fa-side:empty){grid-template-columns:1fr}.fa-main>h2:first-child,.fa-side>h2:first-child{margin-top:8px}
  .mp-page .hub-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
  body.has-side .topbar{position:fixed;top:0;left:0;right:0;height:72px;margin:0;border-radius:0;padding:0 28px 0 22px;z-index:7;flex-wrap:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.18)}
@@ -707,6 +705,66 @@ dialog.reveal::backdrop{background:rgba(10,11,13,.72)}
  body.has-side .wrap{padding-top:22px}
  dialog.sheet{width:min(780px,90vw)}
 }
+.pl-val .pl-alt{display:block;margin-top:2px;font-size:11px;opacity:.7}.lb-name .lb-avg{color:var(--acc);opacity:.95}
+.fa-cote{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05;min-width:58px;padding:6px 10px;border-radius:12px;background:var(--accsoft,rgba(255,140,50,.12));border:1px solid var(--accline,rgba(255,140,50,.35))}.fa-cote b{font-size:20px}.fa-cote small{font-size:11px;opacity:.75}
+.fa-tools{display:flex;flex-direction:column;gap:10px;padding:12px;margin:0 0 8px}
+.fa-search{position:relative;display:block;margin:0}
+.fa-search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.55;pointer-events:none}
+.fa-search input{width:100%;min-height:46px;padding:0 14px 0 42px;border-radius:999px;font-size:15px}
+.fa-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fa-row2{justify-content:space-between}
+.fa-chips{display:flex;flex-wrap:wrap;gap:6px}
+.fa-chip{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font:600 13px/1 Inter,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.fa-chip:hover{border-color:var(--accline)}
+.fa-chip.on{background:var(--acc);border-color:var(--acc);color:var(--accink,#fff)}
+.fa-toggle .fa-dot{width:26px;height:15px;border-radius:999px;background:var(--line);position:relative;transition:background .15s}
+.fa-toggle .fa-dot::after{content:'';position:absolute;left:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#fff;transition:transform .15s}
+.fa-toggle.on{background:transparent;color:inherit;border-color:var(--accline)}
+.fa-toggle.on .fa-dot{background:var(--acc)}.fa-toggle.on .fa-dot::after{transform:translateX(11px)}
+label.fa-sort{display:inline-flex;flex-direction:row;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:600}
+.fa-sort span{opacity:.7}
+label.fa-sort select{min-height:36px;width:auto;margin:0;padding:0 32px 0 12px;border-radius:999px;font-size:13px;font-weight:600}
+.fa-count{margin:4px 2px 6px}
+.tr-rules{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 18px}
+.tr-rule{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;border:1px solid var(--line);font-size:13px}
+.tr-rule b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--acc);color:var(--accink,#fff);font-size:12px}
+.tr-card{padding:14px}
+.tr-deal{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:start}
+.tr-swap{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--accink,#fff);font-weight:800;font-size:16px;align-self:center}
+.tr-side{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tr-team{display:flex;align-items:center;gap:8px;padding-bottom:6px;margin-bottom:2px;border-bottom:1px solid var(--line)}
+.tr-team strong{display:block;font-size:14px;line-height:1.2}.tr-team small,.tr-pl-n small{display:block;font-size:12px;opacity:.65}
+.tr-pl{display:flex;align-items:center;gap:8px;min-width:0}
+.tr-pl .av,.tr-row .av{width:32px;height:32px;flex:none}
+.tr-pl-n{flex:1;min-width:0}.tr-pl-n strong{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-sal{font-weight:700;font-size:13px;white-space:nowrap}
+.tr-none{margin:4px 0}
+.tr-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.tr-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.tr-badge.ok{background:rgba(34,197,94,.14);color:#22C55E}.tr-badge.ko{background:rgba(239,68,68,.14);color:#EF4444}
+.tr-st{display:inline-flex;align-items:center;gap:12px}
+.tr-build{padding:16px}
+.tr-step{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-weight:700}
+.tr-step b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--accink,#fff);font-size:12px}
+.tr-teams{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:8px;scrollbar-width:thin}
+.tr-tchip{display:flex;align-items:center;gap:8px;flex:none;padding:6px 12px 6px 6px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;text-align:left}
+.tr-tchip strong{display:block;font-size:13px}.tr-tchip small{display:block;font-size:11px;opacity:.65}
+.tr-tchip.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset;background:var(--accsoft,rgba(255,140,50,.1))}
+.tr-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.tr-cols{grid-template-columns:1fr}.tr-deal{grid-template-columns:1fr}.tr-deal>.tr-swap{justify-self:center;transform:rotate(90deg)}}
+.tr-col h3{margin:0 0 8px;font-size:14px;opacity:.8}
+.tr-row{display:flex;align-items:center;gap:8px;width:100%;padding:7px 10px 7px 7px;margin-bottom:6px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
+.tr-row:hover{border-color:var(--accline)}
+.tr-row.on{border-color:var(--acc);background:var(--accsoft,rgba(255,140,50,.1))}
+.tr-check{width:20px;height:20px;flex:none;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center}
+.tr-row.on .tr-check{background:var(--acc);border-color:var(--acc)}
+.tr-row.on .tr-check::after{content:'';width:9px;height:5px;border:solid var(--accink,#fff);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.tr-sum{margin-top:14px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.tr-tot{display:flex;align-items:center;gap:12px}
+.tr-tot small{display:block;font-size:11px;opacity:.65}.tr-tot b{font-size:18px}
+.tr-tot .tr-swap{width:26px;height:26px;font-size:13px}
+.tr-msg{flex:1;min-width:180px;margin:0}
+.tr-sum .pri{margin-left:auto}
 /* ===== Animations ===== */
 #app.pg-in{animation:pgIn .42s cubic-bezier(.2,.8,.2,1)}
 @keyframes pgIn{from{opacity:0;transform:translateX(var(--pg-dx,0)) scale(.995)}to{opacity:1;transform:none}}
@@ -1487,18 +1545,20 @@ function vMercato(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.o
     sb?null:val?h('div',{class:'row',style:'margin-top:10px;padding-top:10px;border-top:1px solid var(--line)'},h('strong',{class:'good small'},'✓ '+(open?'Offres validées':'Demandes validées')+', en attente du tour'),h('button',{type:'button',class:'link',onclick:()=>{const{id:_,...rest}=bd;setBidsOk(me,false);save(db.doc('bids/'+myKey()),{...rest,validated:false},'Tu peux modifier tes offres')}},'Modifier'))
       :h('button',{type:'button',class:'pri',style:'width:100%;margin-top:10px',onclick:()=>{const{id:_,...rest}=bd;setBidsOk(me,true);save(db.doc('bids/'+myKey()),{...rest,validated:true,at:Date.now()},open?'Offres validées':'Demandes validées')}},open?'Valider mes offres':'Valider mes demandes'),
     h('p',{class:'small muted',style:'margin:8px 0 0'},sb?'Tes offres sont envoyées telles quelles à l\x27attribution de 8 h : modifie-les ou retire-les avant si tu changes d\x27avis.':val?'':'Tes offres ne comptent pour le tour que si tu les valides.')));
-  const q=h('input',{type:'search',placeholder:'Nom du joueur…'}),list=h('div',{});
+  const q=h('input',{type:'search',placeholder:'Chercher un joueur ou une équipe (ex. LAL)…','aria-label':'Chercher un joueur'}),list=h('div',{}),cnt=h('p',{class:'fa-count small muted'});
   const fold=x=>(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
   /* Tri et filtres : stat de tri, poste, blessés */
   const SORTS=[['cote','Cote (la plus haute)',p=>p.cote],['avg','Score moyen',p=>p.avg],['pts','Points',p=>p.stats?.pts],['reb','Rebonds',p=>p.stats?.reb],['ast','Passes',p=>p.stats?.ast],['stl','Interceptions',p=>p.stats?.stl],['blk','Contres',p=>p.stats?.blk],['fgp','% au tir',p=>(p.stats?.g>=5?p.stats?.fgp:null)],['tpp','% à 3 points',p=>(p.stats?.g>=5?p.stats?.tpp:null)],['tov','Pertes de balle (les moins)',p=>p.stats?.tov,true],['min','Minutes jouées',p=>p.stats?.min],['cheap','Cote (la plus basse)',p=>p.cote,true]];
   S.mf=S.mf||{sort:'cote',pos:'',inj:false};
+  /* Barre d'outils : recherche avec loupe, postes en pastilles, tri en menu compact, absents en interrupteur */
   const sortSel=h('select',{'aria-label':'Trier par'},SORTS.map(([k,l])=>h('option',{value:k,selected:S.mf.sort===k},l)));
-  const posSel=h('select',{'aria-label':'Poste'},[['','Tous les postes'],['G','Arrières'],['F','Ailiers'],['C','Pivots']].map(([k,l])=>h('option',{value:k,selected:S.mf.pos===k},l)));
-  const injCb=h('input',{type:'checkbox',checked:S.mf.inj});
-  const onF=()=>{S.mf={sort:sortSel.value,pos:posSel.value,inj:injCb.checked};S.ml=50;draw()};[sortSel,posSel].forEach(x=>x.addEventListener('change',onF));injCb.addEventListener('change',onF);
+  const POS=[['','Tous'],['G','Arrières'],['F','Ailiers'],['C','Pivots']];
+  const posChips=h('div',{class:'fa-chips',role:'radiogroup','aria-label':'Poste'},POS.map(([k,l])=>h('button',{type:'button',class:'fa-chip'+(S.mf.pos===k?' on':''),role:'radio','aria-checked':String(S.mf.pos===k),onclick:e=>{S.mf.pos=k;for(const b of posChips.children){const on=b===e.currentTarget;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on))}onF()}},l)));
+  const injBtn=h('button',{type:'button',class:'fa-chip fa-toggle'+(S.mf.inj?' on':''),'aria-pressed':String(!!S.mf.inj),onclick:()=>{S.mf.inj=!S.mf.inj;injBtn.classList.toggle('on',S.mf.inj);injBtn.setAttribute('aria-pressed',String(S.mf.inj));onF()}},h('span',{class:'fa-dot','aria-hidden':'true'}),'Masquer les absents');
+  const onF=()=>{S.mf={sort:sortSel.value,pos:S.mf.pos,inj:!!S.mf.inj};S.ml=50;draw()};sortSel.addEventListener('change',onF);
   const draw=()=>{const s=fold(q.value.trim());const sd=SORTS.find(x=>x[0]===S.mf.sort)||SORTS[0];const key=sd[2],asc=!!sd[3];
     const all=S.players.filter(p=>!p.owner&&!offers.some(o=>o.p===p.id)&&(!s||fold(p.name).includes(s)||fold(p.nba)===s)&&(!S.mf.pos||(p.cats||'').includes(S.mf.pos))&&(!S.mf.inj||!p.inj||p.inj.s!=='Out'))
-      .sort((a,b)=>{const x=key(a),y=key(b);if(x==null&&y==null)return a.name>b.name?1:-1;if(x==null)return 1;if(y==null)return -1;return (asc?x-y:y-x)||n(b.cote)-n(a.cote)});const free=all.slice(0,S.ml||50);
+      .sort((a,b)=>{const x=key(a),y=key(b);if(x==null&&y==null)return a.name>b.name?1:-1;if(x==null)return 1;if(y==null)return -1;return (asc?x-y:y-x)||n(b.cote)-n(a.cote)});const free=all.slice(0,S.ml||50);cnt.textContent=all.length+' joueur'+(all.length>1?'s':'')+' libre'+(all.length>1?'s':'')+(s||S.mf.pos||S.mf.inj?' avec ces filtres':'');
     list.replaceChildren(...(free.length?[...free.map(p=>{if(done)return h('div',{class:'card row'},h('div',{style:'flex:1'},pbtn(p),pinfo(p)),h('span',{class:'fa-cote'},h('b',{class:'num'},String(p.cote)),h('small',{},'M$')));const inp=h('input',{type:'number',min:p.cote,value:p.cote,disabled:!open,'aria-label':'Offre pour '+p.name});
       return h('div',{class:'card row'},h('div',{style:'flex:1'},pbtn(p),pinfo(p)),h('div',{style:'width:84px'},inp),
         h('button',{type:'button',class:'pri',onclick:()=>{const v=open?n(inp.value):n(p.cote);if(ro.length+offers.length>=MAX_ROSTER)return toast('Maximum '+MAX_ROSTER+' joueurs : effectif + offres en cours');if(v<n(p.cote))return toast('Minimum : la cote ('+p.cote+' M$)');if(v>left)return toast('Pas assez de budget (reste '+left+' M$)');setOffers([...offers,{p:p.id,a:v,c:n(p.cote),t:Date.now()}])}},open?'Offrir':'Demander'))}),all.length>free.length?moreBtn(all.length-free.length):h('p',{class:'small muted'},all.length+' joueur(s) libre(s) affiché(s).')]:[h('p',{class:'muted'},S.players.length?'Aucun joueur libre ne correspond.':'Le commissaire n\'a pas encore ajouté de joueurs.')]))};
@@ -1506,7 +1566,8 @@ function vMercato(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.o
   function moreBtn(rest){const b=h('button',{type:'button',class:'sec',style:'width:100%',onclick:()=>{S.ml=(S.ml||50)+50;const y=window.scrollY;draw();window.scrollTo(0,y)}},'Voir plus de joueurs ('+rest+' restants)');
     io?.disconnect();if('IntersectionObserver' in window){io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();b.click()}},{rootMargin:'400px'});setTimeout(()=>b.isConnected&&io.observe(b),0)}return b}
   q.addEventListener('input',()=>{S.ml=50;draw()});draw();
-  const faMain=h('div',{class:'fa-main'});box.append(h('div',{class:'fa-grid'},h('div',{class:'fa-side'},...[...box.childNodes].slice(1)),faMain));faMain.append(h('h2',{},'Joueurs libres'),S.meta?.updated?h('p',{class:'small muted',style:'margin:-4px 0 10px'},'Stats, cotes et blessures mises à jour le '+new Date(S.meta.updated).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.'):null,h('label',{},'Chercher',q),h('div',{class:'filters'},h('label',{},'Trier par',sortSel),h('label',{},'Poste',posSel),h('label',{class:'inl',style:'align-self:end;min-height:44px'},injCb,'Masquer les absents')),h('div',{style:'margin-top:10px'},list),
+  const faMain=h('div',{class:'fa-main'});box.append(h('div',{class:'fa-grid'},h('div',{class:'fa-side'},...[...box.childNodes].slice(1)),faMain));faMain.append(h('h2',{},'Joueurs libres'),S.meta?.updated?h('p',{class:'small muted',style:'margin:-4px 0 10px'},'Stats, cotes et blessures mises à jour le '+new Date(S.meta.updated).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.'):null,h('div',{class:'fa-tools card'},(()=>{const s=h('label',{class:'fa-search'});s.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';s.append(q);return s})(),
+      h('div',{class:'fa-row'},posChips),h('div',{class:'fa-row fa-row2'},h('label',{class:'fa-sort'},h('span',{},'Trier par'),sortSel),injBtn)),cnt,h('div',{style:'margin-top:6px'},list),
     h('p',{class:'small muted'},done?'Ta free agency est terminée : la liste est là pour suivre les joueurs libres et leur cote. Reprends ta free agency pour faire une offre.':sb?'Enchères à l\x27aveugle : personne ne voit tes offres. Chaque offre est tranchée le lendemain à 8 h (heure de Paris), la plus haute gagne, à égalité la première envoyée.':open?'Enchères à l\'aveugle : personne ne voit tes offres. La plus haute gagne, à égalité la première envoyée. Le commissaire clôture le tour.':'Free agency terminée : un joueur libre se recrute à sa cote, avec l\'argent qu\'il te reste. Valide ta demande, le commissaire l\'attribue.'));return box}
 
 /* ---------- Compo ---------- */
@@ -1517,13 +1578,19 @@ const gameLabel=g=>dLabel(g.d)+' · '+ab(g.tm||'')+' vs '+ab(g.opp)+(g.home?' (d
 /* Compo ouverte quand toutes les équipes ont terminé leur free agency (effectif minimum + bouton « Terminer »), quand le commissaire ferme la free agency, ou s'il ouvre les compos */
 const teamReady=k=>roster(k).length>=MIN_ROSTER&&(faDone(k)||!S.cfg?.mercatoOpen);
 const readyTeams=()=>teams().filter(t=>teamReady(t.k));
-const compoOpen=()=>!!S.cfg?.compoOpen||readyTeams().length===teams().length;
+const compoOpen=()=>!!S.cfg?.compoOpen||readyTeams().length===teams().length||jStarted(1);
 const COURT_SVG='<svg viewBox="0 0 500 470" preserveAspectRatio="none"><g fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="496" height="466" rx="10"/><path d="M190 2a60 60 0 0 0 120 0"/><rect x="170" y="280" width="160" height="188" fill="var(--paint)"/><circle cx="250" cy="280" r="60"/><path d="M30 468V353A230 230 0 0 1 470 353V468"/><path d="M220 446h60" stroke-width="5"/><circle cx="250" cy="430" r="10" stroke="var(--acc)" stroke-width="4"/><path d="M210 430a40 40 0 0 0 80 0"/></g></svg>';
 function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc();const began=jStarted(j),lk=began;const c=clone(cd?.j?.[j])||{st:[],bench:[],subs:[],choice:{},bonus:'',bp:''};
   if(!compoOpen()){const rt=readyTeams();
     return h('div',{},h('h1',{},'Tactique'),h('div',{class:'card warn'},h('strong',{},'Les compos ouvrent quand tout le monde a terminé sa free agency.'),h('p',{class:'small',style:'margin:6px 0 0'},rt.length+' équipe(s) sur '+teams().length+' ont terminé : '+(teams().map(t=>tname(t.k)+(teamReady(t.k)?' ✓':roster(t.k).length<MIN_ROSTER?' ('+roster(t.k).length+'/'+MIN_ROSTER+' joueurs)':' (en cours)')).join(' · ')))),
       h('h2',{},'Mon effectif'),ro.length?h('div',{class:'card'},ro.map(p=>h('div',{class:'line',style:'align-items:center'},h('span',{},pbtn(p,h('span',{class:'small muted',style:'display:block'},posLabel(p)+(p.avg!=null?' · score moyen '+p.avg:'')))),h('span',{class:'num'},p.salary+' M$')))):h('p',{class:'muted'},'Aucun joueur pour l\'instant.'),
       h('button',{type:'button',class:'link',onclick:()=>go('mercato')},'Aller à la free agency'))}
+  /* Saison lancée mais effectif trop court (ventes, joueurs pas encore remplacés) : on dit simplement qu'il manque des joueurs, et quand arrivent les offres en cours */
+  if(ro.length<MIN_ROSTER){const of=myBidDoc()?.offers||[];const due=of.length?Math.min(...of.map(o=>dueAt(n(o.t)))):0;
+    return h('div',{},h('h1',{},'Tactique'),h('div',{class:'card warn'},h('strong',{},'Tu n\x27as pas le nombre de joueurs requis pour faire ta tactique.'),
+        h('p',{class:'small',style:'margin:6px 0 0'},'Ton effectif compte '+ro.length+' joueur'+(ro.length>1?'s':'')+' sur les '+MIN_ROSTER+' minimum.'+(of.length?' '+(of.length>1?'Tes '+of.length+' offres seront tranchées':'Ton offre sera tranchée')+' '+dueLabel(due)+'.':' Fais une offre sur un joueur libre pour compléter ton effectif.')),
+        h('button',{type:'button',class:'sec',style:'margin-top:10px',onclick:()=>go('mercato')},of.length?'Voir mes offres':'Aller à la free agency')),
+      h('h2',{},'Mon effectif'),ro.length?h('div',{class:'card'},ro.map(p=>h('div',{class:'line',style:'align-items:center'},h('span',{},pbtn(p,h('span',{class:'small muted',style:'display:block'},posLabel(p)+(p.avg!=null?' · score moyen '+p.avg:'')))),h('span',{class:'num'},p.salary+' M$')))):h('p',{class:'muted'},'Aucun joueur pour l\x27instant.'))}
   const box=h('div',{},h('h1',{},'Tactique · journée '+j),h('p',{class:'muted'},(j%2?'Matchs du lundi au mercredi.':'Matchs du jeudi au dimanche.')+' Seuls les 5 titulaires marquent.'),(()=>{const wd=windowDates(j);return wd.length?h('p',{class:'small',style:'margin-top:-6px'},h('strong',{},'Fenêtre de la journée : '),dLabel(wd[0])+' → '+dLabel(wd[wd.length-1])+' (dates américaines). Pour chaque titulaire, choisis le match pris en compte s\'il en joue plusieurs.'):null})(),began?h('div',{class:'card warn'},h('strong',{},'La journée '+j+' a commencé : tactique verrouillée.')):null,(()=>{const cj=cur();if(cj===j||!jStarted(cj))return null;const m=sched(cj).find(x=>x.includes(me));
     return h('div',{class:'card prev-card'},h('span',{},h('strong',{},'Journée '+cj+' en cours'),h('span',{class:'small muted',style:'display:block'},'Tu prépares déjà la journée '+j+'. Ta tactique de la journée '+cj+' est visible dans le détail du match.')),
       m?h('button',{type:'button',class:'sec',onclick:()=>openMatchup(cj,m[0],m[1])},'Voir ma tactique'):h('button',{type:'button',class:'sec',onclick:()=>go('resultats')},'Résultats'))})());
@@ -1641,24 +1708,40 @@ const salOf=ids=>ids.reduce((s,id)=>s+n(pl(id)?.salary),0);
 function tradeBalance(give,get){const g=salOf(give),r=salOf(get),mx=Math.max(g,r),gap=Math.abs(g-r);
   const ok=g>0&&r>0&&gap<=mx*TRADE_TOL+1e-9;const lo=Math.round(g*(1-TRADE_TOL)*10)/10,hi=Math.round(g/(1-TRADE_TOL)*10)/10;
   return{g,r,ok,gap,lo,hi,pct:mx?Math.round(gap/mx*100):0,msg:!g||!r?'Chaque équipe doit donner au moins un joueur.':ok?'Salaires équilibrés ('+g+' M$ contre '+r+' M$).':'Salaires trop éloignés : '+g+' M$ donnés contre '+r+' M$ reçus (écart '+(mx?Math.round(gap/mx*100):0)+' %, max '+TOL_PCT+' %). Pour '+fmt(g)+' M$, il faut recevoir entre '+fmt(lo)+' et '+fmt(hi)+' M$.'}}
-function vTrades(){const me=myTeam();const box=h('div',{},h('h1',{},'Échanges'),h('p',{class:'muted'},'Les deux équipes doivent accepter, rester sous '+BUDGET+' M$ et garder '+MIN_ROSTER+' joueurs. Les salaires échangés doivent être équivalents à ±'+TOL_PCT+' % près. Le salaire suit le joueur. Le commissaire valide.'));
+/* Échanges : règles en pastilles, propositions en cartes « équipe A donne ⇄ équipe B donne », constructeur en deux colonnes à cocher d'un toucher */
+function vTrades(){const me=myTeam();
+  const box=h('div',{class:'tr-page'},h('h1',{},'Échanges'),
+    h('div',{class:'tr-rules'},[['⇄','Salaires équivalents à ±'+TOL_PCT+' %'],['€',BUDGET+' M$ maximum après l\x27échange'],['#',MIN_ROSTER+' joueurs minimum'],['✓','Les deux acceptent, le commissaire valide']].map(([i,t])=>h('span',{class:'tr-rule'},h('b',{'aria-hidden':'true'},i),t))));
   const all=S.trades.flatMap(t=>(t.list||[]).map(x=>({...x,doc:t.id,from:t.team})));
   const mine=all.filter(x=>x.from===me),forMe=all.filter(x=>x.to===me);
-  const desc=x=>{const b=tradeBalance(x.give,x.get);return h('div',{class:'small'},tname(x.from)+' donne : '+(x.give.map(pname).join(', ')||'rien')+' ('+b.g+' M$)',h('br'),tname(x.to)+' donne : '+(x.get.map(pname).join(', ')||'rien')+' ('+b.r+' M$)',b.ok?null:h('div',{class:'bad',style:'margin-top:4px'},'Hors règle : '+b.msg))};
-  if(forMe.length)box.append(h('h2',{},'On te propose'),...forMe.map(x=>h('div',{class:'card'},desc(x),isAcked(x.id)?h('p',{class:'small good',style:'margin:6px 0 0'},'Accepté, en attente du commissaire.'):h('button',{type:'button',class:'pri',style:'margin-top:8px',disabled:!tradeBalance(x.give,x.get).ok,onclick:()=>{const mineAck=S.acks.find(a=>a.id===myKey());save(db.doc('acks/'+myKey()),{team:me,ok:[...(mineAck?.ok||[]),x.id]},'Échange accepté')}},'Accepter'))));
-  if(mine.length)box.append(h('h2',{},'Mes propositions'),...mine.map(x=>h('div',{class:'card'},desc(x),h('div',{class:'row small'},h('span',{class:isAcked(x.id)?'good':'muted'},isAcked(x.id)?'Acceptée par '+tname(x.to):'En attente de '+tname(x.to)),
+  const pRow=id=>{const p=pl(id);return h('div',{class:'tr-pl'},p?avatar(p):h('span',{class:'av'}),h('span',{class:'tr-pl-n'},h('strong',{},pname(id)),h('small',{},p?posLabel(p):'')),h('span',{class:'num tr-sal'},(p?.salary??0)+' M$'))};
+  const side=(k,ids,tot)=>h('div',{class:'tr-side'},h('div',{class:'tr-team'},teamAv(k,'pod-av sm'),h('span',{},h('strong',{},tname(k)),h('small',{},'donne · '+tot+' M$'))),...(ids.length?ids.map(pRow):[h('p',{class:'small muted tr-none'},'Aucun joueur')]));
+  const tcard=(x,foot)=>{const b=tradeBalance(x.give,x.get);return h('div',{class:'card tr-card'},h('div',{class:'tr-deal'},side(x.from,x.give,b.g),h('span',{class:'tr-swap','aria-hidden':'true'},'⇄'),side(x.to,x.get,b.r)),
+    h('div',{class:'tr-foot'},h('span',{class:'tr-badge '+(b.ok?'ok':'ko')},b.ok?'Salaires équilibrés':'Hors règle : '+b.msg),foot))};
+  if(forMe.length)box.append(h('h2',{},'On te propose'),...forMe.map(x=>tcard(x,isAcked(x.id)?h('span',{class:'small good'},'Accepté, en attente du commissaire')
+    :h('button',{type:'button',class:'pri',disabled:!tradeBalance(x.give,x.get).ok,onclick:()=>{const mineAck=S.acks.find(a=>a.id===myKey());save(db.doc('acks/'+myKey()),{team:me,ok:[...(mineAck?.ok||[]),x.id]},'Échange accepté')}},'Accepter l\x27échange'))));
+  if(mine.length)box.append(h('h2',{},'Mes propositions'),...mine.map(x=>tcard(x,h('span',{class:'tr-st'},h('span',{class:'small '+(isAcked(x.id)?'good':'muted')},isAcked(x.id)?'Acceptée par '+tname(x.to):'En attente de '+tname(x.to)),
     h('button',{type:'button',class:'link',onclick:()=>{const d=S.trades.find(t=>t.id===myKey());save(db.doc('trades/'+myKey()),{team:me,list:(d?.list||[]).filter(y=>y.id!==x.id)},'Proposition retirée')}},'Retirer')))));
-  const others=teams().filter(t=>t.k!==me);const to=h('select',{'aria-label':'Équipe'},others.map(t=>h('option',{value:t.k},t.n)));const pick=h('div',{});const sel={give:new Set(),get:new Set()};
-  const bal=h('p',{class:'small',role:'status',style:'margin:10px 0 0'});
-  const drawBal=()=>{const b=tradeBalance([...sel.give],[...sel.get]);if(!sel.give.size&&!sel.get.size){bal.className='small muted';bal.textContent='Les salaires doivent être équivalents à ±'+TOL_PCT+' % près.';return}bal.className='small '+(b.ok?'good':'bad');bal.textContent=b.msg};
-  const drawPick=()=>{sel.get.clear();const mk=(k,set)=>roster(k).map(p=>{const cb=h('input',{type:'checkbox'});cb.addEventListener('change',()=>{cb.checked?set.add(p.id):set.delete(p.id);drawBal()});return h('label',{class:'inl small'},cb,p.name+' ('+p.salary+' M$)')});
-    pick.replaceChildren(h('h3',{},'Je donne'),...mk(me,sel.give),h('h3',{},'Je reçois de '+tname(to.value)),...(roster(to.value).length?mk(to.value,sel.get):[h('p',{class:'muted small'},'Cette équipe n\'a pas encore de joueurs.')]),bal);drawBal()};
-  to.addEventListener('change',drawPick);drawPick();
-  box.append(h('h2',{},'Proposer un échange'),h('div',{class:'card'},h('label',{},'Avec',to),pick,h('button',{type:'button',class:'pri',style:'margin-top:12px',onclick:()=>{
-    if(!sel.give.size&&!sel.get.size)return toast('Choisis au moins un joueur');const k=to.value;
+  const others=teams().filter(t=>t.k!==me);if(!others.length)return box;
+  if(!others.some(t=>t.k===S.trTo))S.trTo=others[0].k;
+  const sel={give:new Set(),get:new Set()};
+  const teamsRow=h('div',{class:'tr-teams',role:'radiogroup','aria-label':'Équipe partenaire'},others.map(t=>h('button',{type:'button',class:'tr-tchip'+(S.trTo===t.k?' on':''),role:'radio','aria-checked':String(S.trTo===t.k),
+    onclick:e=>{S.trTo=t.k;for(const b of teamsRow.children){const on=b===e.currentTarget;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on))}drawPick()}},teamAv(t.k,'pod-av sm'),h('span',{},h('strong',{},tname(t.k)),h('small',{},roster(t.k).length+' joueurs')))));
+  const cols=h('div',{class:'tr-cols'});
+  const sum=h('div',{class:'tr-sum'});
+  const drawSum=()=>{const b=tradeBalance([...sel.give],[...sel.get]);const empty=!sel.give.size&&!sel.get.size;
+    sum.replaceChildren(h('div',{class:'tr-tot'},h('span',{},h('small',{},'Tu donnes'),h('b',{class:'num'},b.g+' M$')),h('span',{class:'tr-swap','aria-hidden':'true'},'⇄'),h('span',{},h('small',{},'Tu reçois'),h('b',{class:'num'},b.r+' M$'))),
+      h('p',{class:'small tr-msg '+(empty?'muted':b.ok?'good':'bad'),role:'status'},empty?'Touche les joueurs à échanger. Les salaires doivent être équivalents à ±'+TOL_PCT+' % près.':b.msg),
+      h('button',{type:'button',class:'pri',disabled:empty||!b.ok,onclick:send},'Envoyer la proposition'))};
+  const col=(title,k,set)=>{const ro=roster(k);return h('div',{class:'tr-col'},h('h3',{},title),...(ro.length?ro.map(p=>{const b=h('button',{type:'button',class:'tr-row','aria-pressed':'false',onclick:()=>{set.has(p.id)?set.delete(p.id):set.add(p.id);const on=set.has(p.id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));drawSum()}},
+      avatar(p),h('span',{class:'tr-pl-n'},h('strong',{},p.name),h('small',{},posLabel(p)+(p.avg!=null?' · moy. '+p.avg:''))),h('span',{class:'num tr-sal'},p.salary+' M$'),h('span',{class:'tr-check','aria-hidden':'true'}));return b}):[h('p',{class:'muted small'},'Cette équipe n\x27a pas encore de joueurs.')]))};
+  function drawPick(){sel.give.clear();sel.get.clear();cols.replaceChildren(col('Je donne',me,sel.give),col('Je reçois de '+tname(S.trTo),S.trTo,sel.get));drawSum()}
+  function send(){if(!sel.give.size&&!sel.get.size)return toast('Choisis au moins un joueur');const k=S.trTo;
     const gv=[...sel.give],gt=[...sel.get];const sal=salOf;const tb=tradeBalance(gv,gt);if(!tb.ok)return toast(tb.msg);
     if(payroll(me)-sal(gv)+sal(gt)>BUDGET)return toast('Tu dépasserais les '+BUDGET+' M$');if(payroll(k)-sal(gt)+sal(gv)>BUDGET)return toast(tname(k)+' dépasserait les '+BUDGET+' M$');
-    const d=S.trades.find(t=>t.id===myKey());save(db.doc('trades/'+myKey()),{team:me,list:[...(d?.list||[]),{id:'x'+Date.now().toString(36),to:k,give:gv,get:gt,t:Date.now()}]},'Proposition envoyée')}},'Envoyer la proposition')));
+    const d=S.trades.find(t=>t.id===myKey());save(db.doc('trades/'+myKey()),{team:me,list:[...(d?.list||[]),{id:'x'+Date.now().toString(36),to:k,give:gv,get:gt,t:Date.now()}]},'Proposition envoyée')}
+  drawPick();
+  box.append(h('h2',{},'Proposer un échange'),h('div',{class:'card tr-build'},h('p',{class:'tr-step'},h('b',{},'1'),'Avec quelle équipe ?'),teamsRow,h('p',{class:'tr-step'},h('b',{},'2'),'Choisis les joueurs'),cols,sum));
   return box}
 
 /* ---------- Résultats & classement ---------- */
