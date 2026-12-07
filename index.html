@@ -250,7 +250,7 @@ h1{color:var(--ink)}h2{color:var(--acc)}
 .swish .swin{position:absolute;left:50%;top:34%;font:900 30px/1 Inter,sans-serif;letter-spacing:.04em;color:#22C55E;-webkit-text-stroke:1.5px #0B3D1E;paint-order:stroke fill;text-shadow:0 0 14px rgba(34,197,94,.85),0 2px 0 #0B3D1E;opacity:0;animation:swWin 1.4s cubic-bezier(.2,1.4,.4,1) 1.12s both}
 @keyframes swWin{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-8deg)}22%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(-4deg)}40%{transform:translate(-50%,-50%) scale(1) rotate(-4deg)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.05) rotate(-4deg)}}
 .swish .cf{position:absolute;left:50%;top:47%;width:6px;height:10px;border-radius:1.5px;opacity:0;animation:swCf 1.25s cubic-bezier(.2,.7,.4,1) 1.05s both}
-@keyframes swCf{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}35%{transform:translate(var(--x),var(--y)) rotate(calc(var(--r)*.5)) scale(1);opacity:1}100%{transform:translate(calc(var(--x)*1.25),calc(var(--y) + 60px)) rotate(var(--r));opacity:0}}
+@keyframes swCf{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}2%{opacity:1}35%{transform:translate(var(--x),var(--y)) rotate(calc(var(--r)*.5)) scale(1);opacity:1}100%{transform:translate(calc(var(--x)*1.25),calc(var(--y) + 60px)) rotate(var(--r));opacity:0}}
 @media(prefers-reduced-motion:reduce){.board .swish{display:none!important}.board .bside.won.play>:not(.swish){opacity:1}}
 :root.no-motion .board .swish{display:none!important}:root.no-motion .board .bside.won.play>:not(.swish){opacity:1}
 .board .bj{background:rgba(255,255,255,.14)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 4px 10px -4px rgba(0,0,0,.35)}
