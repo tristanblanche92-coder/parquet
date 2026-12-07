@@ -207,6 +207,19 @@ nav button:hover{background:var(--acc2)}
 nav button[aria-current=page]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 h1{color:var(--ink)}h2{color:var(--acc)}
 .board{background:var(--acc);color:var(--accink)}
+/* Tableau de score « arena » : dégradé profond, reflet, lignes de terrain en filigrane, liseré et ombre teintée */
+.board{--bd-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.09' stroke-width='2'%3E%3Cpath d='M200 0V200'/%3E%3Ccircle cx='200' cy='100' r='42'/%3E%3Ccircle cx='200' cy='100' r='12'/%3E%3Cpath d='M0 40H60V160H0M400 40H340V160H400'/%3E%3Cpath d='M0 14A130 130 0 0 1 0 186M400 14A130 130 0 0 0 400 186'/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat,radial-gradient(120% 80% at 50% -15%,rgba(255,255,255,.24),transparent 55%),linear-gradient(160deg,color-mix(in srgb,#FFB27A 28%,var(--acc)) 0%,var(--acc) 45%,color-mix(in srgb,#4A1806 38%,var(--acc)) 100%);
+  background:var(--bd-bg);border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.18),0 14px 30px -16px color-mix(in srgb,var(--acc) 80%,#000),0 2px 6px rgba(0,0,0,.14)}
+.board>.row{padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.16)}
+.board .bscore{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:14px;background:linear-gradient(180deg,rgba(14,15,18,.72),rgba(14,15,18,.58));color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 2px 10px rgba(0,0,0,.45),0 6px 14px -6px rgba(0,0,0,.5);font-variant-numeric:tabular-nums}
+.board .bscore i{font-style:normal;opacity:.35;font-weight:500}
+@media(max-width:560px){.board .bscore{gap:5px;padding:6px 9px;border-radius:11px;font-size:26px!important}}
+.board .bscore .w{text-shadow:0 0 14px rgba(255,190,120,.55)}.board .bscore .l{opacity:.5}
+.board .bj{background:rgba(255,255,255,.14)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 4px 10px -4px rgba(0,0,0,.35)}
+.board .venue{background:rgba(0,0,0,.2)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.board .bhint{margin-top:12px!important;padding-top:10px;border-top:1px solid rgba(255,255,255,.14);font-size:11px!important;letter-spacing:.08em;text-transform:uppercase}
+.board.clickable{transition:transform .18s,box-shadow .18s}.board.clickable:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.18),0 20px 36px -16px color-mix(in srgb,var(--acc) 85%,#000),0 3px 8px rgba(0,0,0,.18)}
 .board .sub{color:inherit;opacity:.8}
 .board .pill{background:var(--accink);color:var(--acc)}
 .board .bico{color:var(--accink);--soft:transparent;--card:transparent;--acc:var(--accink)}
@@ -657,7 +670,7 @@ dialog.reveal::backdrop{background:rgba(10,11,13,.72)}
 .rv.rv-in{animation:rvIn .5s cubic-bezier(.2,.8,.2,1) var(--rv-d,0ms) both}
 @keyframes rvIn{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
 .spot{background-image:radial-gradient(260px circle at var(--mx) var(--my),color-mix(in srgb,var(--acc) 13%,transparent),transparent 70%)!important}
-.board.spot{background-image:radial-gradient(260px circle at var(--mx) var(--my),rgba(255,255,255,.18),transparent 70%)!important}
+.board.spot{background:radial-gradient(260px circle at var(--mx) var(--my),rgba(255,255,255,.16),transparent 70%),var(--bd-bg)!important}
 .hub-tile,.league-card{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;transform-style:preserve-3d}
 .hub-tile.tilt,.league-card.tilt{transition:transform .08s linear,box-shadow .25s;box-shadow:0 14px 34px rgba(0,0,0,.22)}
 .rp-host{overflow:hidden}
@@ -1184,7 +1197,7 @@ function board(j,a,b){const A=result(j,a),B=result(j,b);
   const bk=j+'|'+a+'|'+b;S.seenB=S.seenB||new Set();const fresh=!S.seenB.has(bk);S.seenB.add(bk);
   return h('div',{class:'board clickable'+(fresh?' fresh':'')+(s==='live'?' is-live':''),role:'button',tabIndex:0,'aria-label':'Voir les deux compos : '+tname(b)+' contre '+tname(a),onclick:()=>openMatchup(j,a,b),onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openMatchup(j,a,b)}}},
     h('div',{class:'row'},h('span',{class:'sub'},'Journée '+j+' · '+(wd.length?dLabel(wd[0])+' → '+dLabel(wd[wd.length-1]):(j%2?'lun. → mer.':'jeu. → dim.'))),pill),
-    h('div',{class:'sc',style:'margin-top:12px'},side(b,B,false),h('div',{class:'bmid'},h('div',{class:'venue'},venueIcon(),h('span',{},stadeOf(a)||'Stade de '+tname(a))),h('div',{class:'big num'},(B?B.total:'–')+' – '+(A?A.total:'–'))),side(a,A,true)),
+    h('div',{class:'sc',style:'margin-top:12px'},side(b,B,false),h('div',{class:'bmid'},h('div',{class:'venue'},venueIcon(),h('span',{},stadeOf(a)||'Stade de '+tname(a))),h('div',{class:'big num bscore'},h('span',{class:A&&B?(B.total>A.total?'w':B.total<A.total?'l':''):''},B?String(B.total):'–'),h('i',{'aria-hidden':'true'},'–'),h('span',{class:A&&B?(A.total>B.total?'w':A.total<B.total?'l':''):''},A?String(A.total):'–'))),side(a,A,true)),
     h('div',{class:'bhint'},'Voir le détail du match →'))}
 
 /* Accueil général, indépendant de la ligue : à terme on pourra y avoir plusieurs ligues. Les infos de la ligue sont dans Mon Parquet → Récap. */
