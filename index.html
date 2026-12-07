@@ -2056,7 +2056,7 @@ async function autoMigrate(){if(migBusy||S.actAs)return;const todo=Object.values
 const teamReadyFA=k=>!claimOf(k)||bidsOk(k)||faDone(k);
 /* Agents libres pendant la saison : dès que la saison est lancée (compos ouvertes), chacun enchérit à l'aveugle ;
    une offre faite un jour J est tranchée le jour J+1 à 8 h, heure de Paris (par la vue du commissaire, qui passe toutes les heures) */
-const seasonBids=()=>!!S.cfg&&compoOpen();
+const seasonBids=()=>!!S.cfg&&(compoOpen()||jStarted(1));
 const parisParts=t=>{const o={};for(const x of new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t)))o[x.type]=x.value;return o};
 /* Lendemain 8 h à Paris pour une offre faite à l'instant t (heure d'été / d'hiver gérées) */
 function dueAt(t){const p=parisParts(t);const g=Date.UTC(+p.year,+p.month-1,+p.day+1,8,0);const q=parisParts(g);return g-(Date.UTC(+q.year,+q.month-1,+q.day,+q.hour,+q.minute)-g)}
