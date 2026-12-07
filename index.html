@@ -1225,7 +1225,7 @@ function board(j,a,b){const A=result(j,a),B=result(j,b);const win=A&&B?(A.total>
     h('div',{class:'row'},h('span',{class:'sub'},'Journée '+j+' · '+(wd.length?dLabel(wd[0])+' → '+dLabel(wd[wd.length-1]):(j%2?'lun. → mer.':'jeu. → dim.'))),pill),
     h('div',{class:'sc',style:'margin-top:12px'},side(b,B,false),h('div',{class:'bmid'},h('div',{class:'venue'},venueIcon(),h('span',{},stadeOf(a)||'Stade de '+tname(a))),h('div',{class:'big num bscore'},h('span',{class:A&&B?(B.total>A.total?'w':B.total<A.total?'l':''):''},B?String(B.total):'–'),h('i',{'aria-hidden':'true'},'–'),h('span',{class:A&&B?(A.total>B.total?'w':A.total<B.total?'l':''):''},A?String(A.total):'–'))),side(a,A,true)),
     h('div',{class:'bhint'},'Voir le détail du match →'));
-  if(win)swishOnOpen(el,bk);return el}
+  if(win){el.dataset.bk=bk;swishOnOpen(bk)}return el}
 
 /* Accueil général, indépendant de la ligue : à terme on pourra y avoir plusieurs ligues. Les infos de la ligue sont dans Mon Parquet → Récap. */
 function vHome(embedded){const me=myTeam();const hasCfg=!!S.cfg;const j=hasCfg?cur():1,js=hasCfg?jStatus(j):'upcoming';
@@ -1872,8 +1872,9 @@ function playSwish(bd){if(!fxOK()||!bd?.isConnected)return;const sd=bd.querySele
     c.style.cssText='background:'+SWISH_COL[i%SWISH_COL.length]+';--x:calc(-50% + '+(Math.cos(a)*d).toFixed(1)+'px);--y:calc(-50% + '+(Math.sin(a)*d).toFixed(1)+'px);--r:'+(Math.random()*720-360|0)+'deg;animation-delay:'+(1.02+Math.random()*.12).toFixed(2)+'s';w.append(c)}
   sd.classList.add('play');setTimeout(()=>{sd.classList.remove('play');w.replaceChildren()},2700)}
 /* À l'ouverture d'un onglet (ou d'une autre journée), chaque carte gagnante joue l'animation une fois */
-let swishTab=null;const swishSeen=new Set();
-function swishOnOpen(el,bk){if(swishTab!==S.tab){swishTab=S.tab;swishSeen.clear()}if(swishSeen.has(bk))return;swishSeen.add(bk);setTimeout(()=>playSwish(el),450)}
+let swishTab=null;const swishSeen=new Set(),swishT={};
+function swishOnOpen(bk){if(swishTab!==S.tab){swishTab=S.tab;swishSeen.clear()}if(swishSeen.has(bk))return;clearTimeout(swishT[bk]);
+  swishT[bk]=setTimeout(()=>{const el=[...document.querySelectorAll('.board')].find(b=>b.dataset.bk===bk);if(el){swishSeen.add(bk);playSwish(el)}},500)}
 const FX_ORDER=['accueil','recap','detail','compo','echanges','mercato','classement','resultats','saison','regles','admin'];
 const FX_SEL='.card,.lb-list>li,.res-match,.hub-tile,.league-card,.mr-card,.rule-sec,.bcard,.u-g,.podium>.pod,.set-sec,.pl-list>li,.page-hero,.ph-hero';
 function pageFx(){if(!app)return;const t=S.tab,prev=S.fxTab;S.fxTab=t;if(prev===t||!fxOK())return;
