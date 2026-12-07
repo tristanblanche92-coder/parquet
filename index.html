@@ -697,6 +697,8 @@ dialog.reveal::backdrop{background:rgba(10,11,13,.72)}
  .cl-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}.cl-grid>div>h2:first-child{margin-top:0}
  .cp-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start}.cp-col>h2:first-child{margin-top:8px}
  .cp-col:first-child{position:sticky;top:14px}
+.pl-val .pl-alt{display:block;margin-top:2px;font-size:11px;opacity:.7}.lb-name .lb-avg{color:var(--acc);opacity:.95}
+.fa-cote{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05;min-width:58px;padding:6px 10px;border-radius:12px;background:var(--accsoft,rgba(255,140,50,.12));border:1px solid var(--accline,rgba(255,140,50,.35))}.fa-cote b{font-size:20px}.fa-cote small{font-size:11px;opacity:.75}
  .fa-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px;align-items:start}.fa-grid:has(>.fa-side:empty){grid-template-columns:1fr}.fa-main>h2:first-child,.fa-side>h2:first-child{margin-top:8px}
  .mp-page .hub-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
  body.has-side .topbar{position:fixed;top:0;left:0;right:0;height:72px;margin:0;border-radius:0;padding:0 28px 0 22px;z-index:7;flex-wrap:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.18)}
@@ -1470,8 +1472,8 @@ function vMercato(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.o
     h('div',{class:'card'},ro.map(p=>h('div',{class:'line',style:'align-items:center'},h('span',{},pbtn(p,h('span',{class:'small muted',style:'display:block'},posLabel(p)+(p.avg!=null?' · score moyen '+p.avg:''))),p.inj?h('div',{class:'small bad'},injLabel(p)):null),h('span',{style:'display:flex;flex-direction:column;align-items:flex-end'},h('span',{class:'num'},p.salary+' M$'),sellBtn(p))))));
   const sold=salesOf(me);if(sold.length)box.append(h('p',{class:'small muted'},'Vendus : '+sold.map(s=>pname(s.p)+' ('+s.s+' M$'+(s.done?'':', remis sur le marché sous peu')+')').join(', ')+'.'));
   function setOffers(o){setBidsOk(me,false);return save(db.doc('bids/'+myKey()),{team:me,offers:o,validated:false,at:Date.now()},o.length?'Offre enregistrée, pense à valider':'Offres retirées')}
-  if(done)return box;
-  if(offers.length)box.append(h('h2',{},open?'Mes offres secrètes':'Mes demandes'),h('div',{class:'card'},offers.map((o,i)=>{const p=pl(o.p);const inp=h('input',{type:'number',min:p?.cote||1,value:o.a,disabled:!open||val,'aria-label':'Montant pour '+(p?.name||'')});
+  /* Free agency terminée : pas d'offres, mais la liste des joueurs libres reste visible (cote, stats, tri) en lecture seule */
+  if(!done&&offers.length)box.append(h('h2',{},open?'Mes offres secrètes':'Mes demandes'),h('div',{class:'card'},offers.map((o,i)=>{const p=pl(o.p);const inp=h('input',{type:'number',min:p?.cote||1,value:o.a,disabled:!open||val,'aria-label':'Montant pour '+(p?.name||'')});
     return h('div',{class:'row',style:'padding:4px 0'},h('span',{style:'flex:1'},p?.name||'Joueur retiré',h('div',{class:'small muted'},o.c!=null?'cote '+o.c+' M$ au moment de ton offre'+(p&&n(p.cote)!==n(o.c)?' (aujourd\'hui '+p.cote+' M$, ça ne change rien pour toi)':''):'cote '+(p?.cote??'?')+' M$')),h('div',{style:'width:84px'},inp),
       open&&!val?h('button',{type:'button',class:'link',onclick:()=>{const v=n(inp.value);const mn=o.c!=null?n(o.c):Math.min(n(o.a),n(p?.cote));if(v<mn)return toast('Minimum : la cote au moment de ton offre ('+mn+' M$)');const c=offers.map(x=>({...x}));c[i].a=v;if(BUDGET-pay-c.reduce((s,x)=>s+n(x.a),0)<0)return toast('Budget dépassé');setOffers(c)}},'OK'):null,
       val?null:h('button',{type:'button',class:'link',onclick:()=>setOffers(offers.filter((_,k)=>k!==i))},'Retirer'))}),
@@ -1491,7 +1493,7 @@ function vMercato(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.o
   const draw=()=>{const s=fold(q.value.trim());const sd=SORTS.find(x=>x[0]===S.mf.sort)||SORTS[0];const key=sd[2],asc=!!sd[3];
     const all=S.players.filter(p=>!p.owner&&!offers.some(o=>o.p===p.id)&&(!s||fold(p.name).includes(s)||fold(p.nba)===s)&&(!S.mf.pos||(p.cats||'').includes(S.mf.pos))&&(!S.mf.inj||!p.inj||p.inj.s!=='Out'))
       .sort((a,b)=>{const x=key(a),y=key(b);if(x==null&&y==null)return a.name>b.name?1:-1;if(x==null)return 1;if(y==null)return -1;return (asc?x-y:y-x)||n(b.cote)-n(a.cote)});const free=all.slice(0,S.ml||50);
-    list.replaceChildren(...(free.length?[...free.map(p=>{const inp=h('input',{type:'number',min:p.cote,value:p.cote,disabled:!open,'aria-label':'Offre pour '+p.name});
+    list.replaceChildren(...(free.length?[...free.map(p=>{if(done)return h('div',{class:'card row'},h('div',{style:'flex:1'},pbtn(p),pinfo(p)),h('span',{class:'fa-cote'},h('b',{class:'num'},String(p.cote)),h('small',{},'M$')));const inp=h('input',{type:'number',min:p.cote,value:p.cote,disabled:!open,'aria-label':'Offre pour '+p.name});
       return h('div',{class:'card row'},h('div',{style:'flex:1'},pbtn(p),pinfo(p)),h('div',{style:'width:84px'},inp),
         h('button',{type:'button',class:'pri',onclick:()=>{const v=open?n(inp.value):n(p.cote);if(ro.length+offers.length>=MAX_ROSTER)return toast('Maximum '+MAX_ROSTER+' joueurs : effectif + offres en cours');if(v<n(p.cote))return toast('Minimum : la cote ('+p.cote+' M$)');if(v>left)return toast('Pas assez de budget (reste '+left+' M$)');setOffers([...offers,{p:p.id,a:v,c:n(p.cote),t:Date.now()}])}},open?'Offrir':'Demander'))}),all.length>free.length?moreBtn(all.length-free.length):h('p',{class:'small muted'},all.length+' joueur(s) libre(s) affiché(s).')]:[h('p',{class:'muted'},S.players.length?'Aucun joueur libre ne correspond.':'Le commissaire n\'a pas encore ajouté de joueurs.')]))};
   let io=null;
@@ -1499,7 +1501,7 @@ function vMercato(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.o
     io?.disconnect();if('IntersectionObserver' in window){io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();b.click()}},{rootMargin:'400px'});setTimeout(()=>b.isConnected&&io.observe(b),0)}return b}
   q.addEventListener('input',()=>{S.ml=50;draw()});draw();
   const faMain=h('div',{class:'fa-main'});box.append(h('div',{class:'fa-grid'},h('div',{class:'fa-side'},...[...box.childNodes].slice(1)),faMain));faMain.append(h('h2',{},'Joueurs libres'),S.meta?.updated?h('p',{class:'small muted',style:'margin:-4px 0 10px'},'Stats, cotes et blessures mises à jour le '+new Date(S.meta.updated).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.'):null,h('label',{},'Chercher',q),h('div',{class:'filters'},h('label',{},'Trier par',sortSel),h('label',{},'Poste',posSel),h('label',{class:'inl',style:'align-self:end;min-height:44px'},injCb,'Masquer les absents')),h('div',{style:'margin-top:10px'},list),
-    h('p',{class:'small muted'},open?'Enchères à l\'aveugle : personne ne voit tes offres. La plus haute gagne, à égalité la première envoyée. Le commissaire clôture le tour.':'Free agency terminée : un joueur libre se recrute à sa cote, avec l\'argent qu\'il te reste. Valide ta demande, le commissaire l\'attribue.'));return box}
+    h('p',{class:'small muted'},done?'Ta free agency est terminée : la liste est là pour suivre les joueurs libres et leur cote. Reprends ta free agency pour faire une offre.':open?'Enchères à l\'aveugle : personne ne voit tes offres. La plus haute gagne, à égalité la première envoyée. Le commissaire clôture le tour.':'Free agency terminée : un joueur libre se recrute à sa cote, avec l\'argent qu\'il te reste. Valide ta demande, le commissaire l\'attribue.'));return box}
 
 /* ---------- Compo ---------- */
 /* Calendrier NBA réel : affiches d'un joueur dans la fenêtre d'une journée */
@@ -1940,7 +1942,7 @@ function vClassement(){const me=myTeam();const st=standings();const played=Math.
     h('div',{class:'card lb'},h('div',{class:'lb-head'},h('div',{},h('h3',{style:'margin:0;font-size:20px'},'Saison régulière'),h('p',{class:'muted',style:'margin:2px 0 0'},played?played+' journée'+(played>1?'s':'')+' jouée'+(played>1?'s':'')+' sur '+NB_J:'Aucune journée jouée'))),
       h('div',{class:'podium'},pod),
       h('ol',{class:'lb-list'},st.map((t,i)=>userTap(h('li',{class:t.k===me?'me':null},h('span',{class:'lb-rank num'},String(i+1)),teamAv(t.k,'pod-av sm'),
-        h('span',{class:'lb-name'},h('strong',{},tname(t.k)+(t.k===me?' (toi)':'')),clubOf(t.k)?h('small',{},abbrOf(t.k)+' · '+mgr(t.k)+' · '+stadeOf(t.k)):null,h('small',{},t.j+' J · '+t.v+' V – '+t.d+' D · '+t.pf+' pour, '+t.pa+' contre')),h('span',{class:'lb-val'},h('b',{class:'num'},t.v+' V'),h('small',{},diff(t)))),t.k)))),
+        h('span',{class:'lb-name'},h('strong',{},tname(t.k)+(t.k===me?' (toi)':'')),clubOf(t.k)?h('small',{},abbrOf(t.k)+' · '+mgr(t.k)+' · '+stadeOf(t.k)):null,h('small',{},t.j+' J · '+t.v+' V – '+t.d+' D · '+t.pf+' pour, '+t.pa+' contre'),t.j?h('small',{class:'lb-avg'},'Moyenne par match : '+fmt(Math.round(t.pf/t.j*10)/10)+' pour, '+fmt(Math.round(t.pa/t.j*10)/10)+' contre'):null),h('span',{class:'lb-val'},h('b',{class:'num'},t.v+' V'),h('small',{},diff(t)))),t.k)))),
     h('p',{class:'small muted'},'Au nombre de victoires, puis à la différence de points.')),
     h('div',{},playersBoard(me))))}
 /* Classement des joueurs de la ligue : uniquement les matchs qui ont compté chez nous (le joueur a marqué pour son équipe une journée :
@@ -1952,19 +1954,21 @@ function leagueStats(){const agg={};
       const a=agg[l.p]||(agg[l.p]={p:l.p,team:k,g:0,pts:0,ast:0,reb:0,stl:0,blk:0,tp:0,sc:0});a.team=k;a.g++;
       for(const c of['pts','ast','reb','stl','blk','tp'])a[c]+=n(st[c]);a.sc+=n(l.s)}}
   return Object.values(agg)}
-function playersBoard(me){S.plCat=S.plCat||'pts';S.plMode=S.plMode||'tot';const all=leagueStats();const list=h('ol',{class:'lb-list pl-list'});
+function playersBoard(me){S.plCat=S.plCat||'pts';S.plMode=S.plMode||'avg';const all=leagueStats();const list=h('ol',{class:'lb-list pl-list'});
   const draw=()=>{const[c,,u]=PL_CATS.find(x=>x[0]===S.plCat);const val=a=>S.plMode==='avg'?a[c]/a.g:a[c];
     const rows=all.filter(a=>a.g>0).sort((x,y)=>val(y)-val(x)||y.g-x.g).slice(0,10);
     list.replaceChildren(...(rows.length?rows.map((a,i)=>{const p=pl(a.p);const v=val(a);
       return h('li',{class:a.team===me?'me':null},h('span',{class:'lb-rank num'},String(i+1)),p?avatar(p):h('span',{class:'av'}),
         h('span',{class:'lb-name'},p?h('button',{type:'button',class:'link pl-name',onclick:()=>openPlayer(p.id)},p.name):h('strong',{},pname(a.p)),h('small',{},tname(a.team)+(a.team===me?' (toi)':'')+' · '+a.g+' match'+(a.g>1?'s':'')+' joué'+(a.g>1?'s':'')+' chez nous')),
-        h('span',{class:'lb-val'},h('b',{class:'num'},S.plMode==='avg'?fmt(Math.round(v*10)/10):String(v)),h('small',{},S.plMode==='avg'?u+' / match':u)))})
+        /* Total et moyenne toujours visibles : le chiffre en gras suit le tri choisi, l'autre est en dessous */
+        h('span',{class:'lb-val pl-val'},h('b',{class:'num'},S.plMode==='avg'?fmt(Math.round(v*10)/10):String(v)),h('small',{},S.plMode==='avg'?u+' / match':u),
+          h('small',{class:'pl-alt num'},S.plMode==='avg'?'total '+a[c]:'moy. '+fmt(Math.round(a[c]/a.g*10)/10)+' / match')))})
       :[h('li',{class:'pl-empty'},h('span',{class:'small muted'},'Aucune journée calculée pour l\'instant : le classement des joueurs se remplit dès que la première journée de la ligue est jouée.'))]))};
   draw();
   return h('div',{class:'card lb',style:'margin-top:18px'},h('div',{class:'lb-head'},h('div',{},h('h3',{style:'margin:0;font-size:20px'},'Classement des joueurs'),
       h('p',{class:'muted',style:'margin:2px 0 0'},'Seulement les matchs joués dans la ligue, quand le joueur a compté pour son équipe.'))),
     h('div',{class:'pl-cats'},seg(PL_CATS.map(([k,l])=>[k,l]),S.plCat,v=>{S.plCat=v;draw()},'Catégorie')),
-    h('div',{style:'margin:8px 0 12px;max-width:260px'},seg([['tot','Total'],['avg','Moyenne']],S.plMode,v=>{S.plMode=v;draw()},'Total ou moyenne')),
+    h('div',{style:'margin:8px 0 12px;max-width:260px'},seg([['avg','Moyenne par match'],['tot','Total']],S.plMode,v=>{S.plMode=v;draw()},'Total ou moyenne')),
     list)}
 
 /* ---------- Règles ---------- */
