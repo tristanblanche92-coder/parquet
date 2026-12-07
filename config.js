@@ -26,7 +26,8 @@
  * @property {number} ejectionMalus       Malus exclusion
  * @property {number} donkeyMalus         Effet du bonus Donkey (affiché « Rachid »)
  * @property {number} tieBreakBonus       Point donné au vainqueur de la prolongation au banc
- * @property {number} tradeTolerance      Écart de salaires toléré dans un échange (0.1 = 10 %)
+ * @property {number} tradeTolerance      Écart de salaires toléré dans un échange (0.2 = 20 %)
+ * @property {number} [luxuryMax]         Dépassement du salary cap permis par un échange (M$) : l'équipe passe en luxury tax
  * @property {number} maxSales            Joueurs revendables par équipe sur la saison
  * @property {{ coef: number, min: number, max: number, rookie: [dernierChoix: number, cote: number][] }} cote
  * @property {string[]} bonus             Noms des bonus
@@ -61,7 +62,8 @@ const PARQUET_CONFIG = Object.freeze({
   donkeyMalus: 10,
   tieBreakBonus: 1,
   // Échanges : la masse salariale donnée et reçue doit être équivalente, écart max 10 % du plus gros des deux côtés
-  tradeTolerance: 0.1,
+  tradeTolerance: 0.2,
+  luxuryMax: 15,
   // Ventes : nombre maximum de joueurs qu'une équipe peut revendre sur la saison (salaire rendu, joueur libre)
   maxSales: 3,
   cote: {
