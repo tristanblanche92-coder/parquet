@@ -1988,7 +1988,10 @@ const seasonName=()=>{const d=new Date(),y=d.getMonth()>=6?d.getFullYear():d.get
 function vSaison(){const hero=pageHero('Saison','commentateur','Chaque match, chaque score, chaque feuille de match.',seasonName());const box=h('div',{},hero);
   if(S.season===undefined){S.season=null;fetch('season.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(s=>{S.season=s||{};if(S.tab==='saison')render()})}
   if(!S.season){box.append(h('p',{class:'muted'},'Chargement des matchs…'));return box}  const days=Object.keys(S.season).sort();if(!days.length){box.append(h('p',{class:'muted'},'Calendrier indisponible.'));return box}
-  const td=todayISO();if(!S.sd||!S.season[S.sd])S.sd=days.find(d=>d>=td)||days[days.length-1];
+  /* Tous les jours de la saison, y compris ceux sans match (affichés « Pas de match ») */
+  const cal=[];for(let t=Date.parse(days[0]+'T12:00:00Z'),end=Date.parse(days[days.length-1]+'T12:00:00Z');t<=end;t+=864e5)cal.push(new Date(t).toISOString().slice(0,10));
+  const clampD=v=>v<cal[0]?cal[0]:v>cal[cal.length-1]?cal[cal.length-1]:v;
+  const td=todayISO();if(!S.sd||!cal.includes(S.sd))S.sd=clampD(td);const dayG=S.season[S.sd]||[];
   const teamsAll=Object.keys(NBA_COL).sort((a,b)=>ab(a)>ab(b)?1:-1);
   const tSel=h('select',{'aria-label':'Équipe'},h('option',{value:''},'Toutes les équipes, jour par jour'),teamsAll.map(t=>h('option',{value:t,selected:S.st===t},ab(t))));
   tSel.addEventListener('change',()=>{S.st=tSel.value;render()});
@@ -2003,13 +2006,14 @@ function vSaison(){const hero=pageHero('Saison','commentateur','Chaque match, ch
     box.append(h('div',{class:'row',style:'margin:14px 0 6px;justify-content:flex-start;gap:12px'},tBadge(S.st,48),h('div',{},h('strong',{style:'font-size:20px'},ab(S.st)),h('div',{class:'small muted'},'Bilan '+w+' V – '+l+' D · '+list.length+' matchs'))));
     list.forEach(([d,g],i)=>{if(i===next)box.append(h('h2',{id:'next-game'},'À venir'));else if(i===0)box.append(h('h2',{},'Joués'));box.append(gameCard(d,g,true))});
     return box}
-  const i=days.indexOf(S.sd);const goD=k=>{S.sd=days[Math.max(0,Math.min(days.length-1,k))];render()};
-  const dIn=h('input',{type:'date',style:'flex:1',value:S.sd,min:days[0],max:days[days.length-1],'aria-label':'Date'});dIn.addEventListener('change',()=>{const v=dIn.value;S.sd=days.find(d=>d>=v)||days[days.length-1];render()});
-  box.append(h('div',{class:'daynav'},h('button',{type:'button',class:'ico','aria-label':'Jour de matchs précédent',disabled:i<=0,onclick:()=>goD(i-1)},'‹'),
-    h('div',{style:'flex:1;text-align:center'},h('strong',{style:'text-transform:capitalize'},new Date(S.sd+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})),h('div',{class:'small muted'},S.season[S.sd].length+' match'+(S.season[S.sd].length>1?'s':'')+' · date américaine')),
-    h('button',{type:'button',class:'ico','aria-label':'Jour de matchs suivant',disabled:i>=days.length-1,onclick:()=>goD(i+1)},'›')),
-    h('div',{class:'row',style:'gap:8px;margin-bottom:12px'},dIn,h('button',{type:'button',class:'sec',style:'flex:none',onclick:()=>{S.sd=days.find(d=>d>=td)||days[days.length-1];render()}},"Aujourd'hui")),
-    ...S.season[S.sd].map(g=>gameCard(S.sd,g,false)));
+  const i=cal.indexOf(S.sd);const goD=k=>{S.sd=cal[Math.max(0,Math.min(cal.length-1,k))];render()};
+  const dIn=h('input',{type:'date',style:'flex:1',value:S.sd,min:cal[0],max:cal[cal.length-1],'aria-label':'Date'});dIn.addEventListener('change',()=>{if(dIn.value){S.sd=clampD(dIn.value);render()}});
+  const nextD=days.find(d=>d>S.sd);
+  box.append(h('div',{class:'daynav'},h('button',{type:'button',class:'ico','aria-label':'Jour précédent',disabled:i<=0,onclick:()=>goD(i-1)},'‹'),
+    h('div',{style:'flex:1;text-align:center'},h('strong',{style:'text-transform:capitalize'},new Date(S.sd+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})),h('div',{class:'small muted'},(dayG.length?dayG.length+' match'+(dayG.length>1?'s':''):'Aucun match')+' · date américaine')),
+    h('button',{type:'button',class:'ico','aria-label':'Jour suivant',disabled:i>=cal.length-1,onclick:()=>goD(i+1)},'›')),
+    h('div',{class:'row',style:'gap:8px;margin-bottom:12px'},dIn,h('button',{type:'button',class:'sec',style:'flex:none',onclick:()=>{S.sd=clampD(td);render()}},"Aujourd'hui")),
+    ...(dayG.length?dayG.map(g=>gameCard(S.sd,g,false)):[h('div',{class:'card no-game'},h('strong',{},'Pas de match ce jour-là'),nextD?h('p',{class:'small muted',style:'margin:4px 0 10px'},'Prochains matchs : '+new Date(nextD+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})+'.'):null,nextD?h('button',{type:'button',class:'sec',onclick:()=>{S.sd=nextD;render()}},'Voir les prochains matchs →'):null)]));
   return box}
 /* Navigation : adaptée du composant « Animated Tabs » (21st.dev, educalvolpz) — pilule orange qui glisse vers l'onglet actif, flèches/Début/Fin au clavier */
 function tabsNav(tabs,sel,onGo,kind){sel=sel??S.tab;onGo=onGo||go;kind=kind||'main';const P='navPos_'+kind;
