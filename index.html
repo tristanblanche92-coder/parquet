@@ -860,6 +860,10 @@ dialog.sheet[open]{animation:sheetIn .34s cubic-bezier(.2,1,.3,1)}@keyframes she
  body.has-side{padding-left:256px}
  body.has-side .topbar img.brand-mascot{height:58px;margin:0 -2px 0 -6px}
  .tb-planet{width:112px;height:76px}.tb-star{width:12px;height:12px}.tb-ufo{width:52px;height:36px}
+ /* Barre Mon Parquet / Saison / Règles en haut aussi sur ordinateur (pas de menu à gauche) */
+ body.has-side{padding-left:0}body.has-side .sidenav{display:none}
+ body.has-side nav.tabs:not(.subtabs){display:flex}body.has-side .sub-wrap{display:block;top:96px}body.has-side .back-link{display:inline-block}
+ .save-float{left:50%}
 }
 </style>
 </head>
