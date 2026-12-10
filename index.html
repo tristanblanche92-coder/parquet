@@ -2461,11 +2461,11 @@ function vAdmin(){const c=S.cfg;const box=h('div',{},h('h1',{},'Commissaire'));
     h('p',{class:'small muted'},'Équipes prises : '+teams().map(t=>t.n+(Object.values(S.claims).some(x=>x.team===t.k&&!isDemo(x))?' ✓':' (libre)')).join(' · ')));
   box.append(h('h2',{},'Tester seul'),h('div',{class:'card'},h('p',{class:'small',style:'margin-top:0'},'Joue à la place d\'une équipe pour essayer la free agency, la compo et les échanges. Tes actions sont enregistrées pour cette équipe.'),
     h('div',{class:'chips'},teams().map(t=>h('button',{type:'button',class:'sec',onclick:()=>{S.actAs=t.k;go('recap')}},t.n)))));
-  const withO=S.bids.filter(b=>(b.offers||[]).length),nb=withO.filter(b=>b.validated).length,nw=withO.length-nb;
+  const nb=teams().filter(t=>bidsOk(t.k)).length,nw=0;
   box.append(h('h2',{},c.mercatoOpen?'Clôturer le tour d\'enchères':'Valider les agents libres'),h('div',{class:'card'},h('p',{class:'small',style:'margin-top:0'},nb+' équipe(s) ont validé leurs offres'+(nw?', '+nw+' ont des offres non validées (elles attendront le tour suivant)':'')+'. Les montants restent cachés.'),
     c.mercatoOpen?h('p',{class:'small'},'Le tour se clôture tout seul dès que toutes les équipes ont validé leurs offres ou terminé leur free agency'+(roundReady()?' : c\'est le cas, clôture en cours.':'. En attente : '+(teams().filter(t=>!teamReadyFA(t.k)).map(t=>tname(t.k)).join(', ')||'au moins une offre validée')+'.')):null,
     c.mercatoOpen?h('p',{class:'small muted'},'Free agency terminée : '+(teams().filter(t=>faDone(t.k)).map(t=>tname(t.k)).join(', ')||'personne pour l\'instant')+'.'):null,
-    h('button',{type:'button',class:'pri',disabled:!nb,onclick:resolve},'Attribuer les joueurs')));
+    h('button',{type:'button',class:'pri',disabled:!nb,onclick:S.demo?resolve:serverResolve},'Attribuer les joueurs')));
   box.append(h('h2',{},'Saisir les stats et calculer'),statsEntry());
   const ta=h('textarea',{placeholder:'Un joueur par ligne : Nom;moyenne fantasy (ou cote=XX)\nV. Wembanyama;28\nRookie X;cote=12'});
   box.append(h('h2',{},'Joueurs ('+S.players.length+')'),h('div',{class:'card'},h('p',{class:'small',style:'margin-top:0'},'La cote est calculée depuis la moyenne fantasy de la saison passée. Pour un rookie, écris cote=12, 7, 4, 2 ou 1.'),ta,h('button',{type:'button',class:'pri',style:'margin-top:8px',onclick:async()=>{
@@ -2479,7 +2479,8 @@ function vAdmin(){const c=S.cfg;const box=h('div',{},h('h1',{},'Commissaire'));
   rz.append(rzBtn);box.append(h('h2',{},'Remise à zéro'),rz);
   return box}
 async function resetLeague(){try{for(const p of S.players.filter(p=>p.owner))await db.doc('players/'+p.id).set(pdoc(p,{owner:null,salary:0}));
-  for(const[c,list]of[['bids',S.bids],['compos',S.compos],['trades',S.trades],['acks',S.acks],['mercato',S.rounds]])for(const d of list)await db.doc(c+'/'+d.id).delete();
+  const bidIds=[...new Set([...S.bids.map(b=>b.id),...Object.keys(S.claims),...teams().map(t=>'demo-'+t.k)])].map(id=>({id}));
+  for(const[c,list]of[['bids',bidIds],['compos',S.compos],['trades',S.trades],['acks',S.acks],['mercato',S.rounds]])for(const d of list)await db.doc(c+'/'+d.id).delete().catch(()=>{});
   for(const j of Object.keys(S.jr))await db.doc('journees/j'+j).delete();
   for(const c of Object.values(S.claims)){if(isDemo(c))await db.doc('claims/'+c.id).delete();else if(c.faDone||c.bidsOk||(c.sales||[]).length){const{id:_,...rest}=c;await db.doc('claims/'+c.id).set({...rest,faDone:false,bidsOk:false,sales:[]})}}
   await db.doc('league/config').set({...S.cfg,journee:1,mercatoOpen:true,deadline:''});S.actAs=null;toast('Ligue remise à zéro')}catch(e){toast('Remise à zéro interrompue, relance-la')}}
@@ -2512,7 +2513,7 @@ const nextEight=()=>{const a=dueAt(Date.now()-864e5);return a>Date.now()?a:dueAt
 const dueLabel=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Paris'})+' à 8 h';
 const dueOffer=o=>dueAt(n(o.t))<=Date.now();
 const roundReady=()=>seasonBids()?S.bids.some(b=>b.validated&&(b.offers||[]).some(dueOffer))
-  :!!S.cfg?.mercatoOpen&&teams().length>0&&teams().every(t=>teamReadyFA(t.k))&&S.bids.some(b=>b.validated&&(b.offers||[]).length);
+  :!!S.cfg?.mercatoOpen&&teams().length>0&&teams().every(t=>teamReadyFA(t.k))&&(S.bids.some(b=>b.validated&&(b.offers||[]).length)||teams().some(t=>bidsOk(t.k)));
 /* Depuis le 10/12/2026, en saison, les enchères de 8 h sont attribuées par le serveur (fonction Firebase encheres8h, 8 h et 8 h 20 heure de Paris).
    Même règle que inSeason() côté serveur : le site n'attribue plus lui-même, sauf avant la saison (tours de pré-saison). */
 const serverRounds=()=>{const c=S.cfg;if(!c)return false;const p=parisParts(Date.now()),d=p.year+'-'+p.month+'-'+p.day;return n(c.journee)>1||!!c.compoOpen||(S.rounds||[]).some(r=>r.season)||(!!c.start&&d>=String(c.start))};
@@ -2520,8 +2521,15 @@ const serverRounds=()=>{const c=S.cfg;if(!c)return false;const p=parisParts(Date
    Tant que ce signe a moins de 2 h 30, la page ne fait plus ce travail elle-même ; sinon elle reprend la main (filet de sécurité). */
 const serverAlive=()=>{const a=n(S.srv?.at);return a>0&&Date.now()-a<2.5*3600e3};
 let autoRoundBusy=false;
-async function autoRound(){if(autoRoundBusy||S.actAs||(seasonBids()&&serverRounds()&&serverAlive())||!roundReady())return;autoRoundBusy=true;try{await resolve(seasonBids()?dueOffer:null)}finally{setTimeout(()=>{autoRoundBusy=false},5000)}}
+async function autoRound(){if(!S.demo||autoRoundBusy||S.actAs||(seasonBids()&&serverRounds()&&serverAlive())||!roundReady())return;autoRoundBusy=true;try{await resolve(seasonBids()?dueOffer:null)}finally{setTimeout(()=>{autoRoundBusy=false},5000)}}
 /* only : ne traiter que les offres qui passent ce filtre (offres arrivées à échéance pendant la saison) ; les autres restent en attente */
+/* Attribution demandée par le commissaire : faite par le serveur (fonction attribuerMaintenant), qui seul lit les offres */
+const FN_URL='https://europe-west1-parquet-5fc68.cloudfunctions.net/';
+async function serverResolve(){if(S.resolving)return;S.resolving=true;toast('Attribution en cours…');
+  try{const tok=await S.auth.currentUser.getIdToken();const r=await fetch(FN_URL+'attribuerMaintenant',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({data:{lid:S.lid||'parquet'}})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j?.error?.message||('HTTP '+r.status));const x=j.result||{};
+    toast(x.ok?'Tour '+x.round+' : '+x.won+' joueur(s) attribué(s), '+x.lost+' offre(s) perdue(s).':'Rien à attribuer'+(x.reason?' ('+x.reason+')':'')+'.')}
+  catch(e){toast('Attribution impossible : '+(e?.message||'réessaie'))}finally{S.resolving=false}}
 async function resolve(only){if(typeof only!=='function')only=null;const blind=!!S.cfg.mercatoOpen||seasonBids();const all=[];const vb=S.bids.filter(b=>b.validated);for(const b of vb)for(const o of b.offers||[])if(!only||only(o))all.push({team:b.team,...o});if(!all.length)return;all.sort((x,y)=>n(y.a)-n(x.a)||n(x.t)-n(y.t));
   const cnt={};for(const t of teams())cnt[t.k]=roster(t.k).length;const spent={};for(const t of teams())spent[t.k]=payroll(t.k);const won=[],rec={};const R=k=>rec[k]||(rec[k]={won:[],lost:[]});
   for(const o of all){const p=pl(o.p);if(!p){R(o.team).lost.push({p:o.p,a:n(o.a),why:'retiré'});continue}
@@ -2856,7 +2864,13 @@ async function start(){let user=null;
   coll('acks',d=>{S.acks=d});
   db.doc('bids/'+S.uid).onSnapshot(s=>{S.bid=s.exists?s.data():null;rerender()},()=>{});
   db.doc('compos/'+S.uid).onSnapshot(s=>{S.compo=s.exists?s.data():null;rerender()},()=>{});
-  if(S.owner){db.collection('bids').onSnapshot(s=>{S.bids=s.docs.map(d=>({id:d.id,...d.data()}));rerender()},()=>{});
+  /* Offres secrètes (depuis le 11/12/2026) : le commissaire ne lit plus les offres des autres. Il ne suit que celles qu'il saisit
+     en « Tester seul » (bids/demo-<équipe>) ; l'attribution est faite par le serveur. En démo locale, tout reste lisible. */
+  if(S.owner&&S.demo)db.collection('bids').onSnapshot(s=>{S.bids=s.docs.map(d=>({id:d.id,...d.data()}));rerender()},()=>{});
+  else if(S.owner){const dm={};const put=()=>{S.bids=Object.values(dm).filter(Boolean);rerender()};
+    for(const t of (S.cfg?.teams||[]))db.doc('bids/demo-'+t.k).onSnapshot(s=>{dm[t.k]=s.exists?{id:s.id,...s.data()}:null;put()},()=>{});
+    if(!S.cfg)db.doc('league/config').get().then(s=>{for(const t of (s.data()?.teams||[]))db.doc('bids/demo-'+t.k).onSnapshot(x=>{dm[t.k]=x.exists?{id:x.id,...x.data()}:null;put()},()=>{})}).catch(()=>{})}
+  if(S.owner){
     db.collection('compos').onSnapshot(s=>{S.composOk=true;S.compos=s.docs.map(d=>({id:d.id,...d.data()}));rerender()},()=>{})}}
 document.getElementById('menu-btn')?.addEventListener('click',openSettings);
 {const b=document.getElementById('brand-home');const goHome=()=>{if(S.ok&&db)go('accueil');else{try{history.replaceState(null,'','#accueil')}catch(e){}S.tab='accueil'}};b?.addEventListener('click',goHome);b?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome()}})}
