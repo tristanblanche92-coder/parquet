@@ -154,6 +154,7 @@ dialog.sheet::backdrop{background:rgba(10,11,13,.6)}
 .ht-cta{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-top:10px;padding:8px 14px;border-radius:999px;background:var(--acc2);color:var(--acc);font:700 13.5px Inter,sans-serif;transition:background .2s,color .2s}
 .hub-tile.main .ht-cta,.hub-tile:hover .ht-cta{background:var(--acc);color:var(--accink)}
 .ht-arrow{transition:transform .2s}.hub-tile:hover .ht-arrow{transform:translateX(3px)}
+.off-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;max-width:460px;margin:40px auto;padding:28px 22px}.off-card h1{margin:6px 0 0}.off-card p{margin:0 0 10px}
 @media(max-width:600px){.hub-tile{flex-direction:row;align-items:center;min-height:0}.ht-media{width:96px;flex:none;align-self:stretch;display:grid;place-items:center;padding:8px;background:radial-gradient(100% 100% at 50% 60%,var(--acc2),transparent 75%)}.ht-media .ht-art{height:72px}.ht-body{padding:12px 14px 12px 4px}.ht-body strong{font-size:15.5px}.ht-cta{margin-top:6px;padding:6px 12px;font-size:12.5px}}
 .site-foot{margin:36px 0 8px;text-align:center;font-size:12px;color:var(--mut)}
 .site-foot a{color:var(--mut);text-decoration:underline}
@@ -1374,6 +1375,7 @@ function render(){syncFormat();if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();autoSt
   if(!db&&S.needLogin){app.append(loginScreen());return}
   if(!db){app.append(h('div',{class:'card'},h('p',{},S.fb?"Impossible d'accéder aux données de la ligue. Recharge la page ; si ça persiste, préviens le commissaire.":"Impossible d'accéder aux données de la ligue. Vérifie que tu es connecté et que le commissaire t'a donné l'accès Contributeur.")));return}
   if(!S.ok){app.append(h('p',{class:'muted'},'Chargement de la ligue…'));return}
+  if(!S.cfg&&S.fb&&!S.cfgSeen){app.append(offlineCard());return}
   if(!S.cfg){if(S.tab==='accueil'){app.append(vHome());return}app.append(S.owner?vSetup():h('div',{class:'card'},h('p',{},"La ligue n'est pas encore configurée. Le commissaire doit la lancer.")));return}
   if(S.spect&&!S.actAs)S.actAs=teams()[0]?.k||null;
   if(S.tab==='accueil'){if(myTeam()&&(S.spect||clubOf(myTeam()))){S.tab='recap';try{history.replaceState(null,'','#recap')}catch(e){}}else{app.append(vHome());return}}
@@ -1400,6 +1402,11 @@ function formatPicker(size,format){let N=Math.min(20,Math.max(4,n(size)||6)),fm=
       FORMATS.map(([k,l])=>h('button',{type:'button',role:'radio','aria-checked':String(k===fm),class:'fmt-opt'+(k===fm?' on':''),onclick:()=>{fm=k;draw()}},h('strong',{},l),h('span',{class:'small muted'},k==='ar'?'Chacun affronte les autres 2 fois':'Jusqu\'aux derniers matchs de la saison régulière')))),
     h('p',{class:'small muted',style:'margin:8px 0 0'},desc()))};
   draw();return{el:wrap,get:()=>({size:N,format:fm}),onChange:f=>onCh.push(f)}}
+/* Connexion perdue : jamais l'écran « Lancer la ligue » tant que le serveur n'a pas répondu */
+function offlineCard(){const on=navigator.onLine!==false;return h('div',{class:'card off-card'},h('img',{src:'mascotte/soucoupe.svg?v=4',alt:'',width:120}),h('h1',{},on?'La ligue ne répond pas':'Connexion perdue'),
+  h('p',{class:'muted'},on?'Le serveur met du temps à répondre. Tes données sont en sécurité : réessaie dans un instant.':'Vérifie ta connexion internet. Tes données sont en sécurité : la ligue s\x27affichera dès que la connexion reviendra.'),
+  h('button',{type:'button',class:'pri',onclick:()=>location.reload()},'Réessayer'))}
+addEventListener('online',()=>{if(S.fb&&!S.cfgSeen)location.reload()});
 function vSetup(){const root=!S.lid||S.lid==='parquet';const fp=formatPicker(S.league?.size||6,S.league?.format||'ar');const box=h('div',{class:'grid2'});let names=[];
   const def=['Ari','Tito','Tibo','Tristan','Bourhane','Rod'];
   const drawNames=()=>{const N=fp.get().size;const old=names.map(i=>i.value);names=Array.from({length:N},(_,x)=>h('input',{value:old[x]??(root&&def[x]?def[x]:'Équipe '+(x+1)),'aria-label':'Nom de l\'équipe '+(x+1)}));box.replaceChildren(...names)};
@@ -2644,7 +2651,7 @@ function mockDb(){const KEY='parquet-demo';let store={};try{store=JSON.parse(loc
   const snapDoc=p=>({id:p.split('/').pop(),exists:p in store,data:()=>clone(store[p]),metadata:{}});
   const docsIn=c=>Object.keys(store).filter(p=>p.startsWith(c+'/')&&p.split('/').length===c.split('/').length+1).sort().map(snapDoc);
   const doc=p=>({id:p.split('/').pop(),path:p,get:async()=>snapDoc(p),set:async d=>{store[p]=clone(d);persist()},update:async d=>{store[p]={...store[p],...clone(d)};persist()},delete:async()=>{delete store[p];persist()},
-    onSnapshot:(f)=>{const g=()=>f(snapDoc(p));subs.add(g);setTimeout(g,0);return()=>subs.delete(g)}});
+    onSnapshot:(...a)=>{const f=a.find(x=>typeof x==='function');const g=()=>f(snapDoc(p));subs.add(g);setTimeout(g,0);return()=>subs.delete(g)}});
   const col=c=>({path:c,doc:id=>doc(c+'/'+(id||Math.random().toString(36).slice(2,12))),add:async d=>{const r=doc(c+'/'+Math.random().toString(36).slice(2,12));await r.set(d);return r},
     get:async()=>{const d=docsIn(c);return{docs:d,size:d.length,empty:!d.length}},onSnapshot:(f)=>{const g=()=>{const d=docsIn(c);f({docs:d,size:d.length,empty:!d.length,docChanges:()=>[],metadata:{}})};subs.add(g);setTimeout(g,0);return()=>subs.delete(g)}});
   return{doc,collection:col}}
@@ -2693,7 +2700,7 @@ async function openLeague(f,u){const qs=new URLSearchParams(location.search);let
   S.owner=lid==='parquet'?(isRootAdmin()||S.league.owner===u.uid):S.league.owner===u.uid;
   /* Ligue historique : l'annuaire est créé par le commissaire, et chaque joueur qui y a une équipe s'y inscrit */
   if(lid==='parquet'){f.collection('claims').get().then(async cs=>{const uids=cs.docs.filter(d=>!d.data().migrated&&!d.id.startsWith('demo-')).map(d=>d.id);
-    if(!L?.exists&&isRootAdmin()){const all=[...new Set([u.uid,...uids])];await f.doc('leagueIndex/parquet').set({name:'Parquet',owner:u.uid,members:[u.uid],createdAt:Date.now()});await f.doc('leagueIndex/parquet').update({members:all});const doc={name:'Parquet',owner:u.uid,members:all};S.league={id:'parquet',...doc};loadMyLeagues()}
+    if(L&&!L.exists&&isRootAdmin()){const all=[...new Set([u.uid,...uids])];await f.doc('leagueIndex/parquet').set({name:'Parquet',owner:u.uid,members:[u.uid],createdAt:Date.now()});await f.doc('leagueIndex/parquet').update({members:all});const doc={name:'Parquet',owner:u.uid,members:all};S.league={id:'parquet',...doc};loadMyLeagues()}
     else if(L?.exists&&uids.includes(u.uid)&&!(S.league.members||[]).includes(u.uid))await f.doc('leagueIndex/parquet').update({members:firebase.firestore.FieldValue.arrayUnion(u.uid)}).catch(()=>{})}).catch(()=>{})}
   loadMyLeagues();
   const base=lid==='parquet'?f:scoped(f,'leagues/'+lid+'/');
@@ -2822,7 +2829,8 @@ async function start(){let user=null;
   const coll=(name,fn)=>db.collection(name).onSnapshot(once(s=>fn(s.docs.map(d=>({id:d.id,...d.data()})))),err);
   const merge=()=>{const m=new Map(S.cat.map(p=>[p.id,{...p,cote:effCote(p.base,p.inj),owner:null,salary:0}]));
     for(const d of S.dbp){const c=m.get(d.id);m.set(d.id,c?{...c,owner:d.owner??null,salary:n(d.salary)}:{...d,custom:true,base:n(d.cote),cats:d.cats||'GFC',pos:d.pos||''})}S.players=[...m.values()]};
-  db.doc('league/config').onSnapshot(once(s=>{S.cfg=s.exists?s.data():null;merge()}),err);
+  /* Hors ligne, Firestore renvoie « document absent » depuis le cache : on attend la réponse du serveur avant de proposer de lancer la ligue */
+  db.doc('league/config').onSnapshot({includeMetadataChanges:true},once(s=>{if(!s.exists&&s.metadata?.fromCache)return;S.cfgSeen=true;S.cfg=s.exists?s.data():null;merge()}),err);
   coll('mercato',d=>{S.rounds=d.filter(x=>/^r\d+$/.test(x.id)).sort((a,b)=>n(b.n)-n(a.n))});
   fetch('schedule.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(s=>{S.sched=s;rerender()});
   loadSeason().then(()=>rerender());setInterval(()=>{if(document.visibilityState==='visible')rerender()},60e3);
