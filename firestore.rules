@@ -38,6 +38,15 @@ service cloud.firestore {
       allow write: if isSelf(uid) || isAdmin();
     }
 
+    // ===== Social : salon de la ligue historique, reserve a ses membres ; chacun supprime ses messages, le commissaire tous =====
+    match /chat/{mid} {
+      function parquetMember() { return isPlayer() && (isAdmin() || request.auth.uid in get(/databases/$(database)/documents/leagueIndex/parquet).data.members); }
+      allow read: if parquetMember();
+      allow create: if parquetMember() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500;
+      allow delete: if isAdmin() || (isPlayer() && resource.data.uid == request.auth.uid);
+    }
+
     // ===== Profil Parquet (pseudo + photo, commun a toutes les ligues) =====
     match /profiles/{uid} {
       allow read: if signedIn();
@@ -65,13 +74,22 @@ service cloud.firestore {
       allow delete: if isPlayer() && resource.data.owner == request.auth.uid;
     }
 
+    // Social : salon de chaque ligue, lu et ecrit par ses membres (pas les spectateurs) ; chacun supprime ses messages, le createur de la ligue tous
+    match /leagues/{lid}/chat/{mid} {
+      function cinfo() { return get(/databases/$(database)/documents/leagueIndex/$(lid)).data; }
+      function cmember() { return isPlayer() && request.auth.uid in cinfo().members; }
+      allow read: if cmember();
+      allow create: if cmember() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500;
+      allow delete: if isPlayer() && (resource.data.uid == request.auth.uid || cinfo().owner == request.auth.uid);
+    }
     // ===== Autres ligues : leagues/<id>/<collection>/<document> =====
     match /leagues/{lid}/{col}/{doc} {
       function info() { return get(/databases/$(database)/documents/leagueIndex/$(lid)).data; }
       function owner() { return isPlayer() && info().owner == request.auth.uid; }
       function member() { return signedIn() && request.auth.uid in info().members; }
       function spectator() { return signedIn() && request.auth.uid in info().get('spectators', []); }
-      function secret() { return col == 'bids' || col == 'compos'; }
+      function secret() { return col == 'bids' || col == 'compos' || col == 'chat'; }
       function mine() { return col in ['claims', 'bids', 'compos', 'trades', 'acks']; }
       allow read: if owner() || (member() && (!secret() || doc == request.auth.uid)) || (spectator() && !secret());
       allow write: if owner() || (isPlayer() && member() && mine() && doc == request.auth.uid);
