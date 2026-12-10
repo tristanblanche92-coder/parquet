@@ -681,6 +681,18 @@ dialog.mu-sheet{width:min(900px,96vw)}
 .soc-send{flex:none;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center}
 @media(min-width:1100px){.soc-grid{grid-template-columns:280px minmax(0,1fr);align-items:start}.soc-groups{flex-direction:column;overflow:visible}.soc-g{width:100%}.soc-g strong{max-width:190px}.soc-side{position:sticky;top:100px}}
 @media(max-width:640px){.soc-room{height:calc(100dvh - 290px);min-height:360px}.soc-msg{max-width:90%}}
+/* Social : liste des groupes, puis le groupe */
+.soc-list{display:flex;flex-direction:column;gap:10px}
+.soc-row{display:flex;align-items:center;gap:14px;width:100%;margin:0;padding:14px 16px;text-align:left;color:var(--ink);cursor:pointer;border:1px solid var(--line);transition:border-color .2s,transform .15s,box-shadow .2s}
+.soc-row:hover{border-color:var(--accline);box-shadow:0 8px 22px color-mix(in srgb,var(--acc) 14%,transparent)}.soc-row:active{transform:scale(.99)}
+.soc-row-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.soc-row-mid strong{font-size:16px}.soc-row-mid small{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.soc-row-end{display:flex;align-items:center;gap:10px;flex:none}.soc-row-end small{font-size:11.5px}
+.soc-go{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--acc2);color:var(--acc);font:700 20px Inter,sans-serif;line-height:1}
+.soc-back{flex:none;width:36px;height:36px;min-height:0;padding:0;border:none;border-radius:50%;background:var(--acc2);color:var(--acc);font:700 22px Inter,sans-serif;line-height:1;cursor:pointer}.soc-back:hover{background:var(--acc);color:var(--accink)}
+.soc .soc-room{height:calc(100dvh - 190px);max-height:760px;min-height:420px;margin-top:4px}
+.soc-msg{align-items:flex-start}.soc-avc{width:34px;flex:none;display:flex;justify-content:center}.soc-avc .soc-av{width:34px;height:34px}
+.soc-msg.me .soc-n{color:var(--accink);opacity:.85}
+@media(max-width:640px){.soc .soc-room{height:calc(100dvh - 230px);min-height:380px}.soc-row{padding:12px}.soc-row-end small{display:none}}
 /* Free agency : en-tête budget, étapes, champ − valeur + */
 .fa-hero{position:relative;overflow:hidden;margin:4px 0 16px;padding:18px 20px;border-radius:24px;border:1px solid var(--accline);background:radial-gradient(90% 140% at 0% 100%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 60%),linear-gradient(135deg,var(--card),color-mix(in srgb,var(--acc) 7%,var(--card)));box-shadow:0 14px 34px rgba(0,0,0,.16)}
 .fa-h-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}.fa-h-top h1{margin:6px 0 0;font-size:clamp(28px,4vw,40px);line-height:1;letter-spacing:-.02em}
@@ -2338,13 +2350,30 @@ function chatGroups(){const L=(S.myLeagues||[S.league]).filter(x=>x&&(!S.fb||(x.
 function chatListen(lid){if(S.chatSub?.lid===lid||!S.fs||S.anon)return;S.chatSub?.off?.();S.chatMsgs=S.chatMsgs||{};S.chatErr=null;
   const off=S.fs.collection(chatPath(lid)).orderBy('at','desc').limit(150).onSnapshot(s=>{S.chatMsgs[lid]=s.docs.map(d=>({id:d.id,...d.data()})).reverse();S.chatErr=null;S.chatDraw?.()},e=>{S.chatErr=e?.code||'err';S.chatDraw?.()});
   S.chatSub={lid,off}}
-function vSocial(){const groups=chatGroups();if(!S.chatL||!groups.some(g=>g.id===S.chatL))S.chatL=groups.some(g=>g.id===S.lid)?S.lid:groups[0].id;const lid=S.chatL,G=groups.find(g=>g.id===lid)||groups[0];
-  const box=h('div',{class:'soc'},pageHero('Social','commentateur','Discute avec les managers de tes ligues : un groupe par ligue.','Entre managers'));
-  if(S.demo||!S.fs){box.append(h('div',{class:'card'},h('strong',{},'Social'),h('p',{class:'small muted',style:'margin:6px 0 0'},'Les groupes de discussion fonctionnent sur le site en ligne, une fois connecté.')));return box}
-  if(S.anon||S.spect){box.append(h('div',{class:'card'},h('strong',{},'Réservé aux managers'),h('p',{class:'small muted',style:'margin:6px 0 0'},'Rejoins une ligue pour discuter avec ses managers.')));return box}
-  chatListen(lid);
-  /* Groupes : une pastille par ligue */
-  const list=h('div',{class:'soc-groups',role:'tablist','aria-label':'Groupes'},groups.map(g=>h('button',{type:'button',role:'tab','aria-selected':String(g.id===lid),class:'soc-g'+(g.id===lid?' on':''),onclick:()=>{S.chatL=g.id;render()}},leagueLogo(g,32),h('span',{},h('strong',{},g.name||'Parquet'),h('small',{},(g.members||[]).length?(g.members.length+' manager'+(g.members.length>1?'s':'')):'Ligue')))));
+/* Dernier message de chaque groupe, pour la liste des groupes */
+function chatLastListen(lid){S.chatLast=S.chatLast||{};S.lastSubs=S.lastSubs||{};if(S.lastSubs[lid]||!S.fs||S.anon)return;
+  S.lastSubs[lid]=S.fs.collection(chatPath(lid)).orderBy('at','desc').limit(1).onSnapshot(s=>{const d=s.docs[0];S.chatLast[lid]=d?{id:d.id,...d.data()}:null;S.groupsDraw?.()},()=>{S.chatLast[lid]=null;S.groupsDraw?.()})}
+/* Photo et nom à jour de l'auteur (profil Parquet), sinon ceux enregistrés avec le message */
+function chatAuthor(m){S.pc=S.pc||{};const u=m.uid;if(u&&S.pc[u]===undefined&&S.fs){S.pc[u]=null;S.fs.doc('profiles/'+u).get().then(d=>{S.pc[u]=d.exists?d.data():{};S.chatDraw?.()}).catch(()=>{S.pc[u]={}})}
+  const p=S.pc[u]||{};return{name:(p.name||m.name||'Manager').trim(),photo:p.photo||m.photo||null}}
+const chatAv=(a,size)=>h('span',{class:'soc-av',style:size?'width:'+size+'px;height:'+size+'px':null},a.photo?h('img',{src:a.photo,alt:''}):h('span',{},initials(a.name)));
+const chatWhen=t=>{const d=new Date(t),now=new Date();return d.toDateString()===now.toDateString()?d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+function vSocial(){const groups=chatGroups();
+  const box=h('div',{class:'soc'});
+  if(S.demo||!S.fs){box.append(pageHero('Social','commentateur','Discute avec les managers de tes ligues : un groupe par ligue.','Entre managers'),h('div',{class:'card'},h('strong',{},'Social'),h('p',{class:'small muted',style:'margin:6px 0 0'},'Les groupes de discussion fonctionnent sur le site en ligne, une fois connecté.')));return box}
+  if(S.anon||S.spect){box.append(pageHero('Social','commentateur','Discute avec les managers de tes ligues : un groupe par ligue.','Entre managers'),h('div',{class:'card'},h('strong',{},'Réservé aux managers'),h('p',{class:'small muted',style:'margin:6px 0 0'},'Rejoins une ligue pour discuter avec ses managers.')));return box}
+  if(S.chatOpen&&!groups.some(g=>g.id===S.chatOpen))S.chatOpen=null;
+  /* 1) Liste des groupes : on entre dans un groupe pour discuter */
+  if(!S.chatOpen){box.append(pageHero('Social','commentateur','Un groupe par ligue : entre dans un groupe pour discuter avec ses managers.','Entre managers'));
+    const list=h('div',{class:'soc-list'});
+    S.groupsDraw=()=>{list.replaceChildren(...groups.map(g=>{const last=S.chatLast?.[g.id];const a=last?chatAuthor(last):null;
+      return h('button',{type:'button',class:'soc-row card',onclick:()=>{S.chatOpen=g.id;S.chatScrolled=false;render();window.scrollTo(0,0)}},leagueLogo(g,48),
+        h('span',{class:'soc-row-mid'},h('strong',{},g.name||'Parquet'),h('small',{class:'muted'},last===undefined?'…':last?(last.uid===S.uid?'Toi':a.name)+' : '+last.text:'Pas encore de message · '+((g.members||[]).length||'')+' manager'+((g.members||[]).length>1?'s':''))),
+        h('span',{class:'soc-row-end'},last?h('small',{class:'muted'},chatWhen(last.at)):null,h('span',{class:'soc-go','aria-hidden':'true'},'›')))}))};
+    groups.forEach(g=>chatLastListen(g.id));S.groupsDraw();
+    box.append(h('h2',{},'Mes groupes'),list);return box}
+  /* 2) Dans un groupe : fil de discussion avec photo et nom de chaque personne */
+  S.groupsDraw=null;const lid=S.chatOpen,G=groups.find(g=>g.id===lid);chatListen(lid);
   const thread=h('div',{class:'soc-thread','aria-live':'polite'});
   const ta=h('textarea',{rows:1,maxlength:500,placeholder:'Écris un message à '+(G.name||'la ligue')+'…','aria-label':'Message'});ta.value=S.chatDraft?.[lid]||'';
   const fit=()=>{ta.style.height='auto';ta.style.height=Math.min(140,ta.scrollHeight)+'px'};
@@ -2352,28 +2381,27 @@ function vSocial(){const groups=chatGroups();if(!S.chatL||!groups.some(g=>g.id==
   const me={name:(myProf().name||S.claims[S.uid]?.name||S.auth?.currentUser?.displayName||'Manager').slice(0,40),photo:myProf().photo||S.claims[S.uid]?.photo||null};
   async function send(){const t=ta.value.trim().slice(0,500);if(!t)return;sendB.disabled=true;
     try{await S.fs.collection(chatPath(lid)).add({uid:S.uid,name:me.name,photo:me.photo||null,text:t,at:Date.now()});ta.value='';(S.chatDraft||={})[lid]='';fit();ta.focus()}
-    catch(e){toast(e?.code==='permission-denied'?'Envoi refusé : tu n\x27es pas membre de cette ligue (ou le salon n\x27est pas encore ouvert).':'Envoi impossible, réessaie.')}sendB.disabled=false}
+    catch(e){toast(e?.code==='permission-denied'?'Envoi refusé : tu n\x27es pas membre de cette ligue.':'Envoi impossible, réessaie.')}sendB.disabled=false}
   sendB.addEventListener('click',send);
   ta.addEventListener('input',()=>{(S.chatDraft||={})[lid]=ta.value;fit()});
   ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
-  const fmt=t=>{const d=new Date(t),now=new Date();return d.toDateString()===now.toDateString()?d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
   const isMod=G.owner===S.uid||(lid==='parquet'&&S.owner);
   S.chatDraw=()=>{const msgs=S.chatMsgs?.[lid];const atBottom=thread.scrollHeight-thread.scrollTop-thread.clientHeight<80;
-    if(S.chatErr)return thread.replaceChildren(h('div',{class:'soc-empty'},h('strong',{},'Salon indisponible pour l\x27instant'),h('span',{class:'small muted'},S.chatErr==='permission-denied'?'Le salon de cette ligue n\x27est pas encore ouvert.':'Vérifie ta connexion, puis réessaie.')));
+    if(S.chatErr)return thread.replaceChildren(h('div',{class:'soc-empty'},h('strong',{},'Groupe indisponible pour l\x27instant'),h('span',{class:'small muted'},'Vérifie ta connexion, puis réessaie.')));
     if(!msgs)return thread.replaceChildren(h('div',{class:'soc-empty'},h('span',{class:'small muted'},'Chargement des messages…')));
     if(!msgs.length)return thread.replaceChildren(h('div',{class:'soc-empty'},h('img',{src:'mascotte/commentateur.svg?v=1',alt:'',width:90}),h('strong',{},'Pas encore de message'),h('span',{class:'small muted'},'Lance la discussion : chambre tes adversaires, annonce un échange…')));
-    let lastDay='',lastU='';const out=[];
+    let lastDay='',lastU='',lastT=0;const out=[];
     for(const m of msgs){const day=new Date(m.at).toDateString();if(day!==lastDay){out.push(h('div',{class:'soc-day'},new Date(m.at).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})));lastDay=day;lastU=''}
-      const mine=m.uid===S.uid,first=m.uid!==lastU;lastU=m.uid;
+      const mine=m.uid===S.uid,first=m.uid!==lastU||m.at-lastT>10*60e3;lastU=m.uid;lastT=m.at;const a=mine?{name:me.name,photo:me.photo}:chatAuthor(m);
       out.push(h('div',{class:'soc-msg'+(mine?' me':'')+(first?' first':'')},
-        mine?null:h('span',{class:'soc-av'},first?(m.photo?h('img',{src:m.photo,alt:''}):h('span',{},initials(m.name))):null),
-        h('div',{class:'soc-b'},first&&!mine?h('span',{class:'soc-n'},m.name||'Manager'):null,h('p',{},m.text),h('span',{class:'soc-t'},fmt(m.at),
+        h('span',{class:'soc-avc'},first?chatAv(a):null),
+        h('div',{class:'soc-b'},first?h('span',{class:'soc-n'},mine?'Toi':a.name):null,h('p',{},m.text),h('span',{class:'soc-t'},chatWhen(m.at),
           mine||isMod?h('button',{type:'button',class:'soc-del','aria-label':'Supprimer ce message',title:'Supprimer',onclick:async()=>{if(!confirm('Supprimer ce message ?'))return;try{await S.fs.doc(chatPath(lid)+'/'+m.id).delete()}catch(e){toast('Suppression impossible')}}},'×'):null))))}
-    thread.replaceChildren(...out);if(atBottom||!S.chatScrolled){thread.scrollTop=thread.scrollHeight;S.chatScrolled=true}};
-  thread.addEventListener('scroll',()=>{S.chatScrolled=true});S.chatScrolled=false;
-  box.append(h('div',{class:'soc-grid'},h('aside',{class:'soc-side'},h('h2',{},'Mes groupes'),list),
-    h('section',{class:'soc-room card'},h('header',{class:'soc-head'},leagueLogo(G,36),h('div',{},h('strong',{},G.name||'Parquet'),h('small',{class:'muted'},'Visible par les managers de la ligue'))),thread,
-      h('div',{class:'soc-compose'},ta,sendB))));
+    thread.replaceChildren(...out);if(atBottom||!S.chatScrolled){thread.scrollTop=thread.scrollHeight}};
+  thread.addEventListener('scroll',()=>{S.chatScrolled=true});
+  const back=h('button',{type:'button',class:'soc-back','aria-label':'Retour aux groupes',onclick:()=>{S.chatOpen=null;render();window.scrollTo(0,0)}},'‹');
+  box.append(h('section',{class:'soc-room card'},h('header',{class:'soc-head'},back,leagueLogo(G,38),h('div',{},h('strong',{},G.name||'Parquet'),h('small',{class:'muted'},((G.members||[]).length?G.members.length+' managers · ':'')+'groupe de la ligue'))),thread,
+    h('div',{class:'soc-compose'},ta,sendB)));
   setTimeout(()=>{S.chatDraw?.();fit()});return box}
 function vRules(){const T=(head,rows)=>h('div',{class:'scroll'},h('table',{},h('thead',{},h('tr',{},head.map(x=>h('th',{scope:'col'},x)))),h('tbody',{},rows.map(r=>h('tr',{},r.map(x=>h('td',{},x)))))));
   const root=h('div',{class:'rules'},pageHero('Règles du jeu','regles','Free agency, compo, barème, bonus : tout ce qui fait gagner un match.','Le règlement'),
