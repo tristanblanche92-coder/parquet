@@ -1732,7 +1732,7 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
     ch[i].replaceChildren(...(!p?[h('option',{value:''},'Choisis d\'abord le joueur')]:g.length===1?[h('option',{value:g[0].d},gameLabel(g[0])+' · seul match')]:g.length?g.map(x=>h('option',{value:x.d,selected:x.d===sel},gameLabel(x))):[h('option',{value:''},S.sched?'Pas de match '+ab(p.nba||'')+' dans la fenêtre'+win:'Calendrier en cours de chargement')]));
     if(sel)ch[i].value=sel;ch[i].disabled=lk||g.length<2;ch[i].classList.toggle('one-game',g.length===1);drawMatchLine(i)};
   /* Match pris en compte, sur la carte du joueur : une pastille (seul match ou aucun) ou un petit menu (plusieurs matchs) */
-  const gShort=g=>new Date(g.d+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',timeZone:'UTC'})+(g.home?' vs ':' @ ')+ab(g.opp);
+  const gShort=g=>new Date(g.d+'T12:00:00Z').toLocaleDateString('fr-FR',innerWidth<560?{day:'numeric',timeZone:'UTC'}:{weekday:'short',day:'numeric',timeZone:'UTC'})+(g.home?' vs ':' @ ')+ab(g.opp);
   const mEls=[0,1,2,3,4].map(()=>h('div',{class:'slot-g'}));
   function drawMatchLine(i){const p=pl(st[i].value),g=p?gamesFor(p,j):[];const el=mEls[i];el.className='slot-g';
     for(const o of ch[i].options){const x=g.find(y=>y.d===o.value);if(x)o.textContent=gShort(x)}
@@ -1782,7 +1782,7 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
     subAv[k][0].replaceChildren(r.o?avatar(pl(r.o)):h('span',{class:'av ss-empty'},'?'));subAv[k][1].replaceChildren(r.i?avatar(pl(r.i)):h('span',{class:'av ss-empty'},'?'))}
   subs.forEach((s,k)=>{for(const el of[s.o,s.s,s.v,s.i])el.addEventListener(el===s.v?'input':'change',()=>drawSubTag(k))});
   subCards=subs.map((s,k)=>h('div',{class:'ss-card'},
-    h('div',{class:'ss-head'},h('span',{class:'ss-n'},String(k+1)),h('span',{class:'ss-t'},'Remplacement'),subTags[k],lk?null:h('button',{type:'button',class:'ss-x','aria-label':'Retirer le remplacement '+(k+1),onclick:()=>{s.o.value='';s.i.value='';s.v.value='';s.x={};subOpen[k]=false;drawSubs();drawSubTag(k);drawSubList()}},'×')),
+    h('div',{class:'ss-head'},h('span',{class:'ss-n'},String(k+1)),h('span',{class:'ss-t'},'Remplacement'),subTags[k],lk?null:h('button',{type:'button',class:'ss-x','aria-label':'Retirer le remplacement '+(k+1),onclick:()=>{s.o.value='';s.i.value='';s.v.value='';s.x={};subOpen[k]=false;drawSubs();drawSubTag(k);drawSubList();drawVal()}},'×')),
     h('div',{class:'ss-flow'},h('div',{class:'ss-side out'},subAv[k][0],h('span',{class:'ss-lbl'},'Sort'),s.o),h('span',{class:'ss-arrow','aria-hidden':'true',innerHTML:'<svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>'}),h('div',{class:'ss-side in'},subAv[k][1],h('span',{class:'ss-lbl'},'Entre'),s.i)),
     h('div',{class:'ss-cond'},h('span',{},'si le titulaire fait moins de'),s.v,s.s)));
   const subAdd=h('button',{type:'button',class:'ss-add',onclick:()=>{const k=subOpen.indexOf(false);if(k<0)return;subOpen[k]=true;drawSubList();subCards[k].querySelector('select')?.focus()}});
