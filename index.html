@@ -604,6 +604,7 @@ dialog.mu-sheet{width:min(900px,96vw)}
 .slot-g.none .sg-chip{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
 .slot .slot-g.multi select{min-height:24px;padding:1px 4px;font-size:10.5px;font-weight:700;color:var(--acc);background:var(--acc2);border:1px solid var(--accline);border-radius:999px;text-align:center;max-width:100%}
 /* Tactique : remplacements */
+.ss-card[hidden],.ss-add[hidden],.ss-empty-box[hidden]{display:none}
 .ss-card{position:relative;margin-bottom:10px;padding:12px 14px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.08);transition:border-color .2s}
 .ss-card.ok{border-color:color-mix(in srgb,var(--good) 55%,var(--line))}.ss-card.half{border-color:#F59E0B}
 .ss-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
@@ -1704,12 +1705,12 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
   const cdT=lockAt&&!began?setInterval(tick,1000):0;
   const liveJ=(()=>{const cj=cur();if(cj===j||!jStarted(cj))return null;const m=sched(cj).find(x=>x.includes(me));
     return h('button',{type:'button',class:'th-live',onclick:()=>m?openMatchup(cj,m[0],m[1]):go('resultats')},h('span',{class:'live-dot','aria-hidden':'true'}),h('span',{},'Journée '+cj+' en direct'),h('span',{class:'th-live-go'},'Voir ma tactique →'))})();
-  hero.append(h('div',{class:'th-top'},
+  hero.append(...[h('div',{class:'th-top'},
       h('div',{class:'th-j','aria-label':'Journée '+j},h('small',{},'Journée'),h('b',{},String(j))),
       h('div',{class:'th-info'},h('h1',{},'Tactique'),h('p',{class:'th-dates'},wdH.length?dShort(wdH[0])+' → '+dShort(wdH[wdH.length-1]):(j%2?'Lundi → mercredi':'Jeudi → dimanche')),h('p',{class:'th-sub'},'5 titulaires marquent')),
       stEl),
     lockAt&&!began?h('div',{class:'th-cd'},h('span',{class:'th-cd-l'},'Verrouillage dans'),h('div',{class:'th-tiles'},...tiles.map(t=>t.el))):null,
-    liveJ);
+    liveJ].filter(Boolean));
   setSt(began?'lock':cd?.j?.[j]?'ok':'todo');if(cdT)tick();
   const box=h('div',{},hero);
   if(ro.length<5){box.append(h('div',{class:'card'},h('p',{style:'margin:0'},'Il te faut au moins 5 joueurs dans ton effectif.'),h('button',{type:'button',class:'link',onclick:()=>go('mercato')},'Aller à la free agency')));return box}
