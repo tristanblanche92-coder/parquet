@@ -2410,7 +2410,7 @@ function vSocial(){const groups=chatGroups();
   sendB.addEventListener('click',send);
   ta.addEventListener('input',()=>{(S.chatDraft||={})[lid]=ta.value;fit()});
   ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
-  const isMod=G.owner===S.uid||(lid==='parquet'&&S.owner);
+  const isMod=G.owner===S.uid||isRootAdmin()||(lid==='parquet'&&S.owner);
   S.chatDraw=()=>{const msgs=S.chatMsgs?.[lid];const atBottom=thread.scrollHeight-thread.scrollTop-thread.clientHeight<80;
     if(S.chatErr)return thread.replaceChildren(h('div',{class:'soc-empty'},h('strong',{},'Groupe indisponible pour l\x27instant'),h('span',{class:'small muted'},'Vérifie ta connexion, puis réessaie.')));
     if(!msgs)return thread.replaceChildren(h('div',{class:'soc-empty'},h('span',{class:'small muted'},'Chargement des messages…')));
@@ -2711,7 +2711,7 @@ async function openLeague(f,u){const qs=new URLSearchParams(location.search);let
   if(lid!=='parquet'&&!L?.exists){lid='parquet';L=await f.doc('leagueIndex/parquet').get().catch(()=>null)}
   S.lid=lid;try{localStorage.setItem('parquet-league',lid)}catch(e){}
   S.league={id:lid,...(L?.exists?L.data():{name:'Parquet',owner:null,members:[]})};showLeagueInUrl();
-  S.owner=lid==='parquet'?(isRootAdmin()||S.league.owner===u.uid):S.league.owner===u.uid;
+  S.owner=isRootAdmin()||S.league.owner===u.uid /* administrateur du site : commissaire de toutes les ligues */;
   /* Ligue historique : chaque joueur qui y a une équipe s'inscrit dans l'annuaire. L'annuaire n'est JAMAIS recréé automatiquement :
      le 10/12/2026, une coupure réseau l'a fait prendre pour absent et l'a remis à zéro (nom, image, membres). */
   if(lid==='parquet'&&L?.exists){f.collection('claims').get().then(async cs=>{const uids=cs.docs.filter(d=>!d.data().migrated&&!d.id.startsWith('demo-')).map(d=>d.id);

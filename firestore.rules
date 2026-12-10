@@ -3,10 +3,11 @@ rules_version = '2';
 // - ligue historique "parquet" : donnees a la racine, commissaire = PARQUET_ADMINS ;
 // - autres ligues : donnees sous leagues/<id>/..., commissaire = createur (leagueIndex/<id>.owner), lecture reservee aux membres ;
 // - chacun n'ecrit que SES documents (claims, bids, compos, trades, acks) ; un spectateur (anonyme) n'ecrit jamais ;
-// - offres (bids) et compos restent secretes : seul leur auteur et le commissaire les lisent.
+// - offres (bids) secretes : seul leur auteur les lit (le commissaire seulement celles du mode « Tester seul ») ; compos : auteur + commissaire.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+    // Administrateur du site (createur de Parquet) : commissaire de la ligue historique et, au-dessus des createurs, de toutes les ligues
     function isAdmin() { return signedIn() && request.auth.uid in ['nqrlZJaVdyOoJotP5ePX4iAgR9Y2']; }
     // Spectateur = connexion anonyme : il lit ce qui est public, n'ecrit jamais
     function isPlayer() { return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
@@ -23,8 +24,12 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if isSelf(uid) || isAdmin();
     }
+    // Offres secretes : chacun ne lit que les siennes ; le commissaire ne lit que celles du mode « Tester seul » (demo-<equipe>).
+    // L'attribution est faite par le serveur (fonctions Firebase), qui n'est pas soumis a ces regles.
     match /bids/{uid} {
-      allow read, write: if isSelf(uid) || isAdmin();
+      allow read: if isSelf(uid) || (isAdmin() && uid.matches('demo-.*'));
+      allow create, update: if isSelf(uid) || (isAdmin() && uid.matches('demo-.*'));
+      allow delete: if isSelf(uid) || isAdmin();
     }
     match /compos/{uid} {
       allow read, write: if isSelf(uid) || isAdmin();
@@ -61,7 +66,7 @@ service cloud.firestore {
       // le commissaire modifie sa ligue (nom, photo...) ; n'importe quel joueur peut seulement s'y ajouter lui-meme (lien d'invitation)
       allow update: if isPlayer() && (
         resource.data.owner == request.auth.uid
-        || (lid == 'parquet' && isAdmin())
+        || isAdmin()
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
             && request.resource.data.members.hasAll(resource.data.members)
             && request.resource.data.members.size() == resource.data.members.size() + 1
@@ -71,28 +76,32 @@ service cloud.firestore {
             && request.resource.data.spectators.hasAll(resource.data.get('spectators', []))
             && request.resource.data.spectators.size() == resource.data.get('spectators', []).size() + 1
             && request.auth.uid in request.resource.data.spectators));
-      allow delete: if isPlayer() && resource.data.owner == request.auth.uid;
+      allow delete: if isPlayer() && (resource.data.owner == request.auth.uid || isAdmin());
     }
 
     // Social : salon de chaque ligue, lu et ecrit par ses membres (pas les spectateurs) ; chacun supprime ses messages, le createur de la ligue tous
     match /leagues/{lid}/chat/{mid} {
       function cinfo() { return get(/databases/$(database)/documents/leagueIndex/$(lid)).data; }
       function cmember() { return isPlayer() && request.auth.uid in cinfo().members; }
-      allow read: if cmember();
+      allow read: if cmember() || isAdmin();
       allow create: if cmember() && request.resource.data.uid == request.auth.uid
         && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500;
-      allow delete: if isPlayer() && (resource.data.uid == request.auth.uid || cinfo().owner == request.auth.uid);
+      allow delete: if isPlayer() && (resource.data.uid == request.auth.uid || cinfo().owner == request.auth.uid || isAdmin());
     }
     // ===== Autres ligues : leagues/<id>/<collection>/<document> =====
     match /leagues/{lid}/{col}/{doc} {
       function info() { return get(/databases/$(database)/documents/leagueIndex/$(lid)).data; }
-      function owner() { return isPlayer() && info().owner == request.auth.uid; }
+      // commissaire = createur de la ligue, ou l'administrateur du site (memes droits, offres secretes comprises)
+      function owner() { return isPlayer() && (info().owner == request.auth.uid || isAdmin()); }
       function member() { return signedIn() && request.auth.uid in info().members; }
       function spectator() { return signedIn() && request.auth.uid in info().get('spectators', []); }
       function secret() { return col == 'bids' || col == 'compos' || col == 'chat'; }
       function mine() { return col in ['claims', 'bids', 'compos', 'trades', 'acks']; }
-      allow read: if owner() || (member() && (!secret() || doc == request.auth.uid)) || (spectator() && !secret());
-      allow write: if owner() || (isPlayer() && member() && mine() && doc == request.auth.uid);
+      // le createur ne lit/ecrit les offres (bids) que pour lui-meme et le mode « Tester seul » ; il peut seulement les supprimer (remise a zero)
+      function ownerBids() { return col != 'bids' || doc == request.auth.uid || doc.matches('demo-.*'); }
+      allow read: if (owner() && ownerBids()) || (member() && (!secret() || doc == request.auth.uid)) || (spectator() && !secret());
+      allow create, update: if (owner() && ownerBids()) || (isPlayer() && member() && mine() && doc == request.auth.uid);
+      allow delete: if owner() || (isPlayer() && member() && mine() && doc == request.auth.uid);
     }
   }
 }
