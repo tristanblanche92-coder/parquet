@@ -651,6 +651,8 @@ dialog.mu-sheet{width:min(900px,96vw)}
 .sc-p .abs-ico{width:15px;height:15px;right:-3px;bottom:-3px}
 @media(max-width:520px){.sc-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sc-n .seg{min-width:0}}
 /* Absent : rond barré rouge */
+.av-inj{position:relative;display:inline-flex;flex:none}.av-inj.out .av{opacity:.6;filter:grayscale(.5)}
+.inj-ico{position:absolute;right:-3px;bottom:-3px;width:16px;height:16px;border-radius:4px;background:#fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.35);z-index:2}.inj-ico svg{width:12px;height:12px;fill:#E5484D}
 .av-abs{position:relative;display:inline-flex;flex:none}.av-abs .av{opacity:.55;filter:grayscale(.6)}
 .abs-ico{position:absolute;right:-4px;bottom:-4px;width:19px;height:19px;border-radius:50%;background:var(--card);color:#E5484D;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3);z-index:2}
 .abs-ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
@@ -1993,6 +1995,8 @@ function mvpOf(j,k){const p=sched(j).find(x=>x.includes(k));if(!p)return null;co
 /* Absent (n'a pas joué) : rond barré rouge, posé sur la photo du joueur */
 const absIco=inl=>h('span',{class:'abs-ico'+(inl?' inl':''),title:'Absent','aria-label':'Absent',innerHTML:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.8 5.8l12.4 12.4"/></svg>'});
 const absWrap=(av,on)=>on?h('span',{class:'av-abs'},av,absIco()):av;
+/* Blessure : croix rouge type infirmerie */
+const injWrap=(av,inj)=>{const t='Blessé'+(inj?.s?' ('+inj.s+')':'');return h('span',{class:'av-inj'+(inj?.s==='Out'?' out':''),title:t},av,h('span',{class:'inj-ico','aria-label':t,innerHTML:'<svg viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>'}))};
 function resLine(j,l,mvp){const st=S.jr[j]?.stats?.[l.p]||{},p=pl(l.p);const g=p&&st.date?gamesFor(p,j).find(x=>x.d===st.date):null;
   const parts=l.r==='abs'?[]:E.breakdown(st);const base=parts.reduce((s,x)=>s+x[1],0);
   const chips=[...parts.map(([t,v],i)=>h('span',{class:'rc-chip'+(v<0?' neg':'')},h('b',{},SGN(v)),i===0&&/^[0-9]+ pts$/.test(t)?' pts':' ('+t+')')),
@@ -2321,14 +2325,17 @@ function vScout(){const me=myTeam(),T=teams();const order=[...(me?[me]:[]),...T.
   const nSeg=h('div',{class:'sc-n'},h('span',{class:'small muted'},'Afficher'),seg([[1,'1'],[2,'2'],[3,'3'],['all','Tous']].filter(([v])=>v==='all'||v<=order.length).map(([v,l])=>[String(v),l]),String(S.scN),v=>{S.scN=v==='all'?'all':n(v);const m=S.scN==='all'?order.length:S.scN;S.scSel=S.scN==='all'?order.slice():[...S.scSel,...order.filter(k=>!S.scSel.includes(k))].slice(0,m);render()},'Nombre de managers'));
   const pick=k=>{if(S.scN==='all')return;let s=S.scSel.filter(x=>x!==k);if(S.scSel.includes(k)&&s.length)S.scSel=s;else if(!S.scSel.includes(k)){s=[...S.scSel,k];S.scSel=N===1?[k]:s.slice(-N)}render()};
   const chips=h('div',{class:'sc-chips',role:'group','aria-label':'Managers'},order.map(k=>{const on=S.scSel.includes(k);return h('button',{type:'button',class:'sc-chip'+(on?' on':''),'aria-pressed':String(on),onclick:()=>pick(k)},teamJersey(k,26),h('span',{},h('strong',{},tname(k)),h('small',{},k===me?'Toi':mgr(k))))}));
-  const SORT=[['salary','Salaire',p=>n(p.salary)],['avg','Score moyen',p=>p.avg],['pts','Points',p=>p.stats?.pts],['reb','Rebonds',p=>p.stats?.reb],['ast','Passes',p=>p.stats?.ast]];
+  /* Stats de la saison dans la ligue : moyennes sur les journées jouées (feuilles de match des journées) */
+  const LS={};for(const J of Object.values(S.jr||{}))for(const[id,st]of Object.entries(J?.stats||{})){if(!st?.played)continue;const o=LS[id]||(LS[id]={g:0,sc:0,pts:0,reb:0,ast:0});o.g++;o.sc+=n(E.score(st));o.pts+=n(st.pts);o.reb+=n(st.reb);o.ast+=n(st.ast)}
+  const ls=(p,f)=>{const o=LS[p.id];return o?(f==='g'?o.g:o[f]/o.g):null};
+  const SORT=[['salary','Salaire',p=>n(p.salary)],['avg','Score moyen',p=>ls(p,'sc')],['pts','Points',p=>ls(p,'pts')],['reb','Rebonds',p=>ls(p,'reb')],['ast','Passes',p=>ls(p,'ast')]];
   if(!S.scSort)S.scSort='salary';
   const sortSel=h('select',{'aria-label':'Trier les joueurs par'},SORT.map(([v,l])=>h('option',{value:v,selected:S.scSort===v},l)));sortSel.addEventListener('change',()=>{S.scSort=sortSel.value;render()});
   box.append(h('div',{class:'card sc-tools'},h('div',{class:'sc-tools-top'},nSeg,h('label',{class:'sc-sort'},h('span',{class:'small muted'},'Trier par'),sortSel)),chips));
   const key=(SORT.find(s=>s[0]===S.scSort)||SORT[0])[2];
   const f1=v=>v==null?'–':(Math.round(v*10)/10).toLocaleString('fr-FR');
   const card=k=>{const ro=roster(k).slice().sort((a,b)=>(key(b)??-1)-(key(a)??-1));const pay=payroll(k),os=offerStats(k),lux=pay>BUDGET;
-    const avgs=ro.map(p=>p.avg).filter(v=>v!=null),tAvg=avgs.length?avgs.reduce((s,v)=>s+v,0)/avgs.length:null;
+    const avgs=ro.map(p=>ls(p,'sc')).filter(v=>v!=null),tAvg=avgs.length?avgs.reduce((s,v)=>s+v,0)/avgs.length:null;
     return h('section',{class:'sc-card card'+(k===me?' me':'')},
       h('header',{class:'sc-h'},teamJersey(k,40),h('div',{},h('strong',{},tname(k),k===me?h('span',{class:'sc-you'},'Toi'):null),h('small',{class:'muted'},mgr(k))),lux?luxTag():null),
       h('div',{class:'sc-cap'},h('div',{class:'fa-cap-row'},h('span',{},'Salary cap'),h('span',{},h('b',{class:'num'},String(pay)),' / '+BUDGET+' M$')),h('div',{class:'fa-meter'+(lux?' lux':'')},h('i',{style:'width:'+Math.min(100,pay/BUDGET*100)+'%'}))),
@@ -2338,11 +2345,11 @@ function vScout(){const me=myTeam(),T=teams();const order=[...(me?[me]:[]),...T.
         h('div',{class:'fa-kpi acc'},h('b',{class:'num'},String(os.all)),h('span',{},'offre'+(os.all>1?'s':'')+' en FA')),
         h('div',{class:'fa-kpi'},h('b',{class:'num'},String(os.won)),h('span',{},'gagnée'+(os.won>1?'s':'')+(os.spent?' · '+os.spent+' M$':'')))),
       ro.length?h('div',{class:'scroll'},h('table',{class:'sc-t'},h('thead',{},h('tr',{},['Joueur','Salaire','Moy.','Pts','Reb','Pas','MJ'].map((x,i)=>h('th',{scope:'col',class:i?'num':null},x)))),
-        h('tbody',{},ro.map(p=>h('tr',{},h('td',{},h('button',{type:'button',class:'sc-p',onclick:()=>openPlayer(p.id)},p.inj?absWrap(avatar(p),p.inj.s==='Out'):avatar(p),h('span',{},h('strong',{},p.name),h('small',{class:'muted'},posLabel(p))))),
-          h('td',{class:'num'},p.salary+' M$'),h('td',{class:'num sc-avg'},f1(p.avg)),h('td',{class:'num'},f1(p.stats?.pts)),h('td',{class:'num'},f1(p.stats?.reb)),h('td',{class:'num'},f1(p.stats?.ast)),h('td',{class:'num'},p.stats?.g!=null?String(p.stats.g):(p.gp||'–')))))))
+        h('tbody',{},ro.map(p=>h('tr',{},h('td',{},h('button',{type:'button',class:'sc-p',onclick:()=>openPlayer(p.id)},p.inj?injWrap(avatar(p),p.inj):avatar(p),h('span',{},h('strong',{},p.name),h('small',{class:'muted'},posLabel(p))))),
+          h('td',{class:'num'},p.salary+' M$'),h('td',{class:'num sc-avg'},f1(ls(p,'sc'))),h('td',{class:'num'},f1(ls(p,'pts'))),h('td',{class:'num'},f1(ls(p,'reb'))),h('td',{class:'num'},f1(ls(p,'ast'))),h('td',{class:'num'},String(ls(p,'g')??0)))))))
       :h('p',{class:'small muted'},'Aucun joueur pour l\x27instant.'))};
   const cols=S.scSel.filter(k=>order.includes(k));
-  box.append(h('div',{class:'sc-grid n'+Math.min(cols.length,3)},...cols.map(card)),h('p',{class:'small muted'},'Stats de la saison réelle (moyennes par match). Les offres comptent tous les tours de free agency et d\x27agents libres déjà attribués.'));
+  box.append(h('div',{class:'sc-grid n'+Math.min(cols.length,3)},...cols.map(card)),h('p',{class:'small muted'},'Stats de la saison dans la ligue : moyennes par match sur les journées jouées (MJ = matchs joués en journée). La croix rouge signale un joueur blessé. Les offres comptent tous les tours de free agency et d\x27agents libres déjà attribués.'));
   return box}
 /* ---------- Social : un salon de discussion par ligue rejointe (Firestore chat/ pour la ligue historique, leagues/<id>/chat/ pour les autres) ---------- */
 const chatPath=lid=>lid==='parquet'?'chat':'leagues/'+lid+'/chat';
