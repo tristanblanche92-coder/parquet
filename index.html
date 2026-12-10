@@ -1639,7 +1639,7 @@ function vMercato(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.o
   const kpi=(v,l,cls)=>h('div',{class:'fa-kpi'+(cls?' '+cls:'')},h('b',{class:'num'},String(v)),h('span',{},l));
   const box=h('div',{});box.append(h('section',{class:'fa-hero'},
     h('div',{class:'fa-h-top'},h('div',{},h('span',{class:'ph-eye'},h('i'),sb?'Enchères à l\x27aveugle':open?'Free agency ouverte':'Agents libres'),h('h1',{},'Free agency')),
-      sb?h('span',{class:'ph-chip fa-next'},h('i',{class:'ph-live'}),'Prochaine attribution : '+dueLabel(nextEight())):null),
+      sb?h('span',{class:'ph-chip fa-next'},h('i',{class:'ph-live'}),'Attribution '+dueLabel(nextEight())):null),
     h('div',{class:'fa-cap'},h('div',{class:'fa-cap-row'},h('span',{class:'fa-cap-l'},'Salary cap',inLux(me)?luxTag():null),h('span',{},h('b',{class:'num'},String(pay+off)),' / '+BUDGET+' M$')),
       h('div',{class:'fa-meter',role:'img','aria-label':pay+' M$ de salaires et '+off+' M$ d\x27offres sur '+BUDGET+' M$'},h('i',{style:'width:'+Math.min(100,pay/BUDGET*100)+'%'}),off?h('i',{class:'off',style:'width:'+Math.max(0,Math.min(100-pay/BUDGET*100,off/BUDGET*100))+'%'}):null),
       off?h('div',{class:'fa-legend'},h('span',{},h('i'),'Salaires'),h('span',{},h('i',{class:'off'}),'Offres en cours')):null),
