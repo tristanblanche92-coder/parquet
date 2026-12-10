@@ -598,6 +598,33 @@ dialog.mu-sheet{width:min(900px,96vw)}
 @keyframes thShine{from{background-position:120% 0}to{background-position:-120% 0}}
 @media(max-width:520px){.th{padding:14px}.th-top{grid-template-columns:auto minmax(0,1fr)}.th-top .th-st{grid-column:1/-1;justify-self:start}.th-j{width:58px;height:66px}.th-j b{font-size:34px}.th-info h1{font-size:22px}.th-tiles{width:100%}.th-tile{flex:1;min-width:0}}
 @media(prefers-reduced-motion:reduce){.th::before,.th-save,.th-st.dirty i,.th-dg.in,.th-st.pop,.th.flash{animation:none}}
+/* Tactique : match sur la carte du joueur */
+.slot-g{max-width:100%;display:flex;justify-content:center}.slot-g:empty{display:none}
+.sg-chip{display:inline-block;max-width:100%;padding:2px 7px;border-radius:999px;background:var(--acc2);color:var(--acc);font:700 10.5px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot-g.none .sg-chip{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.slot .slot-g.multi select{min-height:24px;padding:1px 4px;font-size:10.5px;font-weight:700;color:var(--acc);background:var(--acc2);border:1px solid var(--accline);border-radius:999px;text-align:center;max-width:100%}
+/* Tactique : remplacements */
+.ss-card{position:relative;margin-bottom:10px;padding:12px 14px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.08);transition:border-color .2s}
+.ss-card.ok{border-color:color-mix(in srgb,var(--good) 55%,var(--line))}.ss-card.half{border-color:#F59E0B}
+.ss-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ss-n{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--acc);color:var(--accink);font:700 12px 'Space Grotesk',sans-serif}
+.ss-t{font:700 13px Inter,sans-serif;flex:1}
+.ss-ok,.ss-warn{font:700 11px Inter,sans-serif;padding:2px 8px;border-radius:999px}.ss-ok{color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}.ss-warn{color:#B45309;background:color-mix(in srgb,#F59E0B 18%,transparent)}
+.ss-x{width:28px;height:28px;min-height:0;padding:0;border:none;border-radius:8px;background:none;color:var(--mut);font-size:18px;line-height:1;cursor:pointer}.ss-x:hover{background:var(--acc2);color:var(--acc)}
+.ss-flow{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);align-items:center;gap:6px}
+.ss-side{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border-radius:14px;min-width:0}
+.ss-side.out{background:color-mix(in srgb,var(--bad) 7%,transparent);border:1px solid color-mix(in srgb,var(--bad) 22%,transparent)}
+.ss-side.in{background:color-mix(in srgb,var(--good) 8%,transparent);border:1px solid color-mix(in srgb,var(--good) 25%,transparent)}
+.ss-av .av{width:40px;height:40px}.ss-empty{display:grid;place-items:center;background:var(--acc2);color:var(--mut);font:700 16px 'Space Grotesk',sans-serif}
+.ss-lbl{font:700 10px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}.out .ss-lbl{color:var(--bad)}.in .ss-lbl{color:var(--good)}
+.ss-side select{width:100%;min-height:34px;font-size:13px;font-weight:600;text-align:center;border-radius:10px}
+.ss-arrow{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--accink)}.ss-arrow svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ss-cond{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;padding:8px 10px;border-radius:12px;background:var(--acc2);font-size:13px;color:var(--ink)}
+.ss-cond input{width:72px;min-height:34px;text-align:center;font-weight:700}.ss-cond select{flex:1;min-width:110px;min-height:34px}
+.ss-empty-box{display:flex;flex-direction:column;gap:4px;padding:14px;margin-bottom:10px;border-radius:16px;border:1px dashed var(--accline)}
+.ss-add{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;border-radius:14px;border:1.5px dashed var(--acc);background:transparent;color:var(--acc);font:700 14px Inter,sans-serif;cursor:pointer;transition:background .2s}
+.ss-add:hover{background:var(--acc2)}.ss-plus{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--accink);font-size:18px;line-height:1}.ss-cnt{margin-left:auto;font-size:12px;color:var(--mut);font-weight:600}
+@media(prefers-reduced-motion:no-preference){.ss-card:not([hidden]){animation:ssIn .28s ease-out}@keyframes ssIn{from{opacity:0;transform:translateY(6px)}}}
 :root.no-motion .th::before,:root.no-motion .th-save,:root.no-motion .th-dg.in{animation:none}
 .save-float{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:9;width:min(560px,calc(100% - 16px));display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:var(--card);border:1px solid var(--acc);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .save-float[hidden]{display:none}.save-float .sf-btns{display:flex;gap:6px;flex:none}
@@ -1703,22 +1730,24 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
     const sel=g.some(x=>x.d===prev)?prev:g[0]?.d;
     ch[i].replaceChildren(...(!p?[h('option',{value:''},'Choisis d\'abord le joueur')]:g.length===1?[h('option',{value:g[0].d},gameLabel(g[0])+' · seul match')]:g.length?g.map(x=>h('option',{value:x.d,selected:x.d===sel},gameLabel(x))):[h('option',{value:''},S.sched?'Pas de match '+ab(p.nba||'')+' dans la fenêtre'+win:'Calendrier en cours de chargement')]));
     if(sel)ch[i].value=sel;ch[i].disabled=lk||g.length<2;ch[i].classList.toggle('one-game',g.length===1);drawMatchLine(i)};
-  const mLines=[0,1,2,3,4].map(()=>h('div',{class:'line',style:'align-items:center;gap:10px'}));
-  function drawMatchLine(i){const id=st[i].value,p=pl(id);if(!mLines[i])return;
-    /* Un seul match dans la fenêtre : pas de menu, une note claire (le match est retenu automatiquement) */
-    const one=ch[i].classList.contains('one-game'),none=!!p&&!ch[i].value&&!!S.sched;ch[i].hidden=one||none;
-    const note=one?h('div',{class:'one-note'},h('span',{class:'one-ico','aria-hidden':'true'},'📅'),h('span',{},h('strong',{},ch[i].options[0]?.text.replace(/ · seul match$/,'')||''),h('span',{class:'small muted',style:'display:block'},'Son seul match de la fenêtre : il est pris en compte automatiquement.')))
-      :none?h('div',{class:'one-note none'},h('span',{class:'one-ico','aria-hidden':'true'},'⛔'),h('span',{},h('strong',{},'Aucun match dans la fenêtre'),h('span',{class:'small muted',style:'display:block'},'Ce titulaire ne marquera pas de points cette journée : pense à le remplacer.'))):null;
-    mLines[i].replaceChildren(h('span',{class:'small',style:'min-width:110px'},h('strong',{},p?p.name:'—'),h('span',{class:'muted',style:'display:block;font-size:11px'},slotName(i))),h('div',{style:'flex:1'},note,ch[i]))}
+  /* Match pris en compte, sur la carte du joueur : une pastille (seul match ou aucun) ou un petit menu (plusieurs matchs) */
+  const gShort=g=>new Date(g.d+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',timeZone:'UTC'})+(g.home?' vs ':' @ ')+ab(g.opp);
+  const mEls=[0,1,2,3,4].map(()=>h('div',{class:'slot-g'}));
+  function drawMatchLine(i){const p=pl(st[i].value),g=p?gamesFor(p,j):[];const el=mEls[i];el.className='slot-g';
+    for(const o of ch[i].options){const x=g.find(y=>y.d===o.value);if(x)o.textContent=gShort(x)}
+    if(!p){el.replaceChildren();return}
+    if(!S.sched){el.replaceChildren(h('span',{class:'sg-chip'},'…'));return}
+    if(!g.length){el.classList.add('none');el.replaceChildren(h('span',{class:'sg-chip',title:'Aucun match dans la fenêtre : il ne marquera pas de points'},'Pas de match'));return}
+    if(g.length===1){el.replaceChildren(h('span',{class:'sg-chip',title:'Son seul match de la journée, pris en compte automatiquement'},gShort(g[0])));return}
+    el.classList.add('multi');ch[i].hidden=false;el.replaceChildren(ch[i])}
   const need=SLOTS.filter(s=>!ro.some(p=>canPlay(p.id,s)));
   /* Demi-terrain : 2 arrières devant, 2 ailiers sur les côtés, le pivot dans la raquette */
   const POS=[[25,15],[75,15],[15,50],[85,50],[50,76]];
   const slotCards=st.map((s,i)=>{const card=h('div',{class:'slot',style:'left:'+POS[i][0]+'%;top:'+POS[i][1]+'%'});return card});
   const drawSlot=i=>{const p=pl(st[i].value);slotCards[i].classList.toggle('empty',!p);
     slotCards[i].replaceChildren(h('span',{class:'slot-pos'},slotName(i)),p?avatar(p):h('span',{class:'av slot-empty','aria-hidden':'true'},'+'),h('strong',{class:'slot-name'},p?p.name.split(' ').slice(-1)[0]:'À choisir'),
-      ...(p&&p.inj?[h('span',{class:'slot-inj'},p.inj.s==='Out'?'Absent':'Incertain')]:[]),st[i])};
+      ...(p&&p.inj?[h('span',{class:'slot-inj'},p.inj.s==='Out'?'Absent':'Incertain')]:[]),st[i],mEls[i])};
   const court=h('div',{class:'court',style:courtStyle(ctOf(me))},h('div',{class:'court-lines','aria-hidden':'true',innerHTML:COURT_SVG}),ctLogoEl(ctOf(me)?.l,'half'),...slotCards);
-  const matchBox=h('div',{class:'card'},...mLines);
   ch.forEach((x,i)=>x.addEventListener('change',()=>{if(st[i].value)S.cu.ch[st[i].value]=x.value;drawMatchLine(i)}));
   /* Un seul bouton « Enregistrer la tactique » : enregistre tout (titulaires, matchs, banc, remplacements, bonus). On peut revalider autant qu'on veut jusqu'au premier match de la journée. */
   const valBox=h('div',{class:'th-savebar'});
@@ -1729,8 +1758,7 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
   let bench=[];const benchBox=h('div',{class:'card bench'});
   const drawBench=()=>{const ids=st.map(s=>s.value);bench=ro.map(p=>p.id).filter(id=>!ids.includes(id));S.cu.bench=bench.slice();
     benchBox.replaceChildren(...(bench.length?bench.map(id=>h('div',{class:'line',style:'align-items:center'},h('span',{style:'display:flex;align-items:center;gap:10px'},avatar(pl(id)),h('span',{},h('strong',{},pname(id)),h('span',{class:'small muted',style:'display:block'},posLabel(pl(id))+(pl(id).inj?' · '+(pl(id).inj.s==='Out'?'absent':'incertain'):'')))))):[h('span',{class:'muted'},'Aucun remplaçant.')]));drawSubs();drawBonusPick()};
-  cpR.append(h('h2',{},'Banc'),h('p',{class:'small muted'},'Un titulaire qui ne joue pas est remplacé automatiquement par le remplaçant du même poste qui a le meilleur score.'),benchBox,
-    h('h2',{},'Match pris en compte'),h('p',{class:'small muted'},'Un titulaire qui joue plusieurs fois dans la fenêtre : choisis le match pris en compte. S\'il ne joue qu\'une fois, il n\'y a rien à faire, ce match est pris en compte automatiquement.'),matchBox);
+  cpR.append(h('h2',{},'Banc'),h('p',{class:'small muted'},'Un titulaire qui ne joue pas est remplacé automatiquement par le remplaçant du même poste qui a le meilleur score.'),benchBox);
   /* Remplacements tactiques : enregistrés avec le bouton « Enregistrer la tactique » */
   const savedSubs=(cd?.j?.[j]?.subs||[]).slice(0,5);
   if(!S.cu.subs)S.cu.subs=[0,1,2,3,4].map(i=>savedSubs[i]?{...savedSubs[i]}:{});
@@ -1744,11 +1772,25 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
   const rowVal=s=>({o:s.o.value,s:s.s.value,v:n(s.v.value),i:s.i.value});
   const rowFull=r=>r.o&&r.i&&r.v>0;
   const subTags=subs.map(()=>h('div',{class:'sub-state'}));
+  /* Remplacements : cartes « sortant ⇄ entrant » ; seules celles utilisées s'affichent, « + Ajouter » ouvre la suivante */
+  let subCards=[];const subAv=subs.map(()=>[h('span',{class:'ss-av'}),h('span',{class:'ss-av'})]);
+  const subOpen=subs.map(s=>!!(s.x.o||s.x.i||s.x.v));
   function drawSubTag(k){const r=rowVal(subs[k]);S.cu.subs[k]=r;
-    subTags[k].replaceChildren(...(!rowFull(r)&&(r.o||r.i||r.v)?[h('span',{class:'small muted'},'À compléter : titulaire, seuil et remplaçant')]:[]))}
+    const half=!rowFull(r)&&(r.o||r.i||r.v);subCards[k]?.classList.toggle('half',!!half);subCards[k]?.classList.toggle('ok',rowFull(r));
+    subTags[k].replaceChildren(...(half?[h('span',{class:'ss-warn'},'À compléter')]:rowFull(r)?[h('span',{class:'ss-ok'},'Prêt')]:[]));
+    subAv[k][0].replaceChildren(r.o?avatar(pl(r.o)):h('span',{class:'av ss-empty'},'?'));subAv[k][1].replaceChildren(r.i?avatar(pl(r.i)):h('span',{class:'av ss-empty'},'?'))}
   subs.forEach((s,k)=>{for(const el of[s.o,s.s,s.v,s.i])el.addEventListener(el===s.v?'input':'change',()=>drawSubTag(k))});
-  subs.forEach((s,k)=>subsBox.append(h('div',{class:'card'},h('div',{class:'row',style:'margin-bottom:6px'},h('strong',{class:'small'},'Remplacement '+(k+1)),subTags[k]),h('div',{class:'grid2'},h('label',{},'Si',s.o),h('label',{},'fait moins de',s.v)),h('div',{class:'grid2',style:'margin-top:6px'},h('label',{},'en',s.s),h('label',{},'alors entre',s.i)))));
-  cpR.append(h('h2',{},'Remplacements tactiques (5 max)'),h('p',{class:'small muted'},'Si ton titulaire fait moins que le seuil, le remplaçant choisi entre à sa place (même poste). Laisse vide ceux dont tu n\'as pas besoin.'),subsBox);
+  subCards=subs.map((s,k)=>h('div',{class:'ss-card'},
+    h('div',{class:'ss-head'},h('span',{class:'ss-n'},String(k+1)),h('span',{class:'ss-t'},'Remplacement'),subTags[k],lk?null:h('button',{type:'button',class:'ss-x','aria-label':'Retirer le remplacement '+(k+1),onclick:()=>{s.o.value='';s.i.value='';s.v.value='';s.x={};subOpen[k]=false;drawSubs();drawSubTag(k);drawSubList()}},'×')),
+    h('div',{class:'ss-flow'},h('div',{class:'ss-side out'},subAv[k][0],h('span',{class:'ss-lbl'},'Sort'),s.o),h('span',{class:'ss-arrow','aria-hidden':'true',innerHTML:'<svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>'}),h('div',{class:'ss-side in'},subAv[k][1],h('span',{class:'ss-lbl'},'Entre'),s.i)),
+    h('div',{class:'ss-cond'},h('span',{},'si le titulaire fait moins de'),s.v,s.s)));
+  const subAdd=h('button',{type:'button',class:'ss-add',onclick:()=>{const k=subOpen.indexOf(false);if(k<0)return;subOpen[k]=true;drawSubList();subCards[k].querySelector('select')?.focus()}});
+  function drawSubList(){const nOpen=subOpen.filter(Boolean).length;subCards.forEach((c,k)=>{c.hidden=!subOpen[k]});
+    subAdd.hidden=lk||nOpen>=5;subAdd.replaceChildren(h('span',{class:'ss-plus'},'+'),nOpen?'Ajouter un remplacement':'Ajouter un remplacement tactique',h('span',{class:'ss-cnt'},nOpen+' / 5'));
+    subEmpty.hidden=nOpen>0}
+  const subEmpty=h('div',{class:'ss-empty-box'},h('strong',{},'Aucun remplacement tactique'),h('span',{class:'small muted'},'Exemple : si ton pivot fait moins de 15 points, ton remplaçant entre à sa place.'));
+  subsBox.append(subEmpty,...subCards,subAdd);subs.forEach((s,k)=>drawSubTag(k));drawSubList();
+  cpL.append(h('h2',{},'Remplacements tactiques'),h('p',{class:'small muted'},'Jusqu\x27à 5. Le remplaçant doit pouvoir jouer au même poste et apporte son propre score.'),subsBox);
   const usedB=usedBonus(cd,j);const bo=h('select',{disabled:lk,'aria-label':'Bonus'},h('option',{value:''},'Aucun bonus'),BONUS.map(b=>h('option',{value:b,selected:S.cu.bonus===b,disabled:usedB>=bonusN()&&c.bonus!==b},BN(b))));
   const bdesc=h('p',{class:'small muted',style:'margin:6px 0 0'});const bpWrap=h('div',{style:'margin-top:8px'});const bp=h('select',{disabled:lk,'aria-label':'Joueur ciblé par le bonus'});
   function drawBonusPick(){S.cu.bonus=bo.value;bdesc.textContent=BONUS_TXT[bo.value]||'Un seul bonus par match. '+(bonusN()-usedB)+' restant(s) sur la saison.';
