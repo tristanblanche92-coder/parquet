@@ -2513,8 +2513,11 @@ const dueLabel=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'long',day:'nu
 const dueOffer=o=>dueAt(n(o.t))<=Date.now();
 const roundReady=()=>seasonBids()?S.bids.some(b=>b.validated&&(b.offers||[]).some(dueOffer))
   :!!S.cfg?.mercatoOpen&&teams().length>0&&teams().every(t=>teamReadyFA(t.k))&&S.bids.some(b=>b.validated&&(b.offers||[]).length);
+/* Depuis le 10/12/2026, en saison, les enchères de 8 h sont attribuées par le serveur (fonction Firebase encheres8h, 8 h et 8 h 20 heure de Paris).
+   Même règle que inSeason() côté serveur : le site n'attribue plus lui-même, sauf avant la saison (tours de pré-saison). */
+const serverRounds=()=>{const c=S.cfg;if(!c)return false;const p=parisParts(Date.now()),d=p.year+'-'+p.month+'-'+p.day;return n(c.journee)>1||!!c.compoOpen||(S.rounds||[]).some(r=>r.season)||(!!c.start&&d>=String(c.start))};
 let autoRoundBusy=false;
-async function autoRound(){if(autoRoundBusy||S.actAs||!roundReady())return;autoRoundBusy=true;try{await resolve(seasonBids()?dueOffer:null)}finally{setTimeout(()=>{autoRoundBusy=false},5000)}}
+async function autoRound(){if(autoRoundBusy||S.actAs||(seasonBids()&&serverRounds())||!roundReady())return;autoRoundBusy=true;try{await resolve(seasonBids()?dueOffer:null)}finally{setTimeout(()=>{autoRoundBusy=false},5000)}}
 /* only : ne traiter que les offres qui passent ce filtre (offres arrivées à échéance pendant la saison) ; les autres restent en attente */
 async function resolve(only){if(typeof only!=='function')only=null;const blind=!!S.cfg.mercatoOpen||seasonBids();const all=[];const vb=S.bids.filter(b=>b.validated);for(const b of vb)for(const o of b.offers||[])if(!only||only(o))all.push({team:b.team,...o});if(!all.length)return;all.sort((x,y)=>n(y.a)-n(x.a)||n(x.t)-n(y.t));
   const cnt={};for(const t of teams())cnt[t.k]=roster(t.k).length;const spent={};for(const t of teams())spent[t.k]=payroll(t.k);const won=[],rec={};const R=k=>rec[k]||(rec[k]={won:[],lost:[]});
