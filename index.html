@@ -687,6 +687,24 @@ dialog.mu-sheet{width:min(900px,96vw)}
 .soc-b{padding:8px 12px 6px;border-radius:16px 16px 16px 6px;background:color-mix(in srgb,var(--ink) 7%,var(--card));min-width:0}
 .soc-msg.me .soc-b{border-radius:16px 16px 6px 16px;background:var(--acc);color:var(--accink)}
 .soc-n{display:block;font:700 12px Inter,sans-serif;color:var(--acc);margin-bottom:2px}
+/* Mon profil : palmarès, saisons, distinctions */
+.pal{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}.pal .lbl{margin-top:12px}.pal-since{margin:0}
+.pal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pal-s{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,var(--card));border:1px solid var(--line)}
+.pal-s b{font:800 22px 'Space Grotesk',Inter,sans-serif;line-height:1.1;color:var(--ink)}.pal-s span{font-size:11.5px;color:var(--mut)}
+.pal-season{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}.pal-season summary{cursor:pointer;display:flex;flex-direction:column;gap:2px;list-style:none}.pal-season summary::-webkit-details-marker{display:none}
+.pal-lg{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0 0;margin-top:8px;border-top:1px solid var(--line);font-size:14px}
+.dist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.dist{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:center}
+.dist:not(.off){border-color:var(--accline);background:color-mix(in srgb,var(--acc) 7%,var(--card))}
+.dist-art{display:block;width:58px;height:58px}.dist-art svg{width:100%;height:100%;display:block}
+.dist b{font-size:12.5px;line-height:1.2}.dist small{font-size:10px;color:var(--mut);line-height:1.2}
+.dist.off .dist-art{filter:grayscale(1);opacity:.42}.dist.off b{color:var(--mut)}
+.dist-n{position:absolute;top:6px;right:6px;min-width:24px;height:22px;padding:0 6px;border-radius:11px;background:var(--acc);color:var(--accink);font:800 11.5px Inter,sans-serif;display:grid;place-items:center}
+.dist-lead{font-size:10px;font-weight:700;color:var(--acc);border:1px solid var(--accline);border-radius:999px;padding:1px 7px;margin-top:2px}
+.prof-edit{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px}.prof-edit summary{cursor:pointer;font-weight:700;font-size:14px}.prof-edit[open] summary{margin-bottom:10px}.prof-edit label{display:block;margin-bottom:10px}
+.dr-list{display:grid;gap:10px;margin:8px 0 6px}.dr-row{display:flex;gap:14px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.dr-row .dist-art{flex:none;width:56px;height:56px}
+@media(max-width:420px){.pal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Récap de journée posté par le serveur (auteur « Parquet ») */
 .soc-msg.recap{max-width:92%}.soc-msg.recap .soc-b{background:color-mix(in srgb,var(--acc) 11%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}.soc-msg.recap .soc-av{background:var(--card)}.soc-msg.recap .soc-av img{object-fit:contain}
 .soc-b p{margin:0;font-size:14.5px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -1342,6 +1360,124 @@ function computeJournee(j){const stats=S.jr[j]?.stats||{},res={},compos={};
 
 /* ================= Rendu ================= */
 async function save(ref,data,ok){if(S.spect){toast('Mode spectateur : lecture seule, rien n\'est enregistré');return false}try{await ref.set(data);if(ok)toast(ok);return true}catch(e){toast(e?.code==='invalid_argument'||e?.code==='permission-denied'?"Tu n'as pas le droit de modifier ça.":e?.code==='quota_exceeded'||e?.code==='resource-exhausted'?'Base pleine : supprime des données.':"Échec de l'enregistrement, réessaie.");return false}}
+/* ================= Palmarès et distinctions (Mon profil, Règles) ================= */
+/* Distinctions : 5 trophées de joueurs (la distinction revient au manager pour qui le joueur a fait ces performances)
+   et 5 distinctions de managers. Décernées à la fin d'une ligue ; en cas d'égalité, tous les ex aequo la reçoivent. */
+const DSV=(bg,body)=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+(bg?'<circle cx="32" cy="32" r="30" fill="'+bg+'" stroke="#14161A" stroke-width="2.5"/>':'')+'<g stroke="#14161A" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">'+body+'</g></svg>';
+const DBASE=(c,t)=>'<path d="M28 37h8l-1 7h-6z" fill="'+c+'"/><rect x="20" y="44" width="24" height="5" rx="2" fill="'+c+'"/><rect x="15" y="49" width="34" height="10" rx="2.5" fill="#2B2D33"/>'+(t?'<text x="32" y="56.6" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="6.4" fill="#FFF" stroke="none" letter-spacing=".4">'+t+'</text>':'');
+const DIST=[
+  {id:'mvp',kind:'j',n:'MVP',full:'Most Valuable Player',d:'Le joueur élu MVP du match le plus souvent au cours de la ligue.',
+   svg:DSV(null,'<path d="M19 8h26v11c0 10-6 17-13 17s-13-7-13-17z" fill="#FACC15"/><path d="M19 12h-6c0 9 4 13 8 13M45 12h6c0 9-4 13-8 13" fill="none"/><path d="M32 13l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z" fill="#FFF" stroke-width="1.6"/>'+DBASE('#EAB308','MVP'))},
+  {id:'cpoy',kind:'j',n:'CPOY',full:'Clutch Player Of the Year',d:'Le joueur qui a été « clutch » le plus souvent au cours de la ligue.',
+   svg:DSV(null,'<rect x="29" y="4" width="6" height="5" rx="1.5" fill="#E8853D"/><circle cx="32" cy="23" r="14" fill="#E8853D"/><circle cx="32" cy="23" r="10" fill="#FFF1E6" stroke-width="2"/><path d="M32 23V15.5M32 23l5.5 3" fill="none" stroke-width="2.6"/><path d="M32 13.6v1.6M41.4 23h-1.6M32 32.4v-1.6M22.6 23h1.6" stroke-width="1.6"/><path d="M45 9l-5 7h4l-3 6" fill="none" stroke="#FACC15" stroke-width="2.6"/>'+DBASE('#C2410C','CLUTCH'))},
+  {id:'dpoy',kind:'j',n:'DPOY',full:'Defensive Player Of the Year',d:'Le joueur qui a rapporté le plus de bonus défensifs : contres et interceptions.',
+   svg:DSV(null,'<path d="M32 5l14 5v11c0 9-6 14-14 17-8-3-14-8-14-17V10z" fill="#60A5FA"/><path d="M32 9.5l10 3.6v8c0 6.6-4.3 10.6-10 12.9-5.7-2.3-10-6.3-10-12.9v-8z" fill="#DBEAFE" stroke-width="1.8"/><path d="M26.5 27V17.5a1.8 1.8 0 0 1 3.6 0V22v-6.5a1.8 1.8 0 0 1 3.6 0V22v-5a1.8 1.8 0 0 1 3.6 0V24l1.2-2a1.7 1.7 0 0 1 2.9 1.8L38 29.5c-1.3 2.3-3.4 3.5-6 3.5-3.2 0-5.5-2.4-5.5-6z" fill="#1E3A8A" stroke-width="1.4"/>'+DBASE('#2563EB','DÉFENSE'))},
+  {id:'roy',kind:'j',n:'ROY',full:'Rookie Of the Year',d:'Le rookie qui a rapporté le plus de points fantasy à son équipe.',
+   svg:DSV(null,'<path d="M20 17h24v4c0 9-5 15-12 15s-12-6-12-15z" fill="#34D399"/><path d="M32 17V8" fill="none" stroke-width="2.6"/><path d="M32 11c-1-4-5-6-9-5 0 4 4 7 9 5zM32 9c1-4 5-6 9-5 0 4-4 7-9 5z" fill="#86EFAC" stroke-width="1.8"/><path d="M26 25l1.6 3.2 3.5.5-2.5 2.5.6 3.5-3.2-1.7-3.1 1.7.6-3.5-2.5-2.5 3.5-.5z" fill="#FFF" stroke-width="1.2" transform="translate(6 -3)"/>'+DBASE('#059669','ROOKIE'))},
+  {id:'six',kind:'j',n:'6MOY',full:'6th Man Of the Year',d:'Le joueur qui a rapporté le plus de points fantasy en sortant du banc.',
+   svg:DSV(null,'<path d="M18 7h28l-3 22c-1 5-5 8-11 8s-10-3-11-8z" fill="#A78BFA"/><path d="M18 11h-5c0 7 3 11 7 12M46 11h5c0 7-3 11-7 12" fill="none"/><text x="32" y="30" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="21" fill="#FFF" stroke="#14161A" stroke-width="1.6" paint-order="stroke">6</text>'+DBASE('#7C3AED','BANC'))},
+  {id:'loup',kind:'m',n:'Le loup de La Défense',d:'Les meilleures affaires de la free agency : le plus gros écart entre le prix payé et la cote des joueurs en fin de ligue.',
+   svg:DSV('#1E293B','<path d="M15 44V15h34v29h-7V22H22v22z" fill="#CBD5E1" stroke-width="2"/><path d="M22 30l-2-12 8 7h8l8-7-2 12 2 6-12 14-12-14z" fill="#94A3B8"/><path d="M27 33l3 1M37 33l-3 1" stroke="#FACC15" stroke-width="2.6"/><path d="M29 42h6l-3 4z" fill="#14161A" stroke-width="1.6"/><path d="M29 52l3-4 3 4-3 5z" fill="#DC2626" stroke-width="1.6"/><path d="M44 12l6-6M50 6h-5M50 6v5" fill="none" stroke="#4ADE80" stroke-width="3"/>')},
+  {id:'gm',kind:'m',n:'Grand maître',d:'Le plus de matchs gagnés avec un bonus.',
+   svg:DSV('#6D28D9','<path d="M32 6v8M28 9.5h8" fill="none" stroke="#FFF" stroke-width="3"/><path d="M21 22l4 6h14l4-6-6 2-5-8-5 8z" fill="#F6F4EF"/><path d="M25 28c0 6-2 11-4 16h22c-2-5-4-10-4-16z" fill="#F6F4EF"/><rect x="17" y="44" width="30" height="6" rx="2" fill="#F6F4EF"/><rect x="14" y="50" width="36" height="5" rx="2" fill="#F6F4EF"/><path d="M27 34h10" fill="none" stroke-width="2"/>')},
+  {id:'fort',kind:'m',n:'Forteresse',d:'Le plus de matchs gagnés à domicile.',
+   svg:DSV('#7DD3FC','<path d="M19 56V24h-3v-9h6v4h5v-4h10v4h5v-4h6v9h-3v32z" fill="#A8A29E"/><path d="M27 56V44a5 5 0 0 1 10 0v12z" fill="#78350F"/><path d="M22 30h4M38 30h4M22 37h4M38 37h4" stroke-width="2"/><path d="M32 15V5" fill="none" stroke-width="2.4"/><path d="M32 5h10l-3 3.5 3 3.5H32z" fill="#E8853D"/>')},
+  {id:'globe',kind:'m',n:'Globetrotter',d:'Le plus de matchs gagnés à l\'extérieur.',
+   svg:DSV('#FDE68A','<circle cx="30" cy="34" r="18" fill="#3B82F6"/><path d="M20 25c4 0 6 3 5 6s2 5 0 8-6 2-7-2M34 18c-1 4 2 5 5 5s5 4 3 7-5 2-6 5 1 6 4 6" fill="#22C55E" stroke-width="2"/><path d="M8 26c14-12 36-14 50-6" fill="none" stroke="#14161A" stroke-width="2" stroke-dasharray="2 4"/><path d="M50 11l8 4-3 2-6-1-4 3 2 1-3 2-3-5 5-3-2-3z" fill="#FFF" stroke-width="1.8"/>')},
+  {id:'goat',kind:'m',n:'G.O.A.T',d:'Le vainqueur de la ligue.',
+   svg:DSV('#E8853D','<path d="M23 19c-6-3-9-9-8-14 4 4 9 6 13 9M41 19c6-3 9-9 8-14-4 4-9 6-13 9" fill="#D6D3D1"/><path d="M22 21c0-5 4-8 10-8s10 3 10 8l-2 15c-1 6-4 10-8 10s-7-4-8-10z" fill="#F5F5F4"/><path d="M22 23l-7 2 6 4M42 23l7 2-6 4" fill="#F5F5F4"/><circle cx="27" cy="27" r="2" fill="#14161A"/><circle cx="37" cy="27" r="2" fill="#14161A"/><path d="M29 37h6l-3 3z" fill="#FDA4AF" stroke-width="1.6"/><path d="M28 45c1 6 2 9 4 11 2-2 3-5 4-11" fill="#E7E5E4"/><path d="M23 13l3-8 6 5 6-5 3 8z" fill="#FACC15"/><circle cx="32" cy="9" r="1.6" fill="#DC2626" stroke-width="1"/>')}];
+const distById=id=>DIST.find(x=>x.id===id);
+
+/* Saison d'une ligue d'après sa date de début (ex. 2026-27) */
+const seasonOf=cfg=>{const d=String(cfg?.start||'');let y=n(d.slice(0,4)),m=n(d.slice(5,7));if(!y){const t=new Date();y=t.getFullYear();m=t.getMonth()+1}const a=m>=7?y:y-1;return a+'-'+String((a+1)%100).padStart(2,'0')};
+/* Nombre de journées d'une ligue (même règle que syncFormat ; « jusqu'à la fin » : connu seulement pour la ligue ouverte) */
+function nbJOf(cfg){if(cfg===S.cfg)return NB_J;const N=(cfg?.teams||[]).length;if(!cfg?.format||N<2)return NB_J0;const R=rrRounds(N).length;return cfg.format==='ar'?2*R:0}
+const catMapP=()=>{if(!S.catMap||S.catMap.size!==(S.cat||[]).length)S.catMap=new Map((S.cat||[]).map(p=>[p.id,p]));return S.catMap};
+
+/* Bilan d'une ligue pour un manager : classement, matchs, et distinctions (gagnants provisoires tant que la ligue n'est pas finie) */
+function leagueSummary(L,uid){
+  const cfg=L.cfg||{},keys=(cfg.teams||[]).map(t=>t.k),me=L.myTeam||null,cat=catMapP();
+  const sch=j=>fixturesFor(j,cfg).map(([a,b])=>[keys[a],keys[b]]).filter(([a,b])=>a&&b);
+  const st={};keys.forEach(k=>st[k]={k,v:0,d:0,pf:0,pa:0,j:0,home:0,away:0,bon:0,gain:0});
+  const cnt={mvp:{},cpoy:{},dpoy:{},roy:{},six:{}};const add=(o,p,k,v)=>{const id=p+'|'+k;o[id]=(o[id]||0)+v};
+  let jDone=0;
+  for(const j of Object.keys(L.jr||{}).map(Number).filter(Boolean).sort((a,b)=>a-b)){
+    const doc=L.jr[j],res=doc?.res;if(!res||!Object.keys(res).length)continue;jDone++;const sts=doc.stats||{};
+    for(const[a,b]of sch(j)){const A=res[a],B=res[b];if(!A||!B||!st[a]||!st[b])continue;
+      st[a].pf+=A.total;st[a].pa+=B.total;st[b].pf+=B.total;st[b].pa+=A.total;st[a].j++;st[b].j++;
+      const w=A.total>B.total?a:B.total>A.total?b:null;
+      if(w){st[w].v++;st[w===a?b:a].d++;if(w===b)st[b].home++;else st[a].away++;if((w===a?A:B).bonus)st[w].bon++}
+      let best=null,bs=-1e9;
+      for(const[k,R]of[[a,A],[b,B]])for(const l of R.lines||[]){if(l.r==='abs')continue;const s=sts[l.p];const v=E.score(s);if(v>bs){bs=v;best=[l.p,k]}
+        if(s?.cl)add(cnt.cpoy,l.p,k,1);
+        const def=E.tier(n(s?.blk),C.tiers.blk)+E.tier(n(s?.stl),C.tiers.stl);if(def>0)add(cnt.dpoy,l.p,k,def);
+        if(cat.get(l.p)?.rk)add(cnt.roy,l.p,k,n(l.s));
+        if(l.r==='auto'||l.r==='tact'||l.r==='euro')add(cnt.six,l.p,k,n(l.s))}
+      if(best)add(cnt.mvp,best[0],best[1],1)}}
+  /* free agency : cote actuelle (= en fin de ligue quand elle est finie) − prix payé, pour chaque joueur gagné aux enchères */
+  for(const r of L.rounds||[])for(const[k,rec]of Object.entries(r.res||{}))for(const w of rec?.won||[]){if(!st[k])continue;const p=cat.get(w.p);if(p)st[k].gain+=n(effCote(p.base,p.inj))-n(w.a)}
+  const rank=Object.values(st).sort((x,y)=>y.v-x.v||(y.pf-y.pa)-(x.pf-x.pa));
+  const NB=nbJOf(cfg),finished=!!cfg.over||(NB>0&&jDone>=NB);
+  const lead=o=>{let m=0;for(const v of Object.values(o))m=Math.max(m,v);if(m<=0)return[];return Object.entries(o).filter(([,v])=>v===m).map(([id,v])=>{const[p,k]=id.split('|');return{p,k,v}})};
+  const tlead=f=>{let m=0;for(const t of rank)m=Math.max(m,f(t));if(m<=0)return[];return rank.filter(t=>f(t)===m).map(t=>({k:t.k,v:Math.round(m)}))};
+  const dist={mvp:lead(cnt.mvp),cpoy:lead(cnt.cpoy),dpoy:lead(cnt.dpoy),roy:lead(cnt.roy),six:lead(cnt.six),
+    loup:tlead(t=>t.gain),gm:tlead(t=>t.bon),fort:tlead(t=>t.home),globe:tlead(t=>t.away),goat:finished&&rank[0]&&rank[0].j?[{k:rank[0].k,v:1}]:[]};
+  const pos=me?rank.findIndex(t=>t.k===me)+1:0;
+  return{lid:L.lid,name:L.name||'Ligue',season:seasonOf(cfg),me,mine:me?st[me]:null,pos,teams:keys.length,finished,jDone,NB,champ:finished&&pos===1&&!!st[me]?.j,dist};
+}
+
+/* Données de toutes les ligues du manager (la ligue ouverte vient de la mémoire, les autres de Firestore, en lecture seule) */
+async function loadPalmares(){const uid=S.uid;if(!uid)return[];const ls=[...(S.myLeagues||[])];if(!ls.some(l=>l.id===S.lid))ls.unshift({...S.league,id:S.lid});if(!ls.some(l=>l.id==='parquet'))ls.push({id:'parquet',name:'Parquet'});
+  const out=[];
+  for(const L of ls){try{
+    if(L.id===S.lid&&S.cfg){const mine=S.claims[uid];if(!mine?.team)continue;out.push(leagueSummary({lid:L.id,name:S.league?.name,cfg:S.cfg,myTeam:mine.team,jr:S.jr,rounds:S.rounds},uid));continue}
+    if(!S.fs)continue;const base=L.id==='parquet'?'':'leagues/'+L.id+'/';
+    const cl=await S.fs.doc(base+'claims/'+uid).get();const team=cl.exists?cl.data().team:null;if(!team)continue;
+    const[cf,js,ms]=await Promise.all([S.fs.doc(base+'league/config').get(),S.fs.collection(base+'journees').get(),S.fs.collection(base+'mercato').get()]);if(!cf.exists)continue;
+    const jr={};js.docs.forEach(d=>{const m=/^j(\d+)$/.exec(d.id);if(m)jr[m[1]]=d.data()});
+    out.push(leagueSummary({lid:L.id,name:L.name,cfg:cf.data(),myTeam:team,jr,rounds:ms.docs.filter(d=>/^r\d+$/.test(d.id)).map(d=>d.data())},uid))}catch(e){}}
+  return out}
+
+/* Une distinction : colorée et comptée si obtenue, en noir et blanc sinon ; « en tête » si le manager la mène dans une ligue en cours */
+function distBadge(D,count,lead,detail){
+  return h('div',{class:'dist'+(count?'':' off'),title:D.n+(D.full?' ('+D.full+')':'')+' : '+D.d+(detail?'\n'+detail:'')},
+    h('span',{class:'dist-art',innerHTML:D.svg}),count?h('span',{class:'dist-n','aria-label':'obtenue '+count+' fois'},'×'+count):null,
+    h('b',{},D.n),h('small',{},D.full||(D.kind==='m'?'Manager':'')),lead?h('span',{class:'dist-lead'},'En tête'):null)}
+
+/* Bloc palmarès de « Mon profil » (rempli quand les ligues sont chargées) */
+function palmaresBlock(){const box=h('div',{class:'pal'},h('p',{class:'small muted'},'Chargement du palmarès…'));
+  const since=S.auth?.currentUser?.metadata?.creationTime?new Date(S.auth.currentUser.metadata.creationTime):null;
+  loadPalmares().then(list=>{
+    const tot={l:list.length,t:list.filter(x=>x.champ).length,v:0,d:0,pf:0,j:0};for(const x of list){tot.v+=n(x.mine?.v);tot.d+=n(x.mine?.d);tot.pf+=n(x.mine?.pf);tot.j+=n(x.mine?.j)}
+    const pct=(v,d)=>v+d?Math.round(100*v/(v+d))+' %':'—',avg=(pf,j)=>j?Math.round(pf/j):'—';
+    const stat=(v,l)=>h('div',{class:'pal-s'},h('b',{},String(v)),h('span',{},l));
+    const seasons=[...new Set(list.map(x=>x.season))].sort().reverse();
+    const got={},lead={},why={};for(const D of DIST){got[D.id]=0;lead[D.id]=false;why[D.id]=[]}
+    for(const x of list)for(const D of DIST){const w=(x.dist[D.id]||[]).filter(e=>e.k===x.me);if(!w.length)continue;
+      const who=D.kind==='j'?w.map(e=>catMapP().get(e.p)?.name||pname(e.p)).join(', ')+' · ':'';
+      if(x.finished){got[D.id]++;why[D.id].push(who+x.name+' ('+x.season+')')}else{lead[D.id]=true;why[D.id].push('En tête : '+who+x.name)}}
+    box.replaceChildren(...[
+      since?h('p',{class:'small muted pal-since'},'Inscrit depuis le '+since.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})):null,
+      h('div',{class:'lbl'},'Palmarès'),
+      h('div',{class:'pal-grid'},stat(tot.l,tot.l>1?'ligues jouées':'ligue jouée'),stat(tot.t,tot.t>1?'ligues gagnées':'ligue gagnée'),stat(tot.v,'victoires'),stat(tot.d,'défaites'),stat(pct(tot.v,tot.d),'de victoires'),stat(avg(tot.pf,tot.j),'pts par match')),
+      h('div',{class:'lbl'},'Saison par saison'),
+      seasons.length?h('div',{class:'pal-seasons'},seasons.map(se=>{const xs=list.filter(x=>x.season===se);let v=0,d=0,pf=0,j=0;xs.forEach(x=>{v+=n(x.mine?.v);d+=n(x.mine?.d);pf+=n(x.mine?.pf);j+=n(x.mine?.j)});
+        return h('details',{class:'pal-season',open:se===seasons[0]},h('summary',{},h('strong',{},'Saison '+se),h('span',{class:'small muted'},xs.length+' ligue'+(xs.length>1?'s':'')+' · '+v+' V – '+d+' D · '+pct(v,d)+' · '+avg(pf,j)+' pts/match')),
+          xs.map(x=>h('div',{class:'pal-lg'},h('span',{},x.champ?'🏆 ':'',h('b',{},x.name)),h('span',{class:'small muted'},(x.pos?x.pos+(x.pos===1?'er':'e')+' / '+x.teams:'—')+' · '+n(x.mine?.v)+' V – '+n(x.mine?.d)+' D'+(x.finished?' · terminée':' · en cours')))))}))
+        :h('p',{class:'small muted'},'Pas encore de ligue jouée.'),
+      h('div',{class:'lbl'},'Distinctions'),
+      h('p',{class:'small muted',style:'margin:-2px 0 8px'},'Décernées à la fin de chaque ligue. En couleur : obtenues (× le nombre de fois). « En tête » : tu la mènes dans une ligue en cours.'),
+      h('div',{class:'dist-grid'},DIST.map(D=>distBadge(D,got[D.id],lead[D.id],why[D.id].join('\n'))))].filter(Boolean))
+  }).catch(()=>box.replaceChildren(h('p',{class:'small muted'},'Palmarès indisponible pour le moment.')));
+  return box}
+
+/* Règles : la liste des distinctions */
+function distRules(){const row=D=>h('div',{class:'dr-row'},h('span',{class:'dist-art',innerHTML:D.svg}),h('span',{},h('strong',{},D.n),D.full?h('em',{class:'small muted'},' · '+D.full):null,h('span',{class:'small',style:'display:block'},D.d)));
+  return[h('h2',{},'Distinctions'),
+    h('p',{},'À la fin de chaque ligue, des distinctions récompensent les meilleurs. Elles s\x27affichent dans « Mon profil » : en couleur avec le nombre de fois où tu les as obtenues, en noir et blanc tant que tu ne les as pas débloquées. En cas d\x27égalité, tous les ex aequo la reçoivent.'),
+    h('h3',{},'Joueurs'),h('p',{class:'small muted'},'Un trophée de joueur revient au manager pour qui le joueur a réalisé ces performances (seuls les joueurs qui ont compté dans un match sont pris en compte).'),
+    h('div',{class:'dr-list'},DIST.filter(D=>D.kind==='j').map(row)),
+    h('h3',{},'Managers'),h('div',{class:'dr-list'},DIST.filter(D=>D.kind==='m').map(row))]}
 /* « Mon profil » = le profil Parquet (pseudo + photo), le même dans toutes les ligues ; stocké dans profiles/<uid> (Firebase) ou dans ce navigateur (démo).
    À l'enregistrement, il est recopié sur l'équipe de la ligue ouverte pour que les autres le voient. */
 const myProf=()=>S.prof||{};
@@ -1361,9 +1497,11 @@ function openProfile(){leagueSheet('Mon profil',close=>{const me=myTeam();const 
       toast('Profil enregistré');close();render()}catch(e){btn.disabled=false;toast(e?.code==='permission-denied'?'Enregistrement refusé : réessaie plus tard.':'Échec de l\'enregistrement, réessaie.')}};
   return h('div',{class:'club-form'},
     h('div',{class:'prof-head'},pv,h('div',{},h('strong',{},p.name||'Ton profil Parquet'),h('span',{class:'small muted',style:'display:block'},'Ton pseudo et ta photo, les mêmes dans toutes tes ligues'))),
+    palmaresBlock(),
+    h('details',{class:'prof-edit',open:!p.name},h('summary',{},'Modifier mon pseudo et ma photo'),
     h('label',{},'Pseudo',nm),
     h('div',{class:'row',style:'justify-content:flex-start;gap:8px'},h('button',{type:'button',class:'sec',onclick:()=>file.click()},photo?'Changer de photo':'Choisir une photo'),h('button',{type:'button',class:'link',onclick:()=>{photo=null;drawPv()}},'Retirer'),file),
-    h('button',{type:'button',class:'pri',onclick:e=>doSave(e.currentTarget)},'Enregistrer'),
+    h('button',{type:'button',class:'pri',onclick:e=>doSave(e.currentTarget)},'Enregistrer')),
     S.cfg?h('div',{class:'lbl',style:'margin-top:14px'},'Mon équipe dans « '+(S.league?.name||'Parquet')+' »'):null,
     !S.cfg?null:S.spect?h('p',{class:'small muted',style:'margin:0'},'Tu regardes cette ligue en assistant vidéo : tu n\'y as pas d\'équipe.')
       :club?h('div',{class:'lc-team'},teamJersey(me,22)||null,h('b',{},club.n||tname(me)),h('button',{type:'button',class:'link',onclick:()=>{close();setTimeout(()=>{go('detail');const c=document.getElementById('club');if(c){c.open=true;c.scrollIntoView({behavior:'smooth'})}},250)}},'Modifier mon équipe'))
@@ -2451,6 +2589,7 @@ function vRules(){const T=(head,rows)=>h('div',{class:'scroll'},h('table',{},h('
     h('h2',{},'Victoire et classement'),h('ul',{},h('li',{},'Le plus gros total gagne.'),h('li',{},'Égalité : prolongation au banc, le meilleur remplaçant départage (+1).'),h('li',{},'Classement au nombre de victoires, puis à la différence de points.'),h('li',{},'Une ligue se joue de 4 à 20 managers.'),h('li',{},'Aller-retour : chacun affronte les autres deux fois. Par exemple, 4 managers jouent 6 matchs (3 × 2) et 6 managers en jouent 10.'),h('li',{},'Jusqu\x27à la fin : les matchs s\x27enchaînent jusqu\x27à la fin de la saison régulière.')));
   /* L'essentiel en un coup d'oeil : les chiffres clés du règlement, juste sous le titre */
   const KEY=[[BUDGET+' M$','de salaires max'],[MIN_ROSTER+' à '+MAX_ROSTER,'joueurs par équipe'],['5','titulaires qui marquent'],['2','matchs par semaine'],['4 à 20','managers par ligue'],['60 %','des matchs avec un bonus']];
+  root.append(...distRules());
   root.children[0].after(h('div',{class:'rl-key',role:'list','aria-label':'L\x27essentiel'},KEY.map(([v,l])=>h('div',{class:'rl-k',role:'listitem'},h('b',{class:'num'},v),h('span',{},l)))));
   return root}
 
