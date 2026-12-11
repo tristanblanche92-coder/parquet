@@ -2153,7 +2153,7 @@ function nbaLeadersBoard(played){S.nbCat=S.nbCat||'pts';S.nbMode=S.nbMode||'avg'
 /* En-tête de page : bandeau au fond de parquet (grille qui glisse, lignes du terrain, étoiles de l'univers de l'alien), inspiré des « Animated Grid » de 21st.dev */
 function pageHero(title,art,sub,eye,chips){
   const bg=h('div',{class:'ph-bg','aria-hidden':'true'},h('i',{class:'ph-grid'}),h('span',{class:'ph-court',innerHTML:'<svg viewBox="0 0 400 200" preserveAspectRatio="xMaxYMid slice"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="400" cy="100" r="46"/><path d="M400 30H290V170H400"/><path d="M290 100m-46 0a46 46 0 0 1 46-46a46 46 0 0 1 0 92"/><path d="M400 8Q180 8 180 100T400 192"/></g></svg>'}),...[1,2,3,4,5,6].map(i=>h('i',{class:'ph-star s'+i})));
-  return h('section',{class:'page-hero'},bg,h('div',{class:'ph-txt'},eye?h('span',{class:'ph-eye'},h('i'),eye):null,h('h1',{},title),sub?h('p',{},sub):null,h('div',{class:'ph-chips'},...(chips||[]).map(c=>h('span',{class:'ph-chip'},c)))),h('img',{class:'ph-art',src:'mascotte/'+art+'.svg?v=2',alt:''}))}
+  return h('section',{class:'page-hero'},bg,h('div',{class:'ph-txt'},eye?h('span',{class:'ph-eye'},h('i'),eye):null,h('h1',{},title),sub?h('p',{},sub):null,h('div',{class:'ph-chips'},...(chips||[]).map(c=>h('span',{class:'ph-chip'},c)))),h('img',{class:'ph-art',src:'mascotte/'+art+'.svg?v=3',alt:''}))}
 const seasonName=()=>{const d=new Date(),y=d.getMonth()>=6?d.getFullYear():d.getFullYear()-1;return 'Saison '+y+'-'+String(y+1).slice(2)};
 function vSaison(){const hero=pageHero('Saison','commentateur','Chaque match, chaque score, chaque feuille de match.',seasonName());const box=h('div',{},hero);
   if(S.season===undefined){S.season=null;fetch('season.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(s=>{S.season=s||{};if(S.tab==='saison')render()})}
@@ -2419,7 +2419,7 @@ function vSocial(){const groups=chatGroups();
   S.chatDraw=()=>{const msgs=S.chatMsgs?.[lid];const atBottom=thread.scrollHeight-thread.scrollTop-thread.clientHeight<80;
     if(S.chatErr)return thread.replaceChildren(h('div',{class:'soc-empty'},h('strong',{},'Groupe indisponible pour l\x27instant'),h('span',{class:'small muted'},'Vérifie ta connexion, puis réessaie.')));
     if(!msgs)return thread.replaceChildren(h('div',{class:'soc-empty'},h('span',{class:'small muted'},'Chargement des messages…')));
-    if(!msgs.length)return thread.replaceChildren(h('div',{class:'soc-empty'},h('img',{src:'mascotte/social.svg?v=2',alt:'',width:110}),h('strong',{},'Pas encore de message'),h('span',{class:'small muted'},'Lance la discussion : chambre tes adversaires, annonce un échange…')));
+    if(!msgs.length)return thread.replaceChildren(h('div',{class:'soc-empty'},h('img',{src:'mascotte/social.svg?v=3',alt:'',width:110}),h('strong',{},'Pas encore de message'),h('span',{class:'small muted'},'Lance la discussion : chambre tes adversaires, annonce un échange…')));
     let lastDay='',lastU='',lastT=0;const out=[];
     for(const m of msgs){const day=new Date(m.at).toDateString();if(day!==lastDay){out.push(h('div',{class:'soc-day'},new Date(m.at).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})));lastDay=day;lastU=''}
       const mine=m.uid===S.uid,first=m.uid!==lastU||m.at-lastT>10*60e3;lastU=m.uid;lastT=m.at;const a=mine?{name:me.name,photo:me.photo}:chatAuthor(m);

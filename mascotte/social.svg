@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 250" role="img" aria-label="La mascotte, les yeux rivés sur son téléphone, tape un message à deux mains">
-<defs><radialGradient id="skin" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#C3CAD2"/><stop offset="1" stop-color="#8E98A3"/></radialGradient><symbol id="head" viewBox="18 10 184 170"><g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+<defs><radialGradient id="glow"><stop offset="0" stop-color="#BAE6FD" stop-opacity="1"/><stop offset=".6" stop-color="#38BDF8" stop-opacity=".6"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/></radialGradient><radialGradient id="skin" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#C3CAD2"/><stop offset="1" stop-color="#8E98A3"/></radialGradient><symbol id="head" viewBox="18 10 184 170"><g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
   <path d="M110 16C168 16 198 50 196 92C194 128 152 160 112 174C70 160 26 128 24 92C22 50 52 16 110 16Z" fill="url(#skin)" stroke-width="5"/>
   <ellipse cx="78" cy="44" rx="22" ry="9" transform="rotate(-22 78 44)" fill="#FFF" opacity=".4" stroke="none"/>
   <path d="M40 86C54 70 94 74 104 102C92 120 56 118 40 86Z" fill="#14161A" stroke-width="3"/>
@@ -16,13 +16,18 @@
   <!-- bras : les deux mains tiennent le téléphone devant la poitrine -->
   <path d="M112 172Q104 206 134 206" fill="none" stroke-width="13"/><path d="M112 172Q104 206 134 206" fill="none" stroke="#E8853D" stroke-width="7"/>
   <path d="M208 172Q216 206 186 206" fill="none" stroke-width="13"/><path d="M208 172Q216 206 186 206" fill="none" stroke="#E8853D" stroke-width="7"/>
-  <!-- téléphone, écran vers lui -->
+  <!-- lueur bleue de l'écran allumé (l'écran est tourné vers lui) -->
+  <ellipse cx="160" cy="194" rx="56" ry="50" fill="url(#glow)" stroke="none"/>
+  <rect x="131" y="159" width="58" height="76" rx="14" fill="none" stroke="#93C5FD" stroke-width="7" opacity=".75"/>
+  <path d="M146 168L132 128H188L174 168Z" fill="#7DD3FC" opacity=".45" stroke="none"/>
+  <!-- téléphone vu de dos : coque, bloc photo -->
   <rect x="138" y="166" width="44" height="62" rx="8" fill="#2B2D33" stroke-width="4"/>
-  <rect x="143" y="174" width="34" height="46" rx="3" fill="#60A5FA" stroke="none"/>
-  <rect x="147" y="179" width="20" height="8" rx="4" fill="#FFF" stroke="none"/><rect x="153" y="191" width="20" height="8" rx="4" fill="#34D399" stroke="none"/><rect x="147" y="203" width="14" height="8" rx="4" fill="#FFF" stroke="none"/>
-  <!-- mains (pouces sur l'écran) -->
-  <circle cx="138" cy="204" r="9" fill="#9EA7B1" stroke-width="3.5"/><path d="M142 198L150 194" stroke-width="6"/><path d="M142 198L150 194" stroke="#9EA7B1" stroke-width="2.5"/>
-  <circle cx="182" cy="204" r="9" fill="#9EA7B1" stroke-width="3.5"/><path d="M178 198L170 194" stroke-width="6"/><path d="M178 198L170 194" stroke="#9EA7B1" stroke-width="2.5"/>
+  <rect x="144" y="172" width="16" height="18" rx="5" fill="#3F434C" stroke-width="2.5"/>
+  <circle cx="152" cy="177" r="3" fill="#0F172A" stroke="#9CA3AF" stroke-width="1.5"/><circle cx="152" cy="185" r="3" fill="#0F172A" stroke="#9CA3AF" stroke-width="1.5"/>
+  <circle cx="170" cy="210" r="4" fill="none" stroke="#4B5563" stroke-width="2"/>
+  <!-- mains -->
+  <circle cx="138" cy="204" r="9" fill="#9EA7B1" stroke-width="3.5"/>
+  <circle cx="182" cy="204" r="9" fill="#9EA7B1" stroke-width="3.5"/>
   <!-- bulles de messages qui partent du téléphone -->
   <path d="M236 92H296Q304 92 304 100V124Q304 132 296 132H252L238 144L242 132H236Q228 132 228 124V100Q228 92 236 92Z" fill="#34D399" stroke-width="4"/>
   <circle cx="250" cy="112" r="3.5" fill="#14161A" stroke="none"/><circle cx="266" cy="112" r="3.5" fill="#14161A" stroke="none"/><circle cx="282" cy="112" r="3.5" fill="#14161A" stroke="none"/>
