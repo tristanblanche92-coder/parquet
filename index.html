@@ -212,7 +212,7 @@ dialog.sheet::backdrop{background:rgba(10,11,13,.6)}
 .lob-top{display:flex;gap:16px;align-items:center}
 .lob-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}.lob-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.lob-row:first-child{border-top:0}
 .lr-t{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}.lr-ok{font-size:11px;font-weight:800;color:var(--good,#22c55e);border:1px solid currentColor;border-radius:999px;padding:2px 8px}.lob-row.wait{opacity:.7}
-.lob-wait{display:flex;gap:14px;align-items:center}.warn-t{color:var(--acc)}
+.lob-wait{display:flex;gap:14px;align-items:center}.open-ban{border-color:var(--accline)}.ob-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.warn-t{color:var(--acc)}
 .reuse-list{display:flex;flex-direction:column;gap:8px}.reuse-opt{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left;cursor:pointer;width:100%}
 .reuse-opt:hover{border-color:var(--accline)}.ro-t{flex:1;display:flex;flex-direction:column;gap:2px}.ro-go{font-weight:700;color:var(--acc);font-size:13px}
 .fmt-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fmt-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line,rgba(127,127,127,.3));background:none;color:inherit;cursor:pointer}.fmt-opt.on{border-color:var(--acc);background:var(--acc2)}.fmt-pick{margin:6px 0}
@@ -1541,6 +1541,7 @@ function render(){syncFormat();if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();if(!se
   if(!S.cfg){if(S.tab==='accueil'){app.append(vHome());return}app.append(S.lid&&S.lid!=='parquet'?vLobby():S.owner?vSetup():h('div',{class:'card'},h('p',{},"La ligue n'est pas encore configurée. Le commissaire doit la lancer.")));return}
   if(S.spect&&!S.actAs)S.actAs=teams()[0]?.k||null;
   if(S.tab==='accueil'){if(myTeam()&&(S.spect||clubOf(myTeam()))){S.tab='recap';try{history.replaceState(null,'','#recap')}catch(e){}}else{app.append(vHome());return}}
+  if(S.cfg.open&&!S.spect&&!S.actAs&&S.tab!=='regles'&&(S.league?.members||[]).includes(S.uid)&&!teams().some(t=>t.k===myTeam())){app.append(vJoinGate());return}
   if(!myTeam()&&S.tab!=='regles'&&S.tab!=='admin'){app.append(pickTeam());return}
   if(!S.actAs&&S.claims[S.uid]&&!clubOf(myTeam())&&S.tab!=='regles'&&S.tab!=='admin'){app.append(clubForm(true));return}
   if(S.tab==='mesres')S.tab='recap';const tabs=[['recap','Mon Parquet'],...LIGUE,['saison','Saison'],['regles','Règles'],['social','Social']];if(S.owner)tabs.push(['admin','Commissaire']);
@@ -1554,7 +1555,7 @@ function render(){syncFormat();if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();if(!se
     app.append(h('div',{class:'card spect-bar'},h('div',{},h('strong',{},'👀 Mode spectateur'),h('span',{class:'small muted',style:'display:block'},'Lecture seule : tu vois la ligue du point de vue de l\'équipe choisie, sans ses offres ni sa compo secrètes.')),
       h('div',{class:'row',style:'gap:8px;flex-wrap:wrap;justify-content:flex-start;margin-top:8px'},h('label',{class:'inl small'},'Équipe',sel),S.anon?h('button',{type:'button',class:'link',onclick:fbLogout},'Se connecter avec Google'):h('button',{type:'button',class:'link',onclick:()=>go('accueil')},'Mes ligues'))))}
   else if(S.actAs)app.append(h('div',{class:'card warn row small'},h('span',{},'Mode test : tu joues pour '+tname(S.actAs)+'.'),h('button',{type:'button',class:'link',onclick:()=>{S.actAs=null;render()}},'Revenir à mon équipe')));
-  setTimeout(maybeReveal,0);app.append(({accueil:vHome,recap:vVestiaire,mesres:vMesResultats,detail:vRecap,mercato:vMercato,compo:vCompo,echanges:vTrades,resultats:vResultats,classement:vClassement,saison:vSaison,regles:vRules,social:vSocial,scouting:vScout,admin:vAdmin})[S.tab](),siteFooter());pageFx()}
+  setTimeout(maybeReveal,0);if(S.cfg.open&&(S.tab==='detail'||S.tab==='recap'))app.append(openBanner());app.append(({accueil:vHome,recap:vVestiaire,mesres:vMesResultats,detail:vRecap,mercato:vMercato,compo:vCompo,echanges:vTrades,resultats:vResultats,classement:vClassement,saison:vSaison,regles:vRules,social:vSocial,scouting:vScout,admin:vAdmin})[S.tab](),siteFooter());pageFx()}
 
 /* Choix du format : nombre d'équipes (4 à 20) et durée du championnat */
 function formatPicker(size,format){let N=Math.min(20,Math.max(4,n(size)||6)),fm=format==='fin'?'fin':'ar';const wrap=h('div',{class:'fmt-pick'});const onCh=[];
@@ -2930,11 +2931,11 @@ function photoPicker(cur){let photo=cur||null;const wrap=h('div',{class:'art-pic
         own?h('img',{src:photo,alt:''}):h('span',{'aria-hidden':'true'},'＋'),h('small',{},own?'Changer':'Ma photo')),file)};
   file.addEventListener('change',async()=>{const f0=file.files?.[0];if(!f0)return;try{const r=await resizePhoto(f0);if(r){photo=r;draw()}}catch(e){toast('Image illisible, essaie un JPG ou un PNG')}file.value=''});
   draw();return{el:wrap,get:()=>photo}}
-/* ================= Ligues « à la MPG » : code à 6 caractères, chacun crée son équipe, le créateur lance quand il veut ================= */
+/* ================= Ligues « à la MPG » : code à 8 caractères ; la ligue est ouverte dès sa création, les amis la rejoignent jusqu'au début de la journée 1 ================= */
 const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>CODE_ABC[b%CODE_ABC.length]).join('');
+const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>CODE_ABC[b%CODE_ABC.length]).join('');
 /* Code tapé ou lien collé → identifiant de ligue (les codes courts sont en majuscules ; les anciennes ligues gardent leur long code) */
-const normCode=v=>{const m=/[?&](?:join|watch)=([^&#\s]+)/.exec(v||'');let id=decodeURIComponent(m?m[1]:String(v||'')).trim().replace(/[^A-Za-z0-9_-]/g,'');return/^[A-Za-z0-9]{6}$/.test(id)?id.toUpperCase():id};
+const normCode=v=>{const m=/[?&](?:join|watch)=([^&#\s]+)/.exec(v||'');let id=decodeURIComponent(m?m[1]:String(v||'')).trim().replace(/[^A-Za-z0-9_-]/g,'');return/^[A-Za-z0-9]{6,8}$/.test(id)?id.toUpperCase():id};
 function wizHead(i,labels){return h('div',{class:'wiz-head'},h('div',{class:'wiz-dots','aria-hidden':'true'},labels.map((l,x)=>h('span',{class:x<i?'done':x===i?'on':''}))),h('small',{class:'muted'},'Étape '+(i+1)+' sur '+labels.length+' · '+labels[i]))}
 const wizNav=(back,next)=>h('div',{class:'wiz-nav'},back?h('button',{type:'button',class:'sec',onclick:back},'Retour'):h('span',{}),next);
 /* Format seul (le nombre d'équipes = le nombre d'amis qui ont rejoint au lancement) */
@@ -2949,12 +2950,17 @@ function shareBox(id,name){const link=inviteLink(id);const copy=(t,m)=>navigator
       navigator.share?h('button',{type:'button',class:'sec',onclick:()=>navigator.share({title:name||'Parquet',text:'Rejoins ma ligue « '+(name||'Parquet')+' » sur Parquet avec le code '+id,url:link}).catch(()=>{})},'Partager')
         :h('button',{type:'button',class:'sec',onclick:()=>copy(link,'Lien copié')},'Copier le lien')))}
 
+const parisISO=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date());
+const nextMonday=d=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+(((8-x.getUTCDay())%7)||7));return isoD(x)};
+const longDay=d=>new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 function openCreateLeague(){leagueSheet('Créer une ligue',close=>{const box=h('div',{class:'club-form wiz'});let step=0,code=null;
   const nm=h('input',{maxLength:40,placeholder:'Ex. : La ligue du bureau'});const ph=photoPicker('preset:'+(1+Math.floor(Math.random()*5)));const fc=fmtChoice('ar');
   const LB=['Nom','Image','Format','Invitations'];const goTo=s=>()=>{step=s;draw()};
   const create=async btn=>{btn.disabled=true;btn.textContent='Création…';
     try{let id=null;for(let i=0;i<8&&!id;i++){const c=newCode();const d=await S.fs.doc('leagueIndex/'+c).get();if(!d.exists)id=c}if(!id)throw new Error('code');
       await S.fs.doc('leagueIndex/'+id).set({name:nm.value.trim().slice(0,40),photo:ph.get(),format:fc.get(),owner:S.uid,members:[S.uid],createdAt:Date.now()});
+      /* La ligue est ouverte tout de suite : free agency ouverte, chaque ami qui rejoint y ajoute son équipe jusqu'au début de la journée 1 */
+      await S.fs.doc('leagues/'+id+'/league/config').set({teams:[],format:fc.get(),journee:1,deadline:'',mercatoOpen:true,open:true,start:nextMonday(parisISO())});
       code=id;step=3;draw();loadMyLeagues()}
     catch(e){btn.disabled=false;btn.textContent='Créer la ligue';toast('Échec de la création, réessaie.')}};
   const draw=()=>{const p=[wizHead(step,LB)];
@@ -2962,35 +2968,35 @@ function openCreateLeague(){leagueSheet('Créer une ligue',close=>{const box=h('
       wizNav(null,h('button',{type:'button',class:'pri',onclick:()=>{if(nm.value.trim().length<2)return toast('Donne un nom à ta ligue (2 caractères minimum)');step=1;draw()}},'Suivant')));
     else if(step===1)p.push(h('h3',{},'Choisis son image'),ph.el,wizNav(goTo(0),h('button',{type:'button',class:'pri',onclick:goTo(2)},'Suivant')));
     else if(step===2)p.push(h('h3',{},'Quel format ?'),fc.el,
-      h('p',{class:'small muted',style:'margin:10px 0 0'},'Pas besoin de choisir le nombre d\x27équipes : tes amis rejoignent avec le code, chacun crée son équipe, et tu lances la ligue quand tout le monde est là. Tu pourras encore changer de format avant le lancement.'),
+      h('p',{class:'small muted',style:'margin:10px 0 0'},'Pas besoin de choisir le nombre d\x27équipes : la ligue est ouverte dès sa création, et tes amis la rejoignent avec le code jusqu\x27au début de la journée 1, le '+longDay(nextMonday(parisISO()))+'. En aller-retour, il faut un nombre pair d\x27équipes (et au moins 4) : sinon le début est repoussé d\x27une semaine.'),
       wizNav(goTo(1),h('button',{type:'button',class:'pri',onclick:e=>create(e.currentTarget)},'Créer la ligue')));
     else p.push(h('div',{class:'join-pv'},leagueLogo({photo:ph.get()},64),h('div',{},h('strong',{},nm.value.trim()),h('span',{class:'small muted'},'Ligue créée · tu en es le commissaire'))),
       h('h3',{},'Invite tes amis'),h('p',{class:'small muted',style:'margin:0'},'Donne-leur ce code : ils l\x27entrent dans « Rejoindre une ligue » puis créent leur équipe.'),shareBox(code,nm.value.trim()),
-      h('p',{class:'small muted'},'Prochaine étape : crée ton équipe. Tu lanceras la ligue depuis la salle d\x27attente quand tout le monde sera là.'),
+      h('p',{class:'small muted'},'Prochaine étape : crée ton équipe. Tes amis peuvent rejoindre jusqu\x27au début de la journée 1, le '+longDay(nextMonday(parisISO()))+'.'),
       wizNav(null,h('button',{type:'button',class:'pri',onclick:()=>switchLeague(code)},'Créer mon équipe →')));
     box.replaceChildren(...p);if(step===0)setTimeout(()=>nm.focus(),60)};
   nm.addEventListener('keydown',e=>{if(e.key==='Enter')box.querySelector('.wiz-nav .pri')?.click()});
   draw();return box})}
 
 function openJoinLeague(){leagueSheet('Rejoindre une ligue',close=>{const box=h('div',{class:'club-form wiz'});let step=0,L=null;
-  const inp=h('input',{class:'code-in',placeholder:'Ex. : K7PQ2M',autocomplete:'off',autocapitalize:'characters',spellcheck:false,'aria-label':'Code de la ligue'});
+  const inp=h('input',{class:'code-in',placeholder:'Ex. : K7PQ2MXA',autocomplete:'off',autocapitalize:'characters',spellcheck:false,'aria-label':'Code de la ligue'});
   const LB=['Code','La ligue','Ton équipe'];
   const look=async btn=>{const id=normCode(inp.value);if(!id)return toast('Entre le code de la ligue');btn.disabled=true;
     try{const d=await S.fs.doc('leagueIndex/'+id).get();if(!d.exists){btn.disabled=false;return toast('Ce code ne correspond à aucune ligue.')}L={id,...d.data()};step=1;draw()}
     catch(e){btn.disabled=false;toast('Impossible de vérifier ce code, réessaie.')}};
   const draw=()=>{const p=[wizHead(step,LB)];
-    if(step===0)p.push(h('h3',{},'Entre le code de la ligue'),h('p',{class:'small muted',style:'margin:0'},'Le créateur de la ligue te donne un code de 6 caractères. Tu peux aussi coller son lien d\x27invitation.'),inp,
+    if(step===0)p.push(h('h3',{},'Entre le code de la ligue'),h('p',{class:'small muted',style:'margin:0'},'Le créateur de la ligue te donne un code de 8 caractères. Tu peux aussi coller son lien d\x27invitation.'),inp,
       wizNav(null,h('button',{type:'button',class:'pri',onclick:e=>look(e.currentTarget)},'Suivant')));
     else{const mem=(L.members||[]).includes(S.uid),nb=(L.members||[]).length,launched=!!L.launched||L.id==='parquet';
-      p.push(h('div',{class:'join-pv'},leagueLogo(L,64),h('div',{},h('strong',{},L.name||'Ligue'),h('span',{class:'small muted'},nb+' membre'+(nb>1?'s':'')+' · '+(L.format==='fin'?'Jusqu\x27à la fin':'Aller-retour')+(launched?' · déjà lancée':' · en attente du lancement')))));
+      p.push(h('div',{class:'join-pv'},leagueLogo(L,64),h('div',{},h('strong',{},L.name||'Ligue'),h('span',{class:'small muted'},nb+' membre'+(nb>1?'s':'')+' · '+(L.format==='fin'?'Jusqu\x27à la fin':'Aller-retour')+(launched?' · déjà commencée':' · inscriptions ouvertes')))));
       const back=()=>{step=0;draw()};
       if(mem)p.push(h('p',{class:'small'},'Tu fais déjà partie de cette ligue.'),wizNav(back,h('button',{type:'button',class:'pri',onclick:()=>switchLeague(L.id)},'Ouvrir la ligue')));
       else if(launched)p.push(h('p',{class:'small'},'Cette ligue a déjà commencé : on ne peut plus y créer d\x27équipe. Tu peux la suivre en Assistant vidéo, sans équipe.'),
         wizNav(back,h('button',{type:'button',class:'pri',onclick:()=>location.replace(location.pathname+'?watch='+encodeURIComponent(L.id)+'#classement')},'Regarder la ligue')));
-      else p.push(h('p',{class:'small muted'},'Étape suivante : tu crées ton équipe, ou tu reprends une de tes équipes. Le créateur lancera la ligue quand tout le monde sera là.'),
+      else p.push(h('p',{class:'small muted'},'Étape suivante : tu crées ton équipe, ou tu reprends une de tes équipes. Elle entre aussitôt dans la ligue.'),
         wizNav(back,h('button',{type:'button',class:'pri',onclick:e=>{e.currentTarget.disabled=true;location.replace(location.pathname+'?join='+encodeURIComponent(L.id)+'#detail')}},'Rejoindre et créer mon équipe')))}
     box.replaceChildren(...p);if(step===0)setTimeout(()=>inp.focus(),60)};
-  inp.addEventListener('input',()=>{const v=inp.value;if(/^[a-z0-9]{1,6}$/i.test(v)&&v!==v.toUpperCase())inp.value=v.toUpperCase()});
+  inp.addEventListener('input',()=>{const v=inp.value;if(/^[a-z0-9]{1,8}$/i.test(v)&&v!==v.toUpperCase())inp.value=v.toUpperCase()});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')box.querySelector('.wiz-nav .pri')?.click()});
   draw();return box})}
 
@@ -3012,6 +3018,22 @@ function reuseClubs(){const box=h('div');(async()=>{const ls=(S.myLeagues||[]).f
       h('span',{class:'ro-t'},h('strong',{},c.n),h('small',{class:'muted'},c.ab+' · dans '+(l.name||'une ligue'))),h('span',{class:'ro-go'},'Reprendre'))))),
     h('p',{class:'small muted',style:'text-align:center;margin:14px 0 4px'},'… ou crée une nouvelle équipe :'))})();return box}
 
+/* Ligue ouverte : créer (ou reprendre) son équipe ; le serveur l'ajoute à la ligue dans la foulée */
+function vJoinGate(){const mine=S.claims[S.uid],live=Object.values(S.claims).filter(c=>!isDemo(c)&&!c.migrated&&c.team);
+  if(!mine){if(!S.lobbyBusy){S.lobbyBusy=true;let k='m'+S.uid.slice(0,10);if(live.some(c=>c.team===k))k='m'+S.uid;
+      db.doc('claims/'+S.uid).set({team:k,name:S.prof?.name||'',photo:S.prof?.photo||null,at:Date.now()}).catch(()=>toast('Impossible de rejoindre, recharge la page.')).finally(()=>{S.lobbyBusy=false})}
+    return h('p',{class:'muted'},'Préparation de ton équipe…')}
+  if(!mine.name&&S.prof?.name&&!S.lobbyName){S.lobbyName=true;const{id:_,...r}=mine;db.doc('claims/'+S.uid).set({...r,name:S.prof.name,photo:S.prof.photo||null}).catch(()=>{})}
+  if(!clubOf(mine.team))return h('div',{class:'lobby'},S.league?.owner===S.uid?null:wizHead(2,['Code','La ligue','Ton équipe']),reuseClubs(),clubForm(true));
+  if(!S.gateT)S.gateT=setTimeout(()=>{S.gateT=null;if(S.cfg?.open&&!teams().some(t=>t.k===myTeam()))render()},4000);
+  return h('div',{class:'card lob-wait'},h('img',{src:'mascotte/soucoupe.svg?v=4',alt:'',width:90}),h('div',{},h('strong',{},'Ton équipe entre dans la ligue…'),h('p',{class:'small muted',style:'margin:4px 0 0'},'Ça prend quelques secondes. Si rien ne bouge, recharge la page.')))}
+/* Bandeau d'une ligue ouverte : équipes inscrites, date de début, code à partager */
+function openBanner(){const N=teams().length,fmt=S.cfg.format,st=S.cfg.start;
+  const why=N<4?'Il faut au moins 4 équipes : encore '+(4-N)+'.':fmt!=='fin'&&N%2?'Aller-retour : il faut un nombre pair d\x27équipes, encore 1.':'';
+  return h('div',{class:'card open-ban'},h('div',{class:'ob-top'},h('span',{class:'lc-tag cur'},'Inscriptions ouvertes'),h('strong',{},N+' équipe'+(N>1?'s':'')+' · '+(fmt==='fin'?'Jusqu\x27à la fin':'Aller-retour'))),
+    h('p',{class:'small',style:'margin:6px 0 0'},st?'La journée 1 commence le '+longDay(st)+'. Tes amis peuvent rejoindre la ligue jusque-là.':'Tes amis peuvent rejoindre la ligue jusqu\x27au début de la journée 1.'),
+    why?h('p',{class:'small warn-t',style:'margin:6px 0 0'},why+' Sinon, le début est repoussé d\x27une semaine.'):null,
+    S.lid&&S.lid!=='parquet'?shareBox(S.lid,S.league?.name):null)}
 /* Salle d'attente d'une ligue pas encore lancée */
 function vLobby(){const L=S.league||{},member=(L.members||[]).includes(S.uid),mine=S.claims[S.uid];
   const live=Object.values(S.claims).filter(c=>!isDemo(c)&&!c.migrated&&c.team);
