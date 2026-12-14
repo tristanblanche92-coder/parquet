@@ -6,7 +6,7 @@
 <title>Parquet – Ligue test</title>
 <link rel="icon" type="image/svg+xml" href="mascotte-icone.svg"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Parquet"><meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Anton&family=Oswald:wght@500;700&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Exo+2:wght@600;800&family=Orbitron:wght@600;800&family=Anton&family=Oswald:wght@500;700&family=Share+Tech+Mono&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F6F4EF,#121316);--card:light-dark(#FFFFFF,#1C1E22);--ink:light-dark(#14161A,#F2F1EC);--mut:light-dark(#5B5F66,#A9ADB4);--line:light-dark(#E6E2D8,#2C2F35);--acc:light-dark(#C2410C,#F07B3F);--accink:light-dark(#FFFFFF,#14161A);--board:#14161A;--good:light-dark(#166534,#4ADE80);--bad:light-dark(#B91C1C,#F87171);--soft:light-dark(#FFF4EC,#2A1D15)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -1158,6 +1158,62 @@ dialog.sheet[open]{animation:sheetIn .34s cubic-bezier(.2,1,.3,1)}@keyframes she
 :root[data-style=street] table.box tr:nth-child(even) td{background:rgba(0,0,0,.04)}
 /* Fenêtres (réglages, profil, fiches) */
 :root[data-style=street] dialog.settings,:root[data-style=street] dialog.sheet{border:3px solid #1B1B1B}
+/* ================= Style « Galaxie » (essai, Paramètres → Apparence → Style) =================
+   L'univers des aliens : ciel étoilé, nébuleuses, orbites. Suit le thème clair / sombre */
+:root[data-style=galaxy]{--bg:light-dark(#F1EEFB,#070816);--card:light-dark(rgba(255,255,255,.82),rgba(22,20,48,.72));--ink:light-dark(#1A1638,#EEEAFF);--mut:light-dark(#5E5980,#A7A1CF);--line:light-dark(#DCD5F5,#2D2958);
+  --acc:light-dark(#E2570F,#FF8A3D);--accink:light-dark(#FFFFFF,#1A0B02);--acc2:light-dark(#FFE6D6,#3A1E14);--accline:light-dark(#F5B48C,#7A3A1E);--soft:light-dark(#FFF1E8,#2A1A2A);
+  --violet:light-dark(#6D4AFF,#A88BFF);--pink:light-dark(#D9468F,#FF6FB5);--board:light-dark(#1B1640,#0B0A22);
+  --star:light-dark(rgba(109,74,255,.55),rgba(255,255,255,.9));--neb1:light-dark(rgba(167,139,250,.35),rgba(109,74,255,.28));--neb2:light-dark(rgba(255,138,61,.22),rgba(255,111,181,.16));
+  --disp:'Exo 2','Space Grotesk',sans-serif;--orb:'Orbitron','Space Grotesk',sans-serif}
+/* Fond : nébuleuses + champ d'étoiles */
+:root[data-style=galaxy] body{background:radial-gradient(60% 45% at 85% 8%,var(--neb1),transparent 70%),radial-gradient(55% 40% at 5% 55%,var(--neb2),transparent 70%),radial-gradient(50% 40% at 90% 95%,var(--neb1),transparent 70%),var(--bg);background-attachment:fixed}
+:root[data-style=galaxy] body::before,:root[data-style=galaxy] body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background-repeat:repeat}
+:root[data-style=galaxy] body::before{background-image:radial-gradient(1.2px 1.2px at 20px 30px,var(--star),transparent),radial-gradient(1px 1px at 120px 80px,var(--star),transparent),radial-gradient(1.6px 1.6px at 200px 160px,var(--star),transparent),radial-gradient(1px 1px at 60px 200px,var(--star),transparent),radial-gradient(1.3px 1.3px at 260px 40px,var(--star),transparent),radial-gradient(1px 1px at 300px 240px,var(--star),transparent);background-size:320px 280px;opacity:.75}
+:root[data-style=galaxy] body::after{background-image:radial-gradient(2px 2px at 90px 120px,var(--star),transparent),radial-gradient(1.6px 1.6px at 240px 210px,var(--star),transparent),radial-gradient(2.2px 2.2px at 380px 60px,var(--star),transparent);background-size:460px 380px;animation:gxTw 4.5s ease-in-out infinite}
+@keyframes gxTw{50%{opacity:.25}}
+:root[data-style=galaxy].no-motion body::after{animation:none}
+/* Titres */
+:root[data-style=galaxy] h1,:root[data-style=galaxy] h2,:root[data-style=galaxy] h3,:root[data-style=galaxy] .ph-txt h1{font-family:var(--disp);font-weight:800;letter-spacing:.01em}
+:root[data-style=galaxy] h1{font-size:32px}
+:root[data-style=galaxy] h2{display:flex;align-items:center;gap:10px}
+:root[data-style=galaxy] h2::before{content:'';width:10px;height:10px;border-radius:50%;flex:none;background:var(--acc);box-shadow:0 0 0 3px light-dark(rgba(226,87,15,.18),rgba(255,138,61,.22)),0 0 14px var(--acc)}
+:root[data-style=galaxy] .num,:root[data-style=galaxy] .big,:root[data-style=galaxy] .bscore,:root[data-style=galaxy] .mu-sc-big,:root[data-style=galaxy] .pal-s b{font-family:var(--orb)!important;font-weight:700!important;letter-spacing:.02em}
+/* En-tête : la nébuleuse */
+:root[data-style=galaxy] .topbar{background:linear-gradient(120deg,#2A1B6B 0%,#5B2BA6 45%,#E2570F 100%);color:#FFF;border-radius:22px;box-shadow:0 10px 30px light-dark(rgba(91,43,166,.25),rgba(0,0,0,.5)),inset 0 0 0 1px rgba(255,255,255,.12)}
+:root[data-style=galaxy] .topbar .brand{font-family:var(--orb);font-weight:800;letter-spacing:.12em;color:#FFF;text-shadow:0 0 14px rgba(255,180,120,.55)}
+:root[data-style=galaxy] .topbar #who{background:rgba(255,255,255,.14);color:#FFF}
+/* Navigation : orbite */
+:root[data-style=galaxy] nav.tabs{border-radius:999px;background:var(--card);border:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+:root[data-style=galaxy] nav.tabs .tabs-ind{background:linear-gradient(90deg,var(--acc),var(--pink));box-shadow:0 0 18px light-dark(rgba(226,87,15,.3),rgba(255,111,181,.45))}
+:root[data-style=galaxy] nav.tabs button[aria-selected=true]{color:#FFF}
+:root[data-style=galaxy] nav.tabs.subtabs{border-radius:0 0 22px 22px}
+:root[data-style=galaxy] nav.tabs.subtabs .tabs-ind{background:light-dark(rgba(109,74,255,.12),rgba(168,139,255,.18));box-shadow:inset 0 0 0 1.5px var(--violet)}
+:root[data-style=galaxy] nav.tabs.subtabs button[aria-selected=true]{color:var(--violet)}
+/* Cartes : hublots en verre */
+:root[data-style=galaxy] .card,:root[data-style=galaxy] .league-card,:root[data-style=galaxy] .hub-tile,:root[data-style=galaxy] .mr-card{border-radius:20px;background:var(--card);border:1px solid var(--line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 8px 28px light-dark(rgba(60,40,140,.08),rgba(0,0,0,.35))}
+:root[data-style=galaxy] .league-card.cur{border-color:light-dark(#C9B8FF,#5A47B8)}
+/* Carte de match : une station en orbite */
+:root[data-style=galaxy] .board{border-radius:22px;background:radial-gradient(120% 90% at 50% 0%,#3A2A8C 0%,#1A1444 55%,#0B0A22 100%);color:#FFF;border:1px solid rgba(168,139,255,.35);box-shadow:0 12px 34px light-dark(rgba(60,40,140,.25),rgba(0,0,0,.55))}
+:root[data-style=galaxy] .board .sub{color:#B9B2E6}
+:root[data-style=galaxy] .board .big,:root[data-style=galaxy] .bscore{color:#FFF;text-shadow:0 0 16px rgba(168,139,255,.6)}
+:root[data-style=galaxy] .bscore .w{color:#FFB27A;text-shadow:0 0 16px rgba(255,138,61,.7)}
+/* Bandeau de page : la nébuleuse en grand */
+:root[data-style=galaxy] .page-hero{border-radius:26px;border:1px solid light-dark(#D6CCFF,#3A3378);background:radial-gradient(70% 90% at 85% 20%,var(--neb2),transparent 70%),radial-gradient(70% 90% at 10% 90%,var(--neb1),transparent 70%),var(--card)}
+:root[data-style=galaxy] .page-hero .ph-grid{display:none}
+:root[data-style=galaxy] .ph-star{background:var(--star);box-shadow:0 0 8px var(--star)}
+:root[data-style=galaxy] .ph-court{color:var(--violet)}
+:root[data-style=galaxy] .ph-eye{background:light-dark(rgba(109,74,255,.1),rgba(168,139,255,.16));border-color:light-dark(#CFC2FF,#4C3F9A);color:var(--violet)}
+/* Boutons : propulseurs */
+:root[data-style=galaxy] button.pri{border-radius:999px;background:linear-gradient(90deg,var(--acc),var(--pink));color:#FFF;box-shadow:0 6px 18px light-dark(rgba(226,87,15,.28),rgba(255,111,181,.35))}
+:root[data-style=galaxy] button.sec{border-radius:999px}
+/* Étiquettes */
+:root[data-style=galaxy] .pill,:root[data-style=galaxy] .lc-tag{border-radius:999px}
+:root[data-style=galaxy] .lc-tag.cur{background:linear-gradient(90deg,var(--acc),var(--pink));color:#FFF;border-color:transparent}
+/* Tableaux */
+:root[data-style=galaxy] table.box td:first-child{font-family:var(--orb);color:var(--violet)}
+/* Fenêtres */
+:root[data-style=galaxy] dialog.settings,:root[data-style=galaxy] dialog.sheet{border:1px solid var(--line)}
+:root[data-style=galaxy] dialog{background:light-dark(#FFFFFF,#16142F)}
 </style>
 </head>
 <body>
@@ -1214,8 +1270,8 @@ const SUBSTAT=C.subStats;
 const PREF_DEF={style:'classic',theme:'auto',text:'m',motion:true,ball:true,compact:false,start:'recap',tz:'local',reveal:true,haptic:true};
 const PREFS=(()=>{try{return{...PREF_DEF,...JSON.parse(localStorage.getItem('parquet-prefs')||'{}')}}catch(e){return{...PREF_DEF}}})();
 /* Essai de style : ?style=match (ou ?style=classic) dans l'adresse l'enregistre pour cet appareil */
-try{let q=new URLSearchParams(location.search).get('style');if(q==='playground')q='street';if(q==='match'||q==='classic'||q==='street'){PREFS.style=q;localStorage.setItem('parquet-prefs',JSON.stringify(PREFS))}}catch(e){}
-function applyPrefs(){const r=document.documentElement;if(PREFS.style==='match'||PREFS.style==='street')r.dataset.style=PREFS.style;else delete r.dataset.style;if(PREFS.theme==='auto')delete r.dataset.theme;else r.dataset.theme=PREFS.theme;
+try{let q=new URLSearchParams(location.search).get('style');if(q==='playground')q='street';if(q==='galaxie')q='galaxy';if(q==='match'||q==='classic'||q==='street'||q==='galaxy'){PREFS.style=q;localStorage.setItem('parquet-prefs',JSON.stringify(PREFS))}}catch(e){}
+function applyPrefs(){const r=document.documentElement;if(PREFS.style==='match'||PREFS.style==='street'||PREFS.style==='galaxy')r.dataset.style=PREFS.style;else delete r.dataset.style;if(PREFS.theme==='auto')delete r.dataset.theme;else r.dataset.theme=PREFS.theme;
   r.dataset.text=PREFS.text;r.classList.toggle('no-motion',!PREFS.motion);r.classList.toggle('compact',!!PREFS.compact)}
 function setPref(k,v){PREFS[k]=v;try{localStorage.setItem('parquet-prefs',JSON.stringify(PREFS))}catch(e){}applyPrefs()}
 applyPrefs();
@@ -2915,7 +2971,7 @@ function openSettings(){document.querySelector('dialog.settings')?.remove();cons
     h('div',{class:'set-head'},h('strong',{},'Paramètres'),h('span',{style:'display:flex;gap:6px'},themeBtn,h('button',{type:'button',class:'ico set-x','aria-label':'Fermer',onclick:close},'✕'))),
     h('div',{class:'set-body'},
       sec('Apparence',
-        setRow('Style',PREFS.style==='match'?'Soir de match : parquet, tableau d\x27affichage, toujours sombre (en essai)':PREFS.style==='street'?'Playground : bitume, peinture et autocollants, toujours clair (en essai)':'Le style habituel du site',seg([['classic','Classique'],['match','Soir de match'],['street','Playground']],PREFS.style||'classic',v=>{setPref('style',v);document.querySelector('dialog.settings')?.remove();render();openSettings?.()},'Style')),
+        setRow('Style',PREFS.style==='match'?'Soir de match : parquet, tableau d\x27affichage, toujours sombre (en essai)':PREFS.style==='street'?'Playground : bitume, peinture et autocollants, toujours clair (en essai)':PREFS.style==='galaxy'?'Galaxie : ciel étoilé et nébuleuses, en clair ou en sombre selon le thème (en essai)':'Le style habituel du site',seg([['classic','Classique'],['match','Soir de match'],['street','Playground'],['galaxy','Galaxie']],PREFS.style||'classic',v=>{setPref('style',v);document.querySelector('dialog.settings')?.remove();render();openSettings?.()},'Style')),
         setRow('Thème',null,seg([['auto','Auto'],['light','Clair'],['dark','Sombre']],PREFS.theme,(v,el)=>{setTheme(v,el)},'Thème')),
         setRow('Taille du texte',null,seg([['s','A−'],['m','A'],['l','A+'],['xl','A++']],PREFS.text,v=>setPref('text',v),'Taille du texte')),
         sw('Affichage compact','Cartes plus serrées, plus d\'infos à l\'écran',PREFS.compact,v=>setPref('compact',v)),
