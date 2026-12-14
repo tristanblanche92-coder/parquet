@@ -1364,6 +1364,26 @@ dialog .sty-grid button.sty:hover{transform:translateY(-2px)}dialog .sty-grid bu
 @keyframes swRays{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.4)}25%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(90deg) scale(1.1)}}
 :root[data-style=cards] .swish .swin{font:400 28px/1 "Bowlby One",Oswald,sans-serif;letter-spacing:.04em;color:#2A1C10;-webkit-text-stroke:0;background:linear-gradient(135deg,#FFE7A3,#E9B949 45%,#FFF4E0 55%,#C9962E);padding:5px 12px;border:2.5px solid #2A1C10;border-radius:8px;box-shadow:3px 3px 0 #2A1C10;text-shadow:none}
 :root[data-style=cards] .swish .cf{border-radius:1px;width:7px;height:7px}
+
+/* ================= Barre du style Classique (le décor spatial reste pour Galaxie) ================= */
+:root:not([data-style]) :is(.tb-planet,.tb-moon,.tb-orbit,.tb-ufo,.tb-star,.tb-dot){display:none}
+:root:not([data-style]) .tbx-classic{display:block}
+.tbk-court{left:0;top:0;width:100%;height:100%}.tbk-court *{fill:none;stroke:#fff;stroke-opacity:.22;stroke-width:1.6}
+.tbk-glow{left:46%;top:-60%;width:40%;height:220%;background:radial-gradient(closest-side,rgba(255,236,200,.35),transparent);animation:tbkGlow 6s ease-in-out infinite}
+@keyframes tbkGlow{0%,30%,70%,100%{opacity:.35}45%{opacity:1}}
+.tbk-hoop{left:calc(58% - 17px);top:4px;width:34px;height:44px;overflow:visible}
+.tbk-net{transform-box:fill-box;transform-origin:50% 0;animation:tbkNet 6s ease-out infinite}
+@keyframes tbkNet{0%,40%{transform:scale(1,1)}44%{transform:scale(.82,1.3)}50%{transform:scale(1.05,.94)}56%,100%{transform:scale(1,1)}}
+.tbk-ball{width:16px;height:16px;margin:-8px 0 0 -8px;animation:tbkShot 6s infinite}
+.tbk-ball svg{width:100%;height:100%;animation:tbkSpin 6s linear infinite}
+@keyframes tbkShot{0%{left:34%;top:56px;opacity:0;animation-timing-function:ease-out}6%{left:34%;top:52px;opacity:1;animation-timing-function:cubic-bezier(.25,.6,.5,1)}24%{left:47%;top:-4px;animation-timing-function:cubic-bezier(.5,0,.75,.4)}40%{left:58%;top:22px;animation-timing-function:ease-in}50%{left:58%;top:46px;opacity:1}56%,100%{left:58%;top:52px;opacity:0}}
+@keyframes tbkSpin{0%,6%{rotate:0deg}50%{rotate:-540deg}100%{rotate:-540deg}}
+.tbk-pop{left:58%;top:24px;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid #fff;opacity:0;animation:tbkPop 6s ease-out infinite}
+@keyframes tbkPop{0%,41%{opacity:0;transform:scale(.3)}44%{opacity:.9}58%,100%{opacity:0;transform:scale(1.5)}}
+.tbk-pts{position:absolute;left:calc(58% + 22px);top:6px;font:800 13px/1 "Space Grotesk",sans-serif;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);opacity:0;animation:tbkPts 6s ease-out infinite}
+@keyframes tbkPts{0%,43%{opacity:0;transform:translateY(6px)}48%{opacity:1;transform:translateY(0)}70%{opacity:1}80%,100%{opacity:0;transform:translateY(-6px)}}
+.no-motion .tbk-ball{left:58%;top:22px}.no-motion .tbk-pop,.no-motion .tbk-pts{display:none}
+@media(max-width:640px){.tbk-hoop{left:calc(52% - 17px)}.tbk-ball{display:none}.tbk-pop,.tbk-pts{display:none}}
 </style>
 </head>
 <body>
@@ -1376,7 +1396,8 @@ dialog .sty-grid button.sty:hover{transform:translateY(-2px)}dialog .sty-grid bu
     <span class="tb-ufo"><svg viewBox="0 0 64 44"><path d="M22 26 L10 44 H54 L42 26z" fill="#B6F5C9" opacity=".28"/><ellipse cx="32" cy="12" rx="11" ry="10" fill="#CFF6FF" fill-opacity=".75" stroke="#14161A" stroke-width="2"/><ellipse cx="32" cy="22" rx="27" ry="8" fill="#D9DCE2" stroke="#14161A" stroke-width="2"/><ellipse cx="32" cy="19" rx="16" ry="3.5" fill="#A6ABB5"/><g fill="#7CF29A" stroke="#14161A" stroke-width="1.2"><circle cx="15" cy="23" r="2.3"/><circle cx="32" cy="26" r="2.3"/><circle cx="49" cy="23" r="2.3"/></g></svg></span>
     <i class="tb-star s1"></i><i class="tb-star s2"></i><i class="tb-star s3"></i><i class="tb-star s4"></i><i class="tb-star s5"></i><i class="tb-star s6"></i><i class="tb-star s7"></i>
     <i class="tb-dot d1"></i><i class="tb-dot d2"></i><i class="tb-dot d3"></i><i class="tb-dot d4"></i><i class="tb-dot d5"></i>
-      <span class="tbx tbx-match"><i class="tbm-spot a"></i><i class="tbm-spot b"></i><i class="tbm-sheen"></i><i class="tbm-led"></i></span>
+      <span class="tbx tbx-classic"><svg class="tbk-court" viewBox="0 0 400 80" preserveAspectRatio="xMidYMid slice"><path d="M200 -2V82"/><circle cx="200" cy="40" r="22"/><circle cx="200" cy="40" r="7"/><path d="M-2 4H40A62 62 0 0 1 40 76H-2"/><rect x="-2" y="22" width="52" height="36"/><circle cx="50" cy="40" r="18"/><path d="M402 4H360A62 62 0 0 0 360 76H402"/><rect x="350" y="22" width="52" height="36"/><circle cx="350" cy="40" r="18"/></svg><i class="tbk-glow"></i><svg class="tbk-hoop" viewBox="0 0 34 44"><rect x="3" y="0" width="28" height="18" rx="2" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="1.6"/><rect x="11" y="6" width="12" height="9" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M17 18V20" stroke="#fff" stroke-width="2"/><g class="tbk-net" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".9"><path d="M8 21L11 34M13 22L14 35M17 22V35M21 22L20 35M26 21L23 34"/><path d="M9 26L13 28L17 26L21 28L25 26M10 31L13 33L17 31L21 33L24 31M11 34H23"/></g><ellipse cx="17" cy="21" rx="9.5" ry="2.4" fill="none" stroke="#14161A" stroke-width="3"/><ellipse cx="17" cy="21" rx="9.5" ry="2.4" fill="none" stroke="#FFE0C2" stroke-width="1.6"/></svg><span class="tbk-ball"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#F08A2C" stroke="#14161A" stroke-width="2.5"/><path d="M2 20h36M20 2v36M7 7c7 6 7 20 0 26M33 7c-7 6-7 20 0 26" fill="none" stroke="#14161A" stroke-width="2"/></svg></span><i class="tbk-pop"></i><b class="tbk-pts">+2</b></span>
+    <span class="tbx tbx-match"><i class="tbm-spot a"></i><i class="tbm-spot b"></i><i class="tbm-sheen"></i><i class="tbm-led"></i></span>
     <span class="tbx tbx-street"><svg class="tbs-chalk" viewBox="0 0 200 60" preserveAspectRatio="xMidYMid meet"><path d="M14 40 l8 -8 m-8 0 l8 8"/><path d="M40 22 q30 -18 60 2"/><path d="M96 18 l6 6 l-8 3"/><path d="M150 38 a7 7 0 1 0 0.1 0"/></svg><span class="tbs-roll"><i></i><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#E8650F" stroke="#1B1B1B" stroke-width="2.5"/><path d="M2 20h36M20 2v36M7 7c7 6 7 20 0 26M33 7c-7 6-7 20 0 26" fill="none" stroke="#1B1B1B" stroke-width="2"/></svg></span><i class="tbs-tape"></i></span>
     <span class="tbx tbx-cards"><i class="tbc-dots"></i><i class="tbc-holo"></i><i class="tbc-c c1"></i><i class="tbc-c c2"></i><i class="tbc-c c3"></i><i class="tbc-c c4"></i><svg class="tbc-star" viewBox="0 0 40 40"><path d="M20 2l5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1z" fill="#E9B949" stroke="#2A1C10" stroke-width="2" stroke-linejoin="round"/></svg></span>
   </div>
