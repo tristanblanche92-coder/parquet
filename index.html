@@ -1335,6 +1335,35 @@ dialog .sty-grid button.sty:hover{transform:translateY(-2px)}dialog .sty-grid bu
 .sw-street{background:radial-gradient(circle at 50% 50%,transparent 10px,rgba(255,255,255,.75) 10px 11.5px,transparent 12px),linear-gradient(90deg,transparent calc(50% - .75px),rgba(255,255,255,.75) 0 calc(50% + .75px),transparent 0),linear-gradient(#E8650F,#E8650F) 0 50%/22% 46% no-repeat,linear-gradient(#E8650F,#E8650F) 100% 50%/22% 46% no-repeat,radial-gradient(rgba(255,255,255,.14) 1px,transparent 1.3px) 0 0/6px 6px,#5B5C60}
 .sw-galaxy{background:radial-gradient(circle at 50% 50%,transparent 10px,rgba(233,224,255,.95) 10px 11.5px,transparent 12px),radial-gradient(1.3px 1.3px at 20% 25%,#fff,transparent),radial-gradient(1px 1px at 75% 70%,#fff,transparent),radial-gradient(1.2px 1.2px at 85% 20%,#fff,transparent),radial-gradient(80% 120% at 90% 0%,rgba(255,111,181,.55),transparent 60%),linear-gradient(140deg,#2A1B6B,#5B2BA6 55%,#E2570F)}
 .sw-cards{background:radial-gradient(circle at 50% 55%,transparent 9px,rgba(255,244,224,.85) 9px 10.5px,transparent 11px),linear-gradient(#1F6F6B,#1F6F6B) 0 100%/100% 40% no-repeat,radial-gradient(rgba(216,100,42,.25) 1.2px,transparent 1.4px) 0 0/6px 6px,#FFF4E0;box-shadow:inset 0 0 0 3px #FFF4E0,inset 0 0 0 5px #E9B949,inset 0 0 0 6px #2A1C10!important}
+
+/* ================= Victoire, menu et ligne de journée par style ================= */
+:root[data-theme=dark] .menu-btn{background:#FFFFFF;color:#14161A;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 4px 14px rgba(0,0,0,.45)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .menu-btn{background:#FFFFFF;color:#14161A;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 4px 14px rgba(0,0,0,.45)}}
+:root[data-style=match] .menu-btn{background:#0B0E14;color:#FF7A1A;box-shadow:inset 0 0 0 1.5px #FF7A1A,0 0 14px rgba(255,122,26,.45)}
+:root[data-theme=dark] .menu-btn:hover,:root[data-style=match] .menu-btn:hover{filter:brightness(1.1)}
+:root[data-style=match] .board>.row{background:rgba(11,14,20,.72);margin:-18px -18px 12px;padding:9px 18px;border-radius:9px 9px 0 0;border-bottom:1px solid rgba(255,122,26,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+:root[data-style=match] .board>.row,:root[data-style=match] .board>.row .sub{color:#F3E2CF}
+:root[data-style=match] .swish .swin{font:400 26px/1 "Share Tech Mono",monospace;letter-spacing:.14em;color:#FF7A1A;-webkit-text-stroke:0;background:#05070A;padding:6px 10px 5px;border-radius:6px;box-shadow:inset 0 0 0 2px #232A36,0 0 18px rgba(255,122,26,.55);text-shadow:0 0 10px rgba(255,122,26,.9)}
+:root[data-style=match] .swish::before{content:"";position:absolute;left:50%;top:-40%;width:170%;height:190%;transform:translateX(-50%);background:linear-gradient(180deg,rgba(255,240,210,.55),rgba(255,240,210,0) 80%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);filter:blur(5px);mix-blend-mode:screen;opacity:0;animation:swSpot 2.6s ease-out .9s both}
+@keyframes swSpot{0%{opacity:0}15%,75%{opacity:1}100%{opacity:0}}
+:root[data-style=match] .swish .cf{width:3px;height:16px;border-radius:2px}
+:root[data-style=street] .swish :is(.fl,.flb){display:none}
+:root[data-style=street] .swish .net{stroke:#C9CCD1;stroke-dasharray:2.4 1.2}
+:root[data-style=street] .swish::before{content:"";position:absolute;left:50%;top:40%;width:120%;aspect-ratio:1;transform:translate(-50%,-50%) scale(0);background:radial-gradient(circle at 50% 50%,#E8650F 0 26%,transparent 27%),radial-gradient(circle at 20% 30%,#E8650F 0 9%,transparent 10%),radial-gradient(circle at 80% 25%,#E8650F 0 7%,transparent 8%),radial-gradient(circle at 78% 75%,#E8650F 0 10%,transparent 11%),radial-gradient(circle at 25% 78%,#E8650F 0 6%,transparent 7%),radial-gradient(circle at 50% 8%,#E8650F 0 4%,transparent 5%),radial-gradient(circle at 92% 50%,#E8650F 0 4%,transparent 5%);animation:swSplat 1.7s cubic-bezier(.2,1.5,.4,1) 1.05s both}
+@keyframes swSplat{0%{transform:translate(-50%,-50%) scale(0) rotate(-20deg);opacity:1}25%{transform:translate(-50%,-50%) scale(1) rotate(0)}80%{opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:0}}
+:root[data-style=street] .swish .swin{font:400 30px/1 Anton,Oswald,sans-serif;letter-spacing:.06em;color:#1B1B1B;-webkit-text-stroke:0;background:#F6F3EC;padding:4px 12px 3px;border:3px solid #1B1B1B;box-shadow:4px 4px 0 #1B1B1B;text-shadow:none;animation-name:swSlap}
+@keyframes swSlap{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4) rotate(-14deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(.92) rotate(-7deg)}30%{transform:translate(-50%,-50%) scale(1) rotate(-7deg)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1) rotate(-7deg)}}
+:root[data-style=street] .swish .cf{width:5px;height:5px;border-radius:50%}
+:root[data-style=galaxy] .swish :is(.fl,.flb){filter:hue-rotate(205deg) saturate(1.5) brightness(1.1)}
+:root[data-style=galaxy] .swish::before{content:"";position:absolute;left:50%;top:42%;width:60%;aspect-ratio:2.4;border-radius:50%;transform:translate(-50%,-50%) scale(0);border:3px solid #FF8AD0;box-shadow:0 0 18px #A88BFF,inset 0 0 14px #A88BFF;animation:swRing 1.4s ease-out 1.05s both}
+@keyframes swRing{0%{transform:translate(-50%,-50%) scale(0);opacity:1}100%{transform:translate(-50%,-50%) scale(2.6);opacity:0}}
+:root[data-style=galaxy] .swish .swin{font:800 28px/1 Orbitron,sans-serif;letter-spacing:.12em;color:#FFF;-webkit-text-stroke:0;text-shadow:0 0 6px #FF8AD0,0 0 16px #A88BFF,0 0 28px #FF6FB5}
+:root[data-style=galaxy] .swish .cf{width:10px;height:10px;border-radius:0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+:root[data-style=cards] .swish :is(.fl,.flb){filter:hue-rotate(18deg) saturate(.9) brightness(1.15)}
+:root[data-style=cards] .swish::before{content:"";position:absolute;left:50%;top:40%;width:150%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(233,185,73,.55) 0 8deg,transparent 8deg 20deg,rgba(124,231,255,.35) 20deg 26deg,transparent 26deg 36deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);opacity:0;animation:swRays 1.8s ease-out 1s both}
+@keyframes swRays{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.4)}25%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(90deg) scale(1.1)}}
+:root[data-style=cards] .swish .swin{font:400 28px/1 "Bowlby One",Oswald,sans-serif;letter-spacing:.04em;color:#2A1C10;-webkit-text-stroke:0;background:linear-gradient(135deg,#FFE7A3,#E9B949 45%,#FFF4E0 55%,#C9962E);padding:5px 12px;border:2.5px solid #2A1C10;border-radius:8px;box-shadow:3px 3px 0 #2A1C10;text-shadow:none}
+:root[data-style=cards] .swish .cf{border-radius:1px;width:7px;height:7px}
 </style>
 </head>
 <body>
@@ -2720,11 +2749,12 @@ const SWISH_SVG='<svg viewBox="0 -18 100 128"><defs>'
   +'<g class="ball"><g class="spin"><circle r="7.5" fill="#F08A2C" stroke="#14161A" stroke-width="1.6"/><path d="M-7.5 0H7.5M0 -7.5V7.5M-5.3 -5.3C-2.5 -2 -2.5 2 -5.3 5.3M5.3 -5.3C2.5 -2 2.5 2 5.3 5.3" fill="none" stroke="#14161A" stroke-width="1.1"/></g></g>'
   +'<g class="net" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".95"><path d="M35 52L40 75M42 55L44 76M50 56V76M58 55L56 76M65 52L60 75"/><path d="M37 60L44 64L50 60L56 64L63 60M39 68L44 71L50 68L56 71L61 68M40 75H60"/></g>'
   +'<path d="M35 52A15 4 0 0 0 65 52" fill="none" stroke="#14161A" stroke-width="3.6"/><path d="M35 52A15 4 0 0 0 65 52" fill="none" stroke="#E2401F" stroke-width="2"/></svg>';
+const SWISH_COLS={match:['#FF7A1A','#FFFFFF','#FFD08A','#FFB070'],street:['#FFFFFF','#E8E4DA','#FFD23F','#E8650F'],galaxy:['#FFFFFF','#A88BFF','#FF6FB5','#FFB27A','#7CE7FF'],cards:['#E9B949','#1F6F6B','#FFF4E0','#D8642A']};
 const SWISH_COL=['#FFD23F','#FFFFFF','#3DD6C4','#FF5E7E','#7C5CFF','#FFE36B'];
 function playSwish(bd){if(!fxOK()||!bd?.isConnected)return;const sd=bd.querySelector('.bside.won');if(!sd||sd.classList.contains('play'))return;
   let w=sd.querySelector('.swish');if(!w){w=h('span',{class:'swish','aria-hidden':'true'});sd.prepend(w)}
   w.innerHTML=SWISH_SVG.replace(/swF/g,'swF'+(++swishN)+'_');for(let i=0;i<26;i++){const c=h('i',{class:'cf'});const a=-Math.PI*(.04+.92*Math.random());const d=36+Math.random()*58;
-    c.style.cssText='background:'+SWISH_COL[i%SWISH_COL.length]+';--x:calc(-50% + '+(Math.cos(a)*d).toFixed(1)+'px);--y:calc(-50% + '+(Math.sin(a)*d).toFixed(1)+'px);--r:'+(Math.random()*720-360|0)+'deg;animation-delay:'+(1.02+Math.random()*.12).toFixed(2)+'s';w.append(c)}
+    c.style.cssText='background:'+(SWISH_COLS[document.documentElement.dataset.style]||SWISH_COL)[i%(SWISH_COLS[document.documentElement.dataset.style]||SWISH_COL).length]+';--x:calc(-50% + '+(Math.cos(a)*d).toFixed(1)+'px);--y:calc(-50% + '+(Math.sin(a)*d).toFixed(1)+'px);--r:'+(Math.random()*720-360|0)+'deg;animation-delay:'+(1.02+Math.random()*.12).toFixed(2)+'s';w.append(c)}
   w.append(h('b',{class:'swin'},'WIN'));const ck=w.querySelector('.sclk-t'),t0=performance.now()+350,T=720;
   const tick=()=>{if(!ck.isConnected)return;const v=Math.max(0,Math.ceil(24*(1-(performance.now()-t0)/T)));ck.textContent=String(Math.min(24,v));if(v>0)requestAnimationFrame(tick);else ck.closest('.sclk').classList.add('zero')};requestAnimationFrame(tick);
   sd.classList.add('play');setTimeout(()=>{sd.classList.remove('play');w.replaceChildren()},2700)}
