@@ -1047,12 +1047,13 @@ dialog.sheet[open]{animation:sheetIn .34s cubic-bezier(.2,1,.3,1)}@keyframes she
  body.split .save-float{left:50%}
 }
 /* ================= Style « Soir de match » (essai, activable dans Paramètres → Apparence) =================
-   Bois du parquet, tableau d'affichage LED, lignes du terrain ; toujours sombre */
-:root[data-style=match]{color-scheme:dark;--bg:#0B0E14;--card:#141922;--ink:#ECEFF5;--mut:#8C95A6;--line:#252C38;--acc:#FF7A1A;--accink:#140A02;--board:#05070A;--soft:#22160D;--acc2:#2A1709;--accline:#6B3410;
+   Bois du parquet, tableau d'affichage LED, lignes du terrain ; clair ou sombre selon le thème */
+:root[data-style=match]{--bg:light-dark(#ECE6DC,#0B0E14);--card:light-dark(#FFFFFF,#141922);--ink:light-dark(#161A22,#ECEFF5);--mut:light-dark(#5D6575,#8C95A6);--line:light-dark(#D8D0C2,#252C38);--acc:light-dark(#E0600C,#FF7A1A);--accink:light-dark(#FFFFFF,#140A02);--board:#05070A;--soft:light-dark(#FFEBDD,#22160D);--acc2:light-dark(#FFE2CC,#2A1709);--accline:light-dark(#F2B48A,#6B3410);
+  --glow:light-dark(rgba(255,170,90,.28),#1B2231);--cardt:light-dark(#FFFFFF,#171C26);--cardb:light-dark(#FAF6F0,#12161F);--navbg:light-dark(#FFFFFF,#10141C);--navbg2:light-dark(#FBF8F3,#0F131B);
   --wood:repeating-linear-gradient(90deg,#C98B4F 0 34px,#A86B33 34px 35px,#D49A5E 35px 70px,#A86B33 70px 71px,#C3854A 71px 104px,#A86B33 104px 105px);
   --disp:'Anton','Oswald',Impact,sans-serif;--cond:'Oswald','Inter',sans-serif;--led:'Share Tech Mono',ui-monospace,monospace}
 /* Fond : la salle dans la pénombre, avec les lignes du terrain */
-:root[data-style=match] body{background:radial-gradient(120% 60% at 50% -10%,#1B2231 0%,transparent 60%),var(--bg);background-attachment:fixed}
+:root[data-style=match] body{background:radial-gradient(120% 60% at 50% -10%,var(--glow) 0%,transparent 60%),var(--bg);background-attachment:fixed}
 :root[data-style=match] body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 940' fill='none' stroke='%23FF7A1A' stroke-width='4'%3E%3Crect x='10' y='10' width='480' height='920'/%3E%3Cpath d='M10 470H490'/%3E%3Ccircle cx='250' cy='470' r='60'/%3E%3Crect x='170' y='10' width='160' height='190'/%3E%3Crect x='170' y='740' width='160' height='190'/%3E%3Cpath d='M40 10V150A210 210 0 0 0 460 150V10M40 930V790A210 210 0 0 1 460 790V930'/%3E%3Ccircle cx='250' cy='200' r='60'/%3E%3Ccircle cx='250' cy='740' r='60'/%3E%3C/svg%3E") center/min(100vw,620px) auto no-repeat}
 /* Titres : affiche de match, en capitales condensées */
@@ -1067,17 +1068,17 @@ dialog.sheet[open]{animation:sheetIn .34s cubic-bezier(.2,1,.3,1)}@keyframes she
 :root[data-style=match] .topbar .brand{font-family:var(--disp);font-weight:400;font-size:28px;letter-spacing:.06em;color:#1A0F06}
 :root[data-style=match] .topbar #who{background:#1A0F06;color:#FFD9B8}
 /* Navigation : onglets de feuille de match */
-:root[data-style=match] nav button{border-radius:6px;font-family:var(--cond);font-weight:500;text-transform:uppercase;letter-spacing:.06em;background:#10141C;border-color:var(--line)}
+:root[data-style=match] nav button{border-radius:6px;font-family:var(--cond);font-weight:500;text-transform:uppercase;letter-spacing:.06em;background:var(--navbg);border-color:var(--line)}
 :root[data-style=match] nav button[aria-current=page]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
-:root[data-style=match] nav.tabs{border-radius:10px;background:#0F131B;border-color:var(--line)}
+:root[data-style=match] nav.tabs{border-radius:10px;background:var(--navbg2);border-color:var(--line)}
 :root[data-style=match] nav.tabs button{background:transparent;border:none;border-radius:6px}
 :root[data-style=match] nav.tabs .tabs-ind{border-radius:6px;background:var(--acc);box-shadow:0 3px 0 #9A4510}
 :root[data-style=match] nav.tabs button[aria-selected=true]{color:var(--accink)}
-:root[data-style=match] nav.tabs.subtabs{border-radius:0 0 10px 10px;background:#141922}
+:root[data-style=match] nav.tabs.subtabs{border-radius:0 0 10px 10px;background:var(--card)}
 :root[data-style=match] nav.tabs.subtabs .tabs-ind{background:rgba(255,122,26,.14);box-shadow:inset 0 0 0 1.5px var(--acc)}
 :root[data-style=match] nav.tabs.subtabs button[aria-selected=true]{color:var(--acc)}
 /* Cartes : panneaux de la salle, coins plus francs */
-:root[data-style=match] .card{border-radius:10px;background:linear-gradient(180deg,#171C26,#12161F);border-color:var(--line)}
+:root[data-style=match] .card{border-radius:10px;background:linear-gradient(180deg,var(--cardt),var(--cardb));border-color:var(--line)}
 :root[data-style=match] .league-card,:root[data-style=match] .hub-tile,:root[data-style=match] .mr-card{border-radius:10px}
 /* Carte de match : tableau d'affichage */
 :root[data-style=match] .board{border-radius:10px;background:var(--board);border:2px solid #232A36;box-shadow:inset 0 0 0 4px #0B0E14,0 10px 24px rgba(0,0,0,.45)}
@@ -1100,12 +1101,13 @@ dialog.sheet[open]{animation:sheetIn .34s cubic-bezier(.2,1,.3,1)}@keyframes she
 :root[data-style=match] table.box td:first-child{font-family:var(--led);color:var(--acc)}
 :root[data-style=match] table.box tr:nth-child(even) td{background:rgba(255,255,255,.02)}
 /* ================= Style « Playground » (essai, Paramètres → Apparence → Style) =================
-   Bitume, peinture de terrain, autocollants penchés, gros titres ; toujours clair */
-:root[data-style=street]{color-scheme:light;--bg:#C9C6BF;--card:#F6F3EC;--ink:#1B1B1B;--mut:#4F4C47;--line:#1B1B1B;--acc:#E8650F;--accink:#1B1B1B;--board:#1F1F1F;--soft:#FBE3CF;--acc2:#FBE3CF;--accline:#1B1B1B;--good:#15803D;--bad:#B91C1C;
-  --disp:'Anton','Oswald',Impact,sans-serif;--cond:'Oswald','Inter',sans-serif;--hard:4px 4px 0 #1B1B1B}
+   Bitume, peinture de terrain, autocollants penchés, gros titres ; clair ou sombre (de nuit) selon le thème */
+:root[data-style=street]{--bg:light-dark(#C9C6BF,#232428);--card:light-dark(#F6F3EC,#2D2E32);--ink:light-dark(#1B1B1B,#F2EFE8);--mut:light-dark(#4F4C47,#B5B0A6);--line:light-dark(#1B1B1B,#F2EFE8);--acc:light-dark(#E8650F,#F07A2A);--accink:#1B1B1B;--board:#1F1F1F;--soft:light-dark(#FBE3CF,#3A2A1E);--acc2:light-dark(#FBE3CF,#3A2A1E);--accline:light-dark(#1B1B1B,#F2EFE8);--good:light-dark(#15803D,#4ADE80);--bad:light-dark(#B91C1C,#F87171);
+  --edge:light-dark(#1B1B1B,#F2EFE8);--hardc:light-dark(#1B1B1B,#0B0B0C);--dot1:light-dark(#B5B1A9,#2F3136);--dot2:light-dark(#D8D5CE,#1B1C1F);--chalk:light-dark(.55,.22);
+  --disp:'Anton','Oswald',Impact,sans-serif;--cond:'Oswald','Inter',sans-serif;--hard:4px 4px 0 var(--hardc)}
 /* Fond : bitume moucheté et lignes de terrain peintes à la craie */
-:root[data-style=street] body{background-color:var(--bg);background-image:radial-gradient(#B5B1A9 1px,transparent 1.2px),radial-gradient(#D8D5CE 1px,transparent 1.2px);background-size:7px 7px,11px 11px;background-position:0 0,3px 5px}
-:root[data-style=street] body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+:root[data-style=street] body{background-color:var(--bg);background-image:radial-gradient(var(--dot1) 1px,transparent 1.2px),radial-gradient(var(--dot2) 1px,transparent 1.2px);background-size:7px 7px,11px 11px;background-position:0 0,3px 5px}
+:root[data-style=street] body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:var(--chalk);
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 940' fill='none' stroke='%23FFFFFF' stroke-width='6' stroke-linecap='round'%3E%3Crect x='14' y='14' width='472' height='912'/%3E%3Cpath d='M14 470H486'/%3E%3Ccircle cx='250' cy='470' r='62'/%3E%3Crect x='170' y='14' width='160' height='190'/%3E%3Crect x='170' y='736' width='160' height='190'/%3E%3Cpath d='M44 14V150A206 206 0 0 0 456 150V14M44 926V790A206 206 0 0 1 456 790V926'/%3E%3C/svg%3E") center/min(100vw,620px) auto no-repeat}
 /* Titres : gros, en capitales, soulignés d'un coup de peinture */
 :root[data-style=street] h1,:root[data-style=street] h2,:root[data-style=street] .ph-txt h1{font-family:var(--disp);font-weight:400;text-transform:uppercase;letter-spacing:.01em;color:var(--ink)}
@@ -1117,38 +1119,38 @@ dialog.sheet[open]{animation:sheetIn .34s cubic-bezier(.2,1,.3,1)}@keyframes she
 /* En-tête : panneau peint, le nom en autocollant */
 :root[data-style=street] .topbar{background:var(--acc);color:#1B1B1B;border:3px solid #1B1B1B;border-radius:6px;box-shadow:var(--hard)}
 :root[data-style=street] .topbar .brand{font-family:var(--disp);font-weight:400;font-size:28px;letter-spacing:.03em;color:#1B1B1B}
-:root[data-style=street] .topbar .brand>span{background:#F6F3EC;border:2px solid #1B1B1B;padding:0 8px;transform:rotate(-3deg);display:inline-block}
+:root[data-style=street] .topbar .brand>span{background:#F6F3EC;color:#1B1B1B;border:2px solid #1B1B1B;padding:0 8px;transform:rotate(-3deg);display:inline-block}
 :root[data-style=street] .topbar #who{background:#1B1B1B;color:#F6F3EC}
 /* Navigation : étiquettes collées */
-:root[data-style=street] nav button{border-radius:4px;font-family:var(--cond);font-weight:500;text-transform:uppercase;letter-spacing:.05em;background:var(--card);border:2px solid #1B1B1B;color:#1B1B1B}
-:root[data-style=street] nav.tabs{border-radius:6px;background:#1B1B1B;border:2px solid #1B1B1B;box-shadow:var(--hard)}
+:root[data-style=street] nav button{border-radius:4px;font-family:var(--cond);font-weight:500;text-transform:uppercase;letter-spacing:.05em;background:var(--card);border:2px solid var(--edge);color:var(--ink)}
+:root[data-style=street] nav.tabs{border-radius:6px;background:#1B1B1B;border:2px solid var(--edge);box-shadow:var(--hard)}
 :root[data-style=street] nav.tabs button{background:transparent;border:none;color:#F6F3EC}
 :root[data-style=street] nav.tabs button:hover{color:var(--acc)}
 :root[data-style=street] nav.tabs .tabs-ind{border-radius:4px;background:var(--acc);box-shadow:none;transform-origin:center}
 :root[data-style=street] nav.tabs button[aria-selected=true]{color:#1B1B1B}
 :root[data-style=street] nav.tabs.subtabs{border-radius:0 0 6px 6px;background:var(--card);border:2px solid #1B1B1B;border-top:none}
-:root[data-style=street] nav.tabs.subtabs button{color:#1B1B1B}
-:root[data-style=street] nav.tabs.subtabs .tabs-ind{background:#1B1B1B;box-shadow:none}
-:root[data-style=street] nav.tabs.subtabs button[aria-selected=true]{color:#F6F3EC}
+:root[data-style=street] nav.tabs.subtabs button{color:var(--ink)}
+:root[data-style=street] nav.tabs.subtabs .tabs-ind{background:var(--ink);box-shadow:none}
+:root[data-style=street] nav.tabs.subtabs button[aria-selected=true]{color:var(--card)}
 /* Cartes : papier collé sur le bitume, bord noir, ombre franche */
-:root[data-style=street] .card,:root[data-style=street] .league-card,:root[data-style=street] .hub-tile,:root[data-style=street] .mr-card{border-radius:4px;background:var(--card);border:2px solid #1B1B1B;box-shadow:var(--hard)}
+:root[data-style=street] .card,:root[data-style=street] .league-card,:root[data-style=street] .hub-tile,:root[data-style=street] .mr-card{border-radius:4px;background:var(--card);border:2px solid var(--edge);box-shadow:var(--hard)}
 :root[data-style=street] .hub-tile:nth-child(odd),:root[data-style=street] .league-card:nth-child(even){transform:rotate(-.6deg)}
 :root[data-style=street] .hub-tile:nth-child(even){transform:rotate(.7deg)}
 /* Carte de match : panneau de score peint sur le mur */
-:root[data-style=street] .board{border-radius:4px;background:var(--card);color:var(--ink);border:3px solid #1B1B1B;box-shadow:6px 6px 0 var(--acc);transform:rotate(-.4deg)}:root[data-style=street] .board .sub{color:var(--mut)}
+:root[data-style=street] .board{border-radius:4px;background:var(--card);color:var(--ink);border:3px solid var(--edge);box-shadow:6px 6px 0 var(--acc);transform:rotate(-.4deg)}:root[data-style=street] .board .sub{color:var(--mut)}
 :root[data-style=street] .board .big,:root[data-style=street] .bscore{font-size:46px;color:var(--ink)}
 :root[data-style=street] .bscore .w{color:var(--acc)}
 :root[data-style=street] .board .who{font-family:var(--cond);text-transform:uppercase;letter-spacing:.03em}
 /* Bandeau de page : grande affiche collée de travers */
-:root[data-style=street] .page-hero{border-radius:4px;border:3px solid #1B1B1B;background:#F6F3EC;box-shadow:6px 6px 0 #1B1B1B;transform:rotate(-.5deg)}
+:root[data-style=street] .page-hero{border-radius:4px;border:3px solid var(--edge);background:var(--card);box-shadow:6px 6px 0 var(--hardc);transform:rotate(-.5deg)}
 :root[data-style=street] .page-hero .ph-grid,:root[data-style=street] .page-hero .ph-star,:root[data-style=street] .page-hero .ph-court{display:none}
 :root[data-style=street] .ph-txt p{color:var(--mut)}
 :root[data-style=street] .ph-eye{background:#FFD84D;border:2px solid #1B1B1B;color:#1B1B1B;border-radius:3px;transform:rotate(-2deg)}
-:root[data-style=street] .ph-chip{background:#fff;color:#1B1B1B;border:2px solid #1B1B1B;border-radius:3px}
+:root[data-style=street] .ph-chip{background:var(--card);color:var(--ink);border:2px solid var(--edge);border-radius:3px}
 /* Boutons : autocollants qu'on enfonce */
-:root[data-style=street] button.pri,:root[data-style=street] button.sec{border-radius:4px;font-family:var(--cond);font-weight:500;text-transform:uppercase;letter-spacing:.05em;border:2px solid #1B1B1B;box-shadow:3px 3px 0 #1B1B1B}
+:root[data-style=street] button.pri,:root[data-style=street] button.sec{border-radius:4px;font-family:var(--cond);font-weight:500;text-transform:uppercase;letter-spacing:.05em;border:2px solid var(--edge);box-shadow:3px 3px 0 var(--hardc)}
 :root[data-style=street] button.pri{background:var(--acc);color:#1B1B1B}
-:root[data-style=street] button.pri:active,:root[data-style=street] button.sec:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1B1B1B}
+:root[data-style=street] button.pri:active,:root[data-style=street] button.sec:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--hardc)}
 /* Étiquettes : stickers jaunes et orange */
 :root[data-style=street] .pill,:root[data-style=street] .lc-tag{border-radius:3px;font-family:var(--cond);text-transform:uppercase;letter-spacing:.05em;border:2px solid #1B1B1B;background:#FFD84D;color:#1B1B1B;transform:rotate(-2deg)}
 :root[data-style=street] .lc-tag.cur{background:var(--acc)}
@@ -1157,7 +1159,7 @@ dialog.sheet[open]{animation:sheetIn .34s cubic-bezier(.2,1,.3,1)}@keyframes she
 :root[data-style=street] table.box td:first-child{font-family:var(--disp);color:var(--acc)}
 :root[data-style=street] table.box tr:nth-child(even) td{background:rgba(0,0,0,.04)}
 /* Fenêtres (réglages, profil, fiches) */
-:root[data-style=street] dialog.settings,:root[data-style=street] dialog.sheet{border:3px solid #1B1B1B}
+:root[data-style=street] dialog.settings,:root[data-style=street] dialog.sheet{border:3px solid var(--edge)}
 /* ================= Style « Galaxie » (essai, Paramètres → Apparence → Style) =================
    L'univers des aliens : ciel étoilé, nébuleuses, orbites. Suit le thème clair / sombre */
 :root[data-style=galaxy]{--bg:light-dark(#F1EEFB,#070816);--card:light-dark(rgba(255,255,255,.82),rgba(22,20,48,.72));--ink:light-dark(#1A1638,#EEEAFF);--mut:light-dark(#5E5980,#A7A1CF);--line:light-dark(#DCD5F5,#2D2958);
@@ -1215,25 +1217,26 @@ dialog.sheet[open]{animation:sheetIn .34s cubic-bezier(.2,1,.3,1)}@keyframes she
 :root[data-style=galaxy] dialog.settings,:root[data-style=galaxy] dialog.sheet{border:1px solid var(--line)}
 :root[data-style=galaxy] dialog{background:light-dark(#FFFFFF,#16142F)}
 /* ================= Style « Carte à collectionner » (essai, Paramètres → Apparence → Style) =================
-   Papier crème, cartes de joueurs façon années 90, trame d'impression ; orange et bleu canard ; toujours clair */
-:root[data-style=cards]{color-scheme:light;--bg:#F1E6CF;--card:#FFF8EA;--ink:#2A1C10;--mut:#6B5A47;--line:#2A1C10;--acc:#D8642A;--accink:#FFF4E0;--acc2:#F9DCC6;--accline:#2A1C10;--soft:#FCE9D8;
-  --teal:#1F6F6B;--teal2:#D5EAE6;--gold:#E9B949;--board:#1F6F6B;--good:#1F6F6B;--bad:#B3261E;
-  --disp:'Bowlby One','Oswald',sans-serif;--cond:'Oswald','Inter',sans-serif;--frame:0 0 0 3px #2A1C10,0 0 0 6px var(--card),0 0 0 8px #2A1C10}
+   Papier crème, cartes de joueurs façon années 90, trame d'impression ; orange et bleu canard ; clair ou sombre (dos de carte) selon le thème */
+:root[data-style=cards]{--bg:light-dark(#F1E6CF,#17110C);--card:light-dark(#FFF8EA,#241A12);--ink:light-dark(#2A1C10,#F6EBD6);--mut:light-dark(#6B5A47,#C2AE92);--line:light-dark(#2A1C10,#5A4632);--acc:light-dark(#D8642A,#E8743A);--accink:#FFF4E0;--acc2:light-dark(#F9DCC6,#3A2416);--accline:light-dark(#2A1C10,#D8B76A);--soft:light-dark(#FCE9D8,#2E2116);
+  --edge:light-dark(#2A1C10,#D8B76A);--hardc:light-dark(#2A1C10,#000000);--chip:light-dark(#2A1C10,#D8B76A);--chipt:light-dark(#FFF4E0,#241A12);--tealt:light-dark(#1F6F6B,#7CCFC7);--rule:light-dark(rgba(42,28,16,.25),rgba(216,183,106,.35));--dots:light-dark(rgba(216,100,42,.13),rgba(216,183,106,.09));
+  --teal:#1F6F6B;--teal2:#D5EAE6;--gold:#E9B949;--board:#1F6F6B;--good:light-dark(#1F6F6B,#7CCFC7);--bad:light-dark(#B3261E,#F28B82);
+  --disp:'Bowlby One','Oswald',sans-serif;--cond:'Oswald','Inter',sans-serif;--frame:0 0 0 3px var(--edge),0 0 0 6px var(--card),0 0 0 8px var(--edge)}
 /* Fond : papier crème et trame d'impression */
-:root[data-style=cards] body{background-color:var(--bg);background-image:radial-gradient(rgba(216,100,42,.13) 1.2px,transparent 1.4px);background-size:9px 9px}
+:root[data-style=cards] body{background-color:var(--bg);background-image:radial-gradient(var(--dots) 1.2px,transparent 1.4px);background-size:9px 9px}
 /* Titres : lettrage de carte, sur bandeau */
 :root[data-style=cards] h1,:root[data-style=cards] .ph-txt h1{font-family:var(--disp);font-weight:400;letter-spacing:.01em;color:var(--ink)}
 :root[data-style=cards] h1{font-size:32px;line-height:1.05}
-:root[data-style=cards] h2{font-family:var(--disp);font-weight:400;font-size:18px;display:inline-block;background:var(--teal);color:#FFF4E0;padding:4px 14px 5px;border:2.5px solid var(--ink);border-radius:6px;box-shadow:3px 3px 0 var(--ink);transform:rotate(-1deg)}
-:root[data-style=cards] h3,:root[data-style=cards] .lbl,:root[data-style=cards] .eyebrow{font-family:var(--cond);text-transform:uppercase;letter-spacing:.06em;color:var(--teal)}
+:root[data-style=cards] h2{font-family:var(--disp);font-weight:400;font-size:18px;display:inline-block;background:var(--teal);color:#FFF4E0;padding:4px 14px 5px;border:2.5px solid var(--edge);border-radius:6px;box-shadow:3px 3px 0 var(--hardc);transform:rotate(-1deg)}
+:root[data-style=cards] h3,:root[data-style=cards] .lbl,:root[data-style=cards] .eyebrow{font-family:var(--cond);text-transform:uppercase;letter-spacing:.06em;color:var(--tealt)}
 :root[data-style=cards] .num,:root[data-style=cards] .big,:root[data-style=cards] .bscore,:root[data-style=cards] .mu-sc-big,:root[data-style=cards] .pal-s b{font-family:var(--disp)!important;font-weight:400!important}
 :root[data-style=cards] .muted{color:var(--mut)}
 /* En-tête : le haut d'une carte, nom en lettrage */
 :root[data-style=cards] .topbar{background:var(--acc);color:#FFF4E0;border-radius:12px;box-shadow:var(--frame);margin:8px 8px 14px}
 :root[data-style=cards] .topbar .brand{font-family:var(--disp);font-weight:400;font-size:28px;letter-spacing:.02em;color:#FFF4E0;text-shadow:2px 2px 0 #2A1C10}
-:root[data-style=cards] .topbar #who{background:#2A1C10;color:#FFF4E0}
+:root[data-style=cards] .topbar #who{background:#2A1C10;color:#FFF4E0}:root[data-style=cards] .topbar{color:#FFF4E0}
 /* Navigation : onglets de classeur */
-:root[data-style=cards] nav.tabs{border-radius:10px;background:var(--card);border:2.5px solid var(--ink)}
+:root[data-style=cards] nav.tabs{border-radius:10px;background:var(--card);border:2.5px solid var(--edge)}
 :root[data-style=cards] nav.tabs button{color:var(--ink);font-family:var(--cond);font-weight:500;text-transform:uppercase;letter-spacing:.05em}
 :root[data-style=cards] nav.tabs .tabs-ind{border-radius:6px;background:var(--teal);box-shadow:none}
 :root[data-style=cards] nav.tabs button[aria-selected=true]{color:#FFF4E0}
@@ -1241,32 +1244,32 @@ dialog.sheet[open]{animation:sheetIn .34s cubic-bezier(.2,1,.3,1)}@keyframes she
 :root[data-style=cards] nav.tabs.subtabs .tabs-ind{background:var(--acc)}
 :root[data-style=cards] nav button{font-family:var(--cond);text-transform:uppercase;letter-spacing:.05em}
 /* Cartes : bord noir, liseré crème, comme une carte imprimée */
-:root[data-style=cards] .card,:root[data-style=cards] .league-card,:root[data-style=cards] .hub-tile,:root[data-style=cards] .mr-card{border-radius:12px;background:var(--card);border:2.5px solid var(--ink);box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5.5px rgba(42,28,16,.25)}
+:root[data-style=cards] .card,:root[data-style=cards] .league-card,:root[data-style=cards] .hub-tile,:root[data-style=cards] .mr-card{border-radius:12px;background:var(--card);border:2.5px solid var(--edge);box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5.5px var(--rule)}
 :root[data-style=cards] .league-card.cur{background:linear-gradient(180deg,var(--soft),var(--card))}
 /* Carte de match : la carte vedette, bleu canard et cadre doré */
-:root[data-style=cards] .board{border-radius:14px;background:var(--teal);color:#FFF4E0;border:3px solid var(--ink);box-shadow:inset 0 0 0 5px var(--teal),inset 0 0 0 7px var(--gold),5px 5px 0 var(--ink);background-image:radial-gradient(rgba(255,244,224,.12) 1.3px,transparent 1.5px);background-size:8px 8px}
+:root[data-style=cards] .board{border-radius:14px;background:var(--teal);color:#FFF4E0;border:3px solid var(--edge);box-shadow:inset 0 0 0 5px var(--teal),inset 0 0 0 7px var(--gold),5px 5px 0 var(--hardc);background-image:radial-gradient(rgba(255,244,224,.12) 1.3px,transparent 1.5px);background-size:8px 8px}
 :root[data-style=cards] .board .sub{color:#CFE6E2}
 :root[data-style=cards] .board .big,:root[data-style=cards] .bscore{color:#FFF4E0;text-shadow:2px 2px 0 #2A1C10}
 :root[data-style=cards] .bscore .w{color:var(--gold)}
 :root[data-style=cards] .board .who{font-family:var(--cond);text-transform:uppercase;letter-spacing:.03em}
 /* Bandeau de page : recto de carte, trame orange */
-:root[data-style=cards] .page-hero{border-radius:14px;border:3px solid var(--ink);background:radial-gradient(rgba(216,100,42,.22) 1.4px,transparent 1.6px) 0 0/8px 8px,linear-gradient(180deg,#FFF8EA,#F9DCC6);box-shadow:inset 0 0 0 5px #FFF8EA,inset 0 0 0 7px var(--acc),5px 5px 0 var(--ink)}
+:root[data-style=cards] .page-hero{border-radius:14px;border:3px solid var(--edge);background:radial-gradient(rgba(216,100,42,.22) 1.4px,transparent 1.6px) 0 0/8px 8px,linear-gradient(180deg,var(--card),var(--soft));box-shadow:inset 0 0 0 5px var(--card),inset 0 0 0 7px var(--acc),5px 5px 0 var(--hardc)}
 :root[data-style=cards] .page-hero .ph-grid,:root[data-style=cards] .page-hero .ph-star{display:none}
-:root[data-style=cards] .ph-court{color:var(--teal);opacity:.25}
-:root[data-style=cards] .ph-eye{background:var(--ink);border-color:var(--ink);color:#FFF4E0;border-radius:4px}
-:root[data-style=cards] .ph-chip{background:#FFF8EA;border:2px solid var(--ink);color:var(--ink);border-radius:6px}
+:root[data-style=cards] .ph-court{color:var(--tealt);opacity:.25}
+:root[data-style=cards] .ph-eye{background:var(--chip);border-color:var(--chip);color:var(--chipt);border-radius:4px}
+:root[data-style=cards] .ph-chip{background:var(--card);border:2px solid var(--edge);color:var(--ink);border-radius:6px}
 :root[data-style=cards] .ph-txt p{color:var(--mut)}
 /* Boutons */
-:root[data-style=cards] button.pri,:root[data-style=cards] button.sec{border-radius:8px;font-family:var(--cond);font-weight:500;text-transform:uppercase;letter-spacing:.05em;border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+:root[data-style=cards] button.pri,:root[data-style=cards] button.sec{border-radius:8px;font-family:var(--cond);font-weight:500;text-transform:uppercase;letter-spacing:.05em;border:2.5px solid var(--edge);box-shadow:3px 3px 0 var(--hardc)}
 :root[data-style=cards] button.pri{background:var(--acc);color:#FFF4E0}
 /* Étiquettes : vignettes de série */
-:root[data-style=cards] .pill,:root[data-style=cards] .lc-tag{border-radius:4px;font-family:var(--cond);text-transform:uppercase;letter-spacing:.05em;background:var(--ink);color:#FFF4E0;border-color:var(--ink)}
-:root[data-style=cards] .lc-tag.cur{background:var(--acc)}
+:root[data-style=cards] .pill,:root[data-style=cards] .lc-tag{border-radius:4px;font-family:var(--cond);text-transform:uppercase;letter-spacing:.05em;background:var(--chip);color:var(--chipt);border-color:var(--chip)}
+:root[data-style=cards] .lc-tag.cur{background:var(--acc);color:#FFF4E0;border-color:var(--acc)}
 /* Tableaux : dos de carte, statistiques */
-:root[data-style=cards] table.box th{font-family:var(--cond);text-transform:uppercase;letter-spacing:.05em;color:var(--teal)}
+:root[data-style=cards] table.box th{font-family:var(--cond);text-transform:uppercase;letter-spacing:.05em;color:var(--tealt)}
 :root[data-style=cards] table.box td:first-child{font-family:var(--disp);color:var(--acc)}
 :root[data-style=cards] table.box tr:nth-child(even) td{background:rgba(31,111,107,.07)}
-:root[data-style=cards] dialog.settings,:root[data-style=cards] dialog.sheet{border:3px solid var(--ink)}
+:root[data-style=cards] dialog.settings,:root[data-style=cards] dialog.sheet{border:3px solid var(--edge)}
 </style>
 </head>
 <body>
@@ -3024,7 +3027,7 @@ function openSettings(){document.querySelector('dialog.settings')?.remove();cons
     h('div',{class:'set-head'},h('strong',{},'Paramètres'),h('span',{style:'display:flex;gap:6px'},themeBtn,h('button',{type:'button',class:'ico set-x','aria-label':'Fermer',onclick:close},'✕'))),
     h('div',{class:'set-body'},
       sec('Apparence',
-        setRow('Style',PREFS.style==='match'?'Soir de match : parquet, tableau d\x27affichage, toujours sombre (en essai)':PREFS.style==='street'?'Playground : bitume, peinture et autocollants, toujours clair (en essai)':PREFS.style==='galaxy'?'Galaxie : ciel étoilé et nébuleuses, en clair ou en sombre selon le thème (en essai)':PREFS.style==='cards'?'Carte à collectionner : papier crème, cartes façon années 90, toujours clair (en essai)':'Le style habituel du site',seg([['classic','Classique'],['match','Soir de match'],['street','Playground'],['galaxy','Galaxie'],['cards','Carte à collectionner']],PREFS.style||'classic',v=>{setPref('style',v);document.querySelector('dialog.settings')?.remove();render();openSettings?.()},'Style')),
+        setRow('Style',PREFS.style==='match'?'Soir de match : parquet et tableau d\x27affichage, en clair ou en sombre (en essai)':PREFS.style==='street'?'Playground : bitume, peinture et autocollants, en clair ou de nuit (en essai)':PREFS.style==='galaxy'?'Galaxie : ciel étoilé et nébuleuses, en clair ou en sombre selon le thème (en essai)':PREFS.style==='cards'?'Carte à collectionner : cartes façon années 90, recto clair ou dos sombre (en essai)':'Le style habituel du site',seg([['classic','Classique'],['match','Soir de match'],['street','Playground'],['galaxy','Galaxie'],['cards','Carte à collectionner']],PREFS.style||'classic',v=>{setPref('style',v);document.querySelector('dialog.settings')?.remove();render();openSettings?.()},'Style')),
         setRow('Thème',null,seg([['auto','Auto'],['light','Clair'],['dark','Sombre']],PREFS.theme,(v,el)=>{setTheme(v,el)},'Thème')),
         setRow('Taille du texte',null,seg([['s','A−'],['m','A'],['l','A+'],['xl','A++']],PREFS.text,v=>setPref('text',v),'Taille du texte')),
         sw('Affichage compact','Cartes plus serrées, plus d\'infos à l\'écran',PREFS.compact,v=>setPref('compact',v)),
