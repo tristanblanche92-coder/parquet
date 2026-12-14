@@ -6,7 +6,7 @@
 <title>Parquet – Ligue test</title>
 <link rel="icon" type="image/svg+xml" href="mascotte-icone.svg"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Parquet"><meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Anton&family=Oswald:wght@500;700&family=Share+Tech+Mono&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F6F4EF,#121316);--card:light-dark(#FFFFFF,#1C1E22);--ink:light-dark(#14161A,#F2F1EC);--mut:light-dark(#5B5F66,#A9ADB4);--line:light-dark(#E6E2D8,#2C2F35);--acc:light-dark(#C2410C,#F07B3F);--accink:light-dark(#FFFFFF,#14161A);--board:#14161A;--good:light-dark(#166534,#4ADE80);--bad:light-dark(#B91C1C,#F87171);--soft:light-dark(#FFF4EC,#2A1D15)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -1046,6 +1046,52 @@ dialog.sheet[open]{animation:sheetIn .34s cubic-bezier(.2,1,.3,1)}@keyframes she
  body.split.has-side nav.tabs:not(.subtabs){display:flex}body.split.has-side .sub-wrap{display:block;top:96px}body.split.has-side .back-link{display:inline-block}
  body.split .save-float{left:50%}
 }
+/* ================= Style « Soir de match » (essai, activable dans Paramètres → Apparence) =================
+   Bois du parquet, tableau d'affichage LED, lignes du terrain ; toujours sombre */
+:root[data-style=match]{color-scheme:dark;--bg:#0B0E14;--card:#141922;--ink:#ECEFF5;--mut:#8C95A6;--line:#252C38;--acc:#FF7A1A;--accink:#140A02;--board:#05070A;--soft:#22160D;--acc2:#2A1709;--accline:#6B3410;
+  --wood:repeating-linear-gradient(90deg,#C98B4F 0 34px,#A86B33 34px 35px,#D49A5E 35px 70px,#A86B33 70px 71px,#C3854A 71px 104px,#A86B33 104px 105px);
+  --disp:'Anton','Oswald',Impact,sans-serif;--cond:'Oswald','Inter',sans-serif;--led:'Share Tech Mono',ui-monospace,monospace}
+/* Fond : la salle dans la pénombre, avec les lignes du terrain */
+:root[data-style=match] body{background:radial-gradient(120% 60% at 50% -10%,#1B2231 0%,transparent 60%),var(--bg);background-attachment:fixed}
+:root[data-style=match] body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 940' fill='none' stroke='%23FF7A1A' stroke-width='4'%3E%3Crect x='10' y='10' width='480' height='920'/%3E%3Cpath d='M10 470H490'/%3E%3Ccircle cx='250' cy='470' r='60'/%3E%3Crect x='170' y='10' width='160' height='190'/%3E%3Crect x='170' y='740' width='160' height='190'/%3E%3Cpath d='M40 10V150A210 210 0 0 0 460 150V10M40 930V790A210 210 0 0 1 460 790V930'/%3E%3Ccircle cx='250' cy='200' r='60'/%3E%3Ccircle cx='250' cy='740' r='60'/%3E%3C/svg%3E") center/min(100vw,620px) auto no-repeat}
+/* Titres : affiche de match, en capitales condensées */
+:root[data-style=match] h1,:root[data-style=match] h2,:root[data-style=match] .ph-txt h1{font-family:var(--disp);font-weight:400;text-transform:uppercase;letter-spacing:.02em}
+:root[data-style=match] h1{font-size:34px;line-height:1}:root[data-style=match] h2{font-size:22px;color:var(--ink)}
+:root[data-style=match] h2::after{content:'';display:block;width:42px;height:3px;background:var(--acc);margin-top:6px}
+:root[data-style=match] h3,:root[data-style=match] .lbl,:root[data-style=match] .eyebrow{font-family:var(--cond);text-transform:uppercase;letter-spacing:.06em}
+/* Chiffres : afficheur LED */
+:root[data-style=match] .num,:root[data-style=match] .big,:root[data-style=match] .bscore,:root[data-style=match] .mu-sc-big,:root[data-style=match] .pal-s b{font-family:var(--led)!important;font-weight:400!important;letter-spacing:.02em}
+/* En-tête : une latte de parquet */
+:root[data-style=match] .topbar{background:var(--wood);color:#1A0F06;border:2px solid #5A3415;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 8px 20px rgba(0,0,0,.35)}
+:root[data-style=match] .topbar .brand{font-family:var(--disp);font-weight:400;font-size:28px;letter-spacing:.06em;color:#1A0F06}
+:root[data-style=match] .topbar #who{background:#1A0F06;color:#FFD9B8}
+/* Navigation : onglets de feuille de match */
+:root[data-style=match] nav button{border-radius:6px;font-family:var(--cond);font-weight:500;text-transform:uppercase;letter-spacing:.06em;background:#10141C;border-color:var(--line)}
+:root[data-style=match] nav button[aria-current=page]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+/* Cartes : panneaux de la salle, coins plus francs */
+:root[data-style=match] .card{border-radius:10px;background:linear-gradient(180deg,#171C26,#12161F);border-color:var(--line)}
+:root[data-style=match] .league-card,:root[data-style=match] .hub-tile,:root[data-style=match] .mr-card{border-radius:10px}
+/* Carte de match : tableau d'affichage */
+:root[data-style=match] .board{border-radius:10px;background:var(--board);border:2px solid #232A36;box-shadow:inset 0 0 0 4px #0B0E14,0 10px 24px rgba(0,0,0,.45)}
+:root[data-style=match] .board .big,:root[data-style=match] .bscore{color:#FF7A1A;text-shadow:0 0 12px rgba(255,122,26,.45);font-size:44px}
+:root[data-style=match] .bscore .w{color:#FFB070}:root[data-style=match] .bscore .l{color:#7A4A2A;text-shadow:none}
+:root[data-style=match] .board .who{font-family:var(--cond);text-transform:uppercase;letter-spacing:.04em}
+/* Bandeau de page : le parquet sous les projecteurs */
+:root[data-style=match] .page-hero{border-radius:12px;border-color:#5A3415;background:linear-gradient(180deg,rgba(11,14,20,.15),rgba(11,14,20,.85)),var(--wood)}
+:root[data-style=match] .page-hero .ph-grid,:root[data-style=match] .page-hero .ph-star{display:none}
+:root[data-style=match] .ph-txt h1{color:#FFF3E6;text-shadow:0 2px 0 rgba(0,0,0,.5)}:root[data-style=match] .ph-txt p{color:#F1DCC6}
+:root[data-style=match] .ph-eye{background:#140A02;border-color:#140A02;color:#FFB070}
+:root[data-style=match] .ph-chip{background:rgba(11,14,20,.7);color:#E8D6C4;border-color:rgba(0,0,0,.4)}
+/* Boutons */
+:root[data-style=match] button.pri,:root[data-style=match] button.sec{border-radius:8px;font-family:var(--cond);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+:root[data-style=match] button.pri{box-shadow:0 3px 0 #9A4510}
+/* Étiquettes */
+:root[data-style=match] .pill,:root[data-style=match] .lc-tag{border-radius:4px;font-family:var(--cond);text-transform:uppercase;letter-spacing:.06em}
+/* Tableaux (classement, résultats) : rangées de feuille de stats */
+:root[data-style=match] table.box th{font-family:var(--cond);text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+:root[data-style=match] table.box td:first-child{font-family:var(--led);color:var(--acc)}
+:root[data-style=match] table.box tr:nth-child(even) td{background:rgba(255,255,255,.02)}
 </style>
 </head>
 <body>
@@ -1099,9 +1145,11 @@ const STATS=[['pts','Pts'],['reb','Reb'],['ast','Pd'],['blk','Ctr'],['stl','Int'
 const SUBSTAT=C.subStats;
 
 /* ================= Paramètres du site (propres à cet appareil, gardés dans le navigateur) ================= */
-const PREF_DEF={theme:'auto',text:'m',motion:true,ball:true,compact:false,start:'recap',tz:'local',reveal:true,haptic:true};
+const PREF_DEF={style:'classic',theme:'auto',text:'m',motion:true,ball:true,compact:false,start:'recap',tz:'local',reveal:true,haptic:true};
 const PREFS=(()=>{try{return{...PREF_DEF,...JSON.parse(localStorage.getItem('parquet-prefs')||'{}')}}catch(e){return{...PREF_DEF}}})();
-function applyPrefs(){const r=document.documentElement;if(PREFS.theme==='auto')delete r.dataset.theme;else r.dataset.theme=PREFS.theme;
+/* Essai de style : ?style=match (ou ?style=classic) dans l'adresse l'enregistre pour cet appareil */
+try{const q=new URLSearchParams(location.search).get('style');if(q==='match'||q==='classic'){PREFS.style=q;localStorage.setItem('parquet-prefs',JSON.stringify(PREFS))}}catch(e){}
+function applyPrefs(){const r=document.documentElement;if(PREFS.style==='match')r.dataset.style='match';else delete r.dataset.style;if(PREFS.theme==='auto')delete r.dataset.theme;else r.dataset.theme=PREFS.theme;
   r.dataset.text=PREFS.text;r.classList.toggle('no-motion',!PREFS.motion);r.classList.toggle('compact',!!PREFS.compact)}
 function setPref(k,v){PREFS[k]=v;try{localStorage.setItem('parquet-prefs',JSON.stringify(PREFS))}catch(e){}applyPrefs()}
 applyPrefs();
@@ -2801,6 +2849,7 @@ function openSettings(){document.querySelector('dialog.settings')?.remove();cons
     h('div',{class:'set-head'},h('strong',{},'Paramètres'),h('span',{style:'display:flex;gap:6px'},themeBtn,h('button',{type:'button',class:'ico set-x','aria-label':'Fermer',onclick:close},'✕'))),
     h('div',{class:'set-body'},
       sec('Apparence',
+        setRow('Style',PREFS.style==='match'?'Soir de match : parquet, tableau d\x27affichage, toujours sombre (en essai)':'Le style habituel du site',seg([['classic','Classique'],['match','Soir de match']],PREFS.style||'classic',v=>{setPref('style',v);document.querySelector('dialog.settings')?.remove();render();openSettings?.()},'Style')),
         setRow('Thème',null,seg([['auto','Auto'],['light','Clair'],['dark','Sombre']],PREFS.theme,(v,el)=>{setTheme(v,el)},'Thème')),
         setRow('Taille du texte',null,seg([['s','A−'],['m','A'],['l','A+'],['xl','A++']],PREFS.text,v=>setPref('text',v),'Taille du texte')),
         sw('Affichage compact','Cartes plus serrées, plus d\'infos à l\'écran',PREFS.compact,v=>setPref('compact',v)),
