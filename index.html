@@ -1394,6 +1394,41 @@ dialog .sty-grid button.sty:hover{transform:translateY(-2px)}dialog .sty-grid bu
 :root[data-theme=dark]:not([data-style]) .tbk-net{stroke:#FFE6D2}@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-style]) .tbk-net{stroke:#FFE6D2}}
 :root[data-theme=dark]:not([data-style]) .tbk-court *{stroke-opacity:.16}@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-style]) .tbk-court *{stroke-opacity:.16}}
 :root[data-theme=dark]:not([data-style]) .tbk-pop{border-color:#FFB27A;box-shadow:0 0 12px #FF7A1A}@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-style]) .tbk-pop{border-color:#FFB27A;box-shadow:0 0 12px #FF7A1A}}
+
+/* ================= Bonus déjà joués, Mes matchs plus vivant, bandeaux modernes (Soir de match) ================= */
+.bcard.used{position:relative;cursor:not-allowed;background:repeating-linear-gradient(-45deg,transparent 0 9px,light-dark(rgba(0,0,0,.05),rgba(255,255,255,.05)) 9px 18px)!important;border-style:dashed!important}
+.bcard.used>:not(.bused){filter:grayscale(1);opacity:.42}.bcard.used strong{text-decoration:line-through;text-decoration-thickness:2px}
+.bcard .bused{position:absolute;top:8px;right:8px;padding:3px 8px;border:2px solid #D92D20;border-radius:6px;background:var(--card);color:#D92D20;font:800 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-7deg);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.mr-card{position:relative;overflow:hidden}.mr-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--acc),#FFC27A,var(--acc))}
+.mr-kpi{position:relative;overflow:hidden;padding:10px 12px;border-radius:14px}.mr-kpi b{font-size:26px}
+.mr-kj{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 85%,#FFC27A),color-mix(in srgb,var(--acc) 70%,#000));color:#FFF;box-shadow:0 8px 18px -10px var(--acc)}.mr-kj small{color:rgba(255,255,255,.8)}
+.mr-kr{background:light-dark(#1A1C21,#F2F1EC);color:light-dark(#FFF,#14161A)}.mr-kr small,.mr-kr .muted,.mr-kr .small{color:inherit!important;opacity:.7}
+.mr-kr.top::after{content:"";position:absolute;right:10px;top:10px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF6C8,#F5C542 45%,#B8860B);box-shadow:0 2px 6px rgba(0,0,0,.3)}.mr-kr.r2::after{background:radial-gradient(circle at 35% 30%,#FFF,#C9CED6 45%,#8A929E)}.mr-kr.r3::after{background:radial-gradient(circle at 35% 30%,#FFE3C8,#D08A4E 45%,#8A4F22)}
+.mr-prog{display:block;height:5px;margin-top:7px;border-radius:5px;background:rgba(255,255,255,.28);overflow:hidden}.mr-prog::after{content:"";display:block;height:100%;width:calc(var(--p)*100%);border-radius:inherit;background:#FFF}
+.mr-row .mr-j{display:inline-grid;place-items:center;height:26px;border-radius:8px;background:var(--acc);color:var(--accink,#fff);font-weight:800}
+:root[data-style=match] .mr-card::before{height:3px;background:#FF7A1A;box-shadow:0 0 12px #FF7A1A}
+:root[data-style=match] .mr-kpi{background:#05070A;color:#FF7A1A;border-radius:8px;box-shadow:inset 0 0 0 2px #232A36}:root[data-style=match] .mr-kpi small{color:#8C95A6}
+:root[data-style=match] .mr-kpi b{font-family:var(--led)!important;font-weight:400!important;color:#FF7A1A;text-shadow:0 0 10px rgba(255,122,26,.6)}:root[data-style=match] .mr-kr .muted,:root[data-style=match] .mr-kr .small{color:#FFB070!important}
+:root[data-style=match] .mr-prog{background:#1B2130}:root[data-style=match] .mr-prog::after{background:#FF7A1A;box-shadow:0 0 8px #FF7A1A}
+:root[data-style=street] .mr-card::before{height:7px;background:repeating-linear-gradient(-45deg,#1B1B1B 0 8px,#FFD23F 8px 16px)}
+:root[data-style=street] .mr-kpi{border:2px solid #1B1B1B;border-radius:4px;box-shadow:3px 3px 0 #1B1B1B;color:#1B1B1B}
+:root[data-style=street] .mr-kj{background:#FFD23F;transform:rotate(-1.2deg)}:root[data-style=street] .mr-kr{background:#E8650F;transform:rotate(1deg)}:root[data-style=street] .mr-kpi small{color:#1B1B1B;opacity:.75}
+:root[data-style=street] .mr-kpi b{font-family:var(--disp)!important;font-weight:400!important}:root[data-style=street] .mr-prog{background:rgba(0,0,0,.18)}:root[data-style=street] .mr-prog::after{background:#1B1B1B}
+:root[data-style=galaxy] .mr-card::before{background:linear-gradient(90deg,#6D4AFF,#FF6FB5,#FF8A3D);box-shadow:0 0 14px #FF6FB5}
+:root[data-style=galaxy] .mr-kpi{color:var(--ink);background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,#A88BFF,#FF6FB5,#FF8A3D) border-box;border:1.5px solid transparent;box-shadow:0 0 18px -6px #A88BFF}:root[data-style=galaxy] .mr-kpi small{color:var(--mut)}
+:root[data-style=galaxy] .mr-kpi b{background:linear-gradient(90deg,var(--violet),#FF6FB5,#FF8A3D);-webkit-background-clip:text;background-clip:text;color:transparent}:root[data-style=galaxy] .mr-kpi b .muted{-webkit-text-fill-color:var(--mut)}
+:root[data-style=galaxy] .mr-prog{background:light-dark(rgba(109,74,255,.15),rgba(168,139,255,.2))}:root[data-style=galaxy] .mr-prog::after{background:linear-gradient(90deg,#6D4AFF,#FF6FB5,#FF8A3D)}
+:root[data-style=cards] .mr-card::before{height:5px;background:#E9B949}
+:root[data-style=cards] .mr-kpi{border:2px solid #2A1C10;border-radius:8px}:root[data-style=cards] .mr-kj{background:#1F6F6B;color:#FFF4E0;box-shadow:inset 0 0 0 2px #E9B949}:root[data-style=cards] .mr-kr{background:#E9B949;color:#2A1C10}
+:root[data-style=cards] .mr-kpi b{font-family:var(--disp)!important;font-weight:400!important}:root[data-style=cards] .mr-prog::after{background:#E9B949}
+:root[data-style=match] .page-hero{border-radius:16px;border:1px solid light-dark(#E2D6C7,#262D3A);background:radial-gradient(55% 95% at 86% 58%,light-dark(rgba(255,122,26,.3),rgba(255,122,26,.4)),transparent 70%),linear-gradient(115deg,transparent 35%,light-dark(rgba(255,255,255,.7),rgba(255,255,255,.06)) 48%,transparent 60%),radial-gradient(light-dark(rgba(22,26,34,.09),rgba(255,255,255,.07)) 1px,transparent 1.4px) 0 0/6px 6px,linear-gradient(160deg,light-dark(#FFFFFF,#171C27),light-dark(#EFE8DE,#0A0D13));box-shadow:inset 0 -3px 0 #FF7A1A,0 -1px 14px -6px #FF7A1A inset,0 12px 28px light-dark(rgba(60,30,10,.12),rgba(0,0,0,.45))}
+:root[data-style=match] .ph-txt h1{color:light-dark(#161A22,#FFFFFF);text-shadow:none}:root[data-style=match] .ph-txt p{color:light-dark(#5D6575,#B7BFCC)}
+:root[data-style=match] .ph-eye{background:#0B0E14;border-color:#0B0E14;color:#FF7A1A;box-shadow:inset 0 0 0 1px rgba(255,122,26,.5)}
+:root[data-style=match] .ph-chip{background:light-dark(#FFFFFF,rgba(11,14,20,.8));color:light-dark(#161A22,#E8EDF5);border-color:light-dark(#E2D6C7,#2C3442)}
+:root[data-style=match] .ph-court{color:#FF7A1A;opacity:.2}
+:root[data-style=match] .ph-art{filter:drop-shadow(0 0 24px rgba(255,122,26,.45)) drop-shadow(0 10px 14px rgba(0,0,0,.35))}
+:root[data-style=match] .ht-media{background:radial-gradient(70% 80% at 50% 85%,rgba(255,122,26,.38),transparent 70%),radial-gradient(light-dark(rgba(22,26,34,.08),rgba(255,255,255,.07)) 1px,transparent 1.4px) 0 0/6px 6px,linear-gradient(180deg,light-dark(#FBF7F1,#141922),light-dark(#EFE6DA,#0B0E14));box-shadow:inset 0 -2px 0 #FF7A1A}
+:root[data-style=match] .club-cta{border-color:light-dark(#E2D6C7,#262D3A);background:radial-gradient(50% 120% at 10% 60%,rgba(255,122,26,.3),transparent 70%),radial-gradient(light-dark(rgba(22,26,34,.08),rgba(255,255,255,.06)) 1px,transparent 1.4px) 0 0/6px 6px,linear-gradient(160deg,light-dark(#FFFFFF,#171C27),light-dark(#F1EADF,#0B0E14));box-shadow:inset 3px 0 0 #FF7A1A}
 </style>
 </head>
 <body>
@@ -2083,8 +2118,8 @@ function vMesResultats(){const box=h('section',{class:'mes-matchs'},h('h2',{},'M
       if(err)return h('div',{class:'card mr-card'},head,h('p',{class:'small muted'},'Impossible de charger cette ligue.'));
       if(!cfg||!me)return h('div',{class:'card mr-card'},head,h('p',{class:'small muted'},!cfg?'La ligue n\'est pas encore lancée.':'Tu n\'as pas encore d\'équipe dans cette ligue.'));
       const here=L.id===S.lid||!S.fb;const nb=nbJFor(here?S.cfg:cfg);const j=Math.min(nb,Math.max(1,+cfg.journee||1));const rk=rankIn(here?S.cfg:cfg,jr,nb,me);
-      const kpis=h('div',{class:'mr-kpis'},h('span',{class:'mr-kpi'},h('small',{},'Journée'),h('b',{class:'num'},j+'/'+nb)),
-        h('span',{class:'mr-kpi'},h('small',{},'Classement'),h('b',{class:'num'},rk.rank?ordFr(rk.rank):'–',h('span',{class:'muted'},' / '+rk.n)),rk.row?h('span',{class:'small muted'},rk.row.v+' V · '+rk.row.d+' D'):null));
+      const kpis=h('div',{class:'mr-kpis'},h('span',{class:'mr-kpi mr-kj'},h('small',{},'Journée'),h('b',{class:'num'},j+'/'+nb),h('i',{class:'mr-prog',style:'--p:'+(j/nb).toFixed(3),'aria-hidden':'true'})),
+        h('span',{class:'mr-kpi mr-kr'+(rk.rank&&rk.rank<=3?' top r'+rk.rank:'')},h('small',{},'Classement'),h('b',{class:'num'},rk.rank?ordFr(rk.rank):'–',h('span',{class:'muted'},' / '+rk.n)),rk.row?h('span',{class:'small muted'},rk.row.v+' V · '+rk.row.d+' D'):null));
       const pair=fixturesFor(j,cfg).map(([a,b])=>[cfg.teams[a]?.k,cfg.teams[b]?.k]).find(p=>p.includes(me));
       let row;
       if(!pair||!pair[0]||!pair[1])row=h('div',{class:'mr-row'},h('span',{class:'mr-j'},'J'+j),h('span',{class:'muted'},'Repos cette journée'));
@@ -2428,7 +2463,8 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
   const subEmpty=h('div',{class:'ss-empty-box'},h('strong',{},'Aucun remplacement tactique'),h('span',{class:'small muted'},'Exemple : si ton pivot fait moins de 15 points, ton remplaçant entre à sa place.'));
   subsBox.append(subEmpty,...subCards,subAdd);subs.forEach((s,k)=>drawSubTag(k));drawSubList();
   cpL.append(h('h2',{},'Remplacements tactiques'),h('p',{class:'small muted'},'Jusqu\x27à 5. Le remplaçant doit pouvoir jouer au même poste et apporte son propre score.'),subsBox);
-  const usedB=usedBonus(cd,j);const bo=h('select',{disabled:lk,'aria-label':'Bonus'},h('option',{value:''},'Aucun bonus'),BONUS.map(b=>h('option',{value:b,selected:S.cu.bonus===b,disabled:usedB>=bonusN()&&c.bonus!==b},BN(b))));
+  const usedB=usedBonus(cd,j);const usedAt={};for(const[k,v]of Object.entries(cd?.j||{}))if(v?.bonus&&n(k)!==j&&!(usedAt[v.bonus]<=n(k)))usedAt[v.bonus]=n(k);const bGone=b=>!!b&&!!usedAt[b]&&c.bonus!==b;
+  const bo=h('select',{disabled:lk,'aria-label':'Bonus'},h('option',{value:''},'Aucun bonus'),BONUS.map(b=>h('option',{value:b,selected:S.cu.bonus===b,disabled:(usedB>=bonusN()&&c.bonus!==b)||bGone(b)},BN(b)+(bGone(b)?' (utilisé en J'+usedAt[b]+')':''))));
   const bdesc=h('p',{class:'small muted',style:'margin:6px 0 0'});const bpWrap=h('div',{style:'margin-top:8px'});const bp=h('select',{disabled:lk,'aria-label':'Joueur ciblé par le bonus'});
   function drawBonusPick(){S.cu.bonus=bo.value;bdesc.textContent=BONUS_TXT[bo.value]||'Un seul bonus par match. '+(bonusN()-usedB)+' restant(s) sur la saison.';
     const ids=st.map(s=>s.value).filter(Boolean);const pool=bo.value==='Euro Step'?bench:bo.value==='Wilt Chamberlain'?ids:null;bpWrap.replaceChildren();
@@ -2437,8 +2473,8 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
   bp.addEventListener('change',()=>{S.cu.bp=bp.value});
   bo.addEventListener('change',drawBonusPick);st.forEach(s=>s.addEventListener('change',drawBench));
   bo.hidden=true;const grid=h('div',{class:'bgrid',role:'group','aria-label':'Choix du bonus'});
-  const drawCards=()=>grid.replaceChildren(...['',...BONUS].map(b=>h('button',{type:'button',class:'bcard','aria-pressed':String(bo.value===b),disabled:lk||(b&&usedB>=bonusN()&&c.bonus!==b),onclick:()=>{bo.value=b;bo.dispatchEvent(new Event('change'));drawCards()}},
-    b?bonusIcon(b,40):h('span',{class:'bico',style:'width:40px;height:40px;display:grid;place-items:center;font:700 20px Space Grotesk,sans-serif;color:var(--mut)'},'–'),h('span',{},h('strong',{},b?BN(b):'Aucun bonus'),b&&BONUS_FLAV[b]?h('em',{class:'bflav'},BONUS_FLAV[b]):'',h('small',{},b?BONUS_TXT[b]:'Garde tes bonus pour plus tard.')))));
+  const drawCards=()=>grid.replaceChildren(...['',...BONUS].map(b=>h('button',{type:'button',class:'bcard'+(bGone(b)?' used':''),'aria-pressed':String(bo.value===b),disabled:lk||(b&&usedB>=bonusN()&&c.bonus!==b)||bGone(b),title:bGone(b)?'Déjà joué en journée '+usedAt[b]+' : chaque bonus ne sert qu\x27une fois':null,onclick:()=>{bo.value=b;bo.dispatchEvent(new Event('change'));drawCards()}},
+    b?bonusIcon(b,40):h('span',{class:'bico',style:'width:40px;height:40px;display:grid;place-items:center;font:700 20px Space Grotesk,sans-serif;color:var(--mut)'},'–'),h('span',{},h('strong',{},b?BN(b):'Aucun bonus'),b&&BONUS_FLAV[b]?h('em',{class:'bflav'},BONUS_FLAV[b]):'',h('small',{},b?BONUS_TXT[b]:'Garde tes bonus pour plus tard.')),bGone(b)?h('b',{class:'bused'},'Utilisé · J'+usedAt[b]):null)));
   drawCards();
   cpR.append(h('h2',{},'Bonus ('+(bonusN()-usedB)+' restants)'),h('div',{class:'card'},bo,grid,bpWrap));
   /* Validation : compare ce qui est à l'écran avec ce qui est enregistré */
@@ -2960,7 +2996,7 @@ function vRules(){const T=(head,rows)=>h('div',{class:'scroll'},h('table',{},h('
     T(['Malus','Points'],[['5 pertes de balle ou plus','−3'],['8 pertes de balle ou plus','−10'],['Moins de 35 % au tir (12 tirs ou plus)','−5'],['Exclu','−10']]),
     h('p',{class:'small muted'},'Exemple : 28 points, 12 rebonds, 6 pertes = 28 + 2 − 3 = 27.'),
     h('p',{},h('span',{class:'clutch-tag'},'CLUTCH'),' Le joueur qui marque les points de la victoire gagne +10 : le panier ou le lancer franc qui donne à son équipe une avance qu\x27elle ne perd plus, s\x27il arrive dans la dernière minute du match (ou de la dernière prolongation). Exemple : à 108-108 et 10 secondes de la fin, il marque à 2 points et son équipe gagne 110-108. Si un coéquipier ajoute ensuite des lancers francs, le bonus reste à celui qui a donné l\x27avance.'),
-    h('h2',{},'Bonus de match'),h('p',{},'Chaque manager a des bonus pour 60 % des matchs de sa ligue, arrondi à l\x27inférieur, et un seul par match. Exemple : 6 matchs donnent 3 bonus, 10 matchs donnent 6 bonus.'+(myTeam()?' Dans ta ligue : '+bonusN()+' bonus pour '+NB_J+' matchs.':'')),
+    h('h2',{},'Bonus de match'),h('p',{},'Chaque manager a des bonus pour 60 % des matchs de sa ligue, arrondi à l\x27inférieur, et un seul par match. Chaque bonus ne peut être joué qu\x27une seule fois dans la saison. Exemple : 6 matchs donnent 3 bonus, 10 matchs donnent 6 bonus.'+(myTeam()?' Dans ta ligue : '+bonusN()+' bonus pour '+NB_J+' matchs.':'')),
     h('div',{class:'bgrid'},BONUS.map(b=>h('div',{class:'bcard',style:'cursor:default'},bonusIcon(b,44),h('span',{},h('strong',{},BN(b)),BONUS_FLAV[b]?h('em',{class:'bflav'},BONUS_FLAV[b]):'',h('small',{},BONUS_TXT[b]))))),
     h('p',{class:'small muted'},'Finger wag : Euro Step ou Wilt profitent à celui qui joue le Finger wag ; Pas comme eux, Rachid ou Coach Pingouin frappent celui qui les a posés. Deux Finger wag s\'annulent.'),
     h('h2',{},'Victoire et classement'),h('ul',{},h('li',{},'Le plus gros total gagne.'),h('li',{},'Égalité : prolongation au banc, le meilleur remplaçant départage (+1).'),h('li',{},'Classement au nombre de victoires, puis à la différence de points.'),h('li',{},'Une ligue se joue de 4 à 20 managers.'),h('li',{},'Aller-retour : chacun affronte les autres deux fois. Par exemple, 4 managers jouent 6 matchs (3 × 2) et 6 managers en jouent 10.'),h('li',{},'Jusqu\x27à la fin : les matchs s\x27enchaînent jusqu\x27à la fin de la saison régulière.')));
