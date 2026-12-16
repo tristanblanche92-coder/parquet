@@ -1,11 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 250" role="img" aria-label="La mascotte, les yeux rivés sur son téléphone, tape un message à deux mains">
-<defs><radialGradient id="glow"><stop offset="0" stop-color="#BAE6FD" stop-opacity="1"/><stop offset=".6" stop-color="#38BDF8" stop-opacity=".6"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/></radialGradient><radialGradient id="skin" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#C3CAD2"/><stop offset="1" stop-color="#8E98A3"/></radialGradient><symbol id="head" viewBox="18 10 184 170"><g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+<defs><style>.gl{animation:gl 2.6s ease-in-out infinite}.fl{animation:fl 2.6s ease-in-out infinite}@keyframes gl{50%{opacity:.72}}@keyframes fl{50%{opacity:.55}}@media (prefers-reduced-motion:reduce){.gl,.fl{animation:none}}</style><clipPath id="hd"><path d="M110 16C168 16 198 50 196 92C194 128 152 160 112 174C70 160 26 128 24 92C22 50 52 16 110 16Z"/></clipPath><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter><filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter><linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E0F2FE" stop-opacity=".85"/><stop offset=".5" stop-color="#7DD3FC" stop-opacity=".35"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/></linearGradient><radialGradient id="face"><stop offset="0" stop-color="#BAE6FD" stop-opacity=".9"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/></radialGradient><radialGradient id="glow"><stop offset="0" stop-color="#BAE6FD" stop-opacity="1"/><stop offset=".6" stop-color="#38BDF8" stop-opacity=".6"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/></radialGradient><radialGradient id="skin" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#C3CAD2"/><stop offset="1" stop-color="#8E98A3"/></radialGradient><symbol id="head" viewBox="18 10 184 170"><g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
   <path d="M110 16C168 16 198 50 196 92C194 128 152 160 112 174C70 160 26 128 24 92C22 50 52 16 110 16Z" fill="url(#skin)" stroke-width="5"/>
   <ellipse cx="78" cy="44" rx="22" ry="9" transform="rotate(-22 78 44)" fill="#FFF" opacity=".4" stroke="none"/>
+  <ellipse class="gl" cx="110" cy="176" rx="78" ry="62" fill="url(#face)" stroke="none" clip-path="url(#hd)"/>
   <path d="M40 86C54 70 94 74 104 102C92 120 56 118 40 86Z" fill="#14161A" stroke-width="3"/>
   <path d="M182 84C166 66 124 72 116 102C128 122 166 118 182 84Z" fill="#14161A" stroke-width="3"/>
   <circle cx="86" cy="106" r="6" fill="#FFF" stroke="none"/><circle cx="76" cy="99" r="2.4" fill="#FFF" stroke="none"/>
   <circle cx="134" cy="106" r="6.5" fill="#FFF" stroke="none"/><circle cx="145" cy="99" r="2.6" fill="#FFF" stroke="none"/>
+  <rect x="54" y="98" width="12" height="8" rx="2" fill="#7DD3FC" stroke="none" transform="rotate(-12 60 102)"/><rect x="153" y="98" width="12" height="8" rx="2" fill="#7DD3FC" stroke="none" transform="rotate(12 159 102)"/>
   <circle cx="106" cy="130" r="1.8" fill="#14161A"/><circle cx="115" cy="130" r="1.8" fill="#14161A"/>
   <path d="M84 142Q114 166 142 136Q118 152 84 142Z" fill="#14161A" stroke-width="3.5"/>
   <path d="M120 147L123 153L128 146" fill="#FFF" stroke-width="1.5"/></g></symbol></defs>
@@ -17,9 +19,9 @@
   <path d="M112 172Q104 206 134 206" fill="none" stroke-width="13"/><path d="M112 172Q104 206 134 206" fill="none" stroke="#E8853D" stroke-width="7"/>
   <path d="M208 172Q216 206 186 206" fill="none" stroke-width="13"/><path d="M208 172Q216 206 186 206" fill="none" stroke="#E8853D" stroke-width="7"/>
   <!-- lueur bleue de l'écran allumé (l'écran est tourné vers lui) -->
-  <ellipse cx="160" cy="194" rx="56" ry="50" fill="url(#glow)" stroke="none"/>
-  <rect x="131" y="159" width="58" height="76" rx="14" fill="none" stroke="#93C5FD" stroke-width="7" opacity=".75"/>
-  <path d="M146 168L132 128H188L174 168Z" fill="#7DD3FC" opacity=".45" stroke="none"/>
+  <ellipse class="gl" cx="160" cy="196" rx="62" ry="54" fill="url(#glow)" stroke="none" filter="url(#blur)"/>
+  <rect class="gl" x="133" y="161" width="54" height="72" rx="12" fill="none" stroke="#7DD3FC" stroke-width="6" filter="url(#soft)"/>
+  <rect x="135.5" y="163.5" width="49" height="67" rx="10" fill="none" stroke="#E0F2FE" stroke-width="1.6"/>
   <!-- téléphone vu de dos : coque, bloc photo -->
   <rect x="138" y="166" width="44" height="62" rx="8" fill="#2B2D33" stroke-width="4"/>
   <rect x="144" y="172" width="16" height="18" rx="5" fill="#3F434C" stroke-width="2.5"/>
@@ -35,6 +37,8 @@
   <path d="M30 84H76M30 95H62" stroke-width="4"/>
   <path d="M196 168Q214 156 226 142" fill="none" stroke="#FACC15" stroke-width="3" stroke-dasharray="2 7"/>
 </g>
+<g stroke="none"><path class="fl" d="M142 168L108 106Q160 92 212 106L178 168Z" fill="url(#beam)" filter="url(#soft)"/><rect x="144" y="164" width="32" height="3" rx="1.5" fill="#F0F9FF"/></g>
 <use href="#head" xlink:href="#head" x="98" y="26" width="124" height="115" transform="rotate(4 160 84)"/>
+
 <g fill="#FACC15"><path d="M44 150l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M292 40l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>
 </svg>
