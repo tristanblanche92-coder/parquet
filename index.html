@@ -1429,6 +1429,22 @@ dialog .sty-grid button.sty:hover{transform:translateY(-2px)}dialog .sty-grid bu
 :root[data-style=match] .ph-art{filter:drop-shadow(0 0 24px rgba(255,122,26,.45)) drop-shadow(0 10px 14px rgba(0,0,0,.35))}
 :root[data-style=match] .ht-media{background:radial-gradient(70% 80% at 50% 85%,rgba(255,122,26,.38),transparent 70%),radial-gradient(light-dark(rgba(22,26,34,.08),rgba(255,255,255,.07)) 1px,transparent 1.4px) 0 0/6px 6px,linear-gradient(180deg,light-dark(#FBF7F1,#141922),light-dark(#EFE6DA,#0B0E14));box-shadow:inset 0 -2px 0 #FF7A1A}
 :root[data-style=match] .club-cta{border-color:light-dark(#E2D6C7,#262D3A);background:radial-gradient(50% 120% at 10% 60%,rgba(255,122,26,.3),transparent 70%),radial-gradient(light-dark(rgba(22,26,34,.08),rgba(255,255,255,.06)) 1px,transparent 1.4px) 0 0/6px 6px,linear-gradient(160deg,light-dark(#FFFFFF,#171C27),light-dark(#F1EADF,#0B0E14));box-shadow:inset 3px 0 0 #FF7A1A}
+
+/* ================= Tactique : prochain adversaire ================= */
+.th-opp{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:14px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--accline);background:light-dark(rgba(255,255,255,.75),rgba(0,0,0,.25));color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .12s,border-color .15s}.th-opp:hover{border-color:var(--acc)}.th-opp:active{transform:scale(.99)}
+.th-opp.rest{cursor:default;flex-direction:row;align-items:center;justify-content:space-between}
+.th-opp-l{display:flex;align-items:center;gap:8px;font:800 11px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}.th-opp-l em{font-style:normal;font-weight:600;letter-spacing:.02em;text-transform:none;color:var(--mut)}
+.th-opp-m{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.th-opp-n{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.th-opp-n strong{font:700 19px/1.15 "Space Grotesk",sans-serif}
+.th-opp-mgr{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}.th-opp-mgr .bmav{width:20px;height:20px;font-size:9px}
+.th-opp-k{display:flex;gap:6px}.th-opp-k>span{display:flex;flex-direction:column;align-items:center;min-width:64px;padding:6px 8px;border-radius:10px;background:var(--soft)}.th-opp-k small{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}.th-opp-k b{font:700 18px/1.2 "Space Grotesk",sans-serif}
+.th-opp-f{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px}.th-opp-f>span:first-child{display:flex;align-items:center;gap:4px}.th-opp-f small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-right:4px}
+.fm{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;font:800 11px/1 Inter,sans-serif;font-style:normal;color:#fff}.fm.V{background:#16A34A}.fm.D{background:#DC2626}.fm.N{background:#8A8F98}
+.th-opp-h{font-weight:600;color:var(--mut)}.th-opp-go{margin-left:auto;font-weight:700;color:var(--acc)}
+@media(max-width:560px){.th-opp-k{width:100%}.th-opp-k>span{flex:1;min-width:0}}
+:root[data-style=match] .th-opp{background:rgba(11,14,20,.55);border-color:#2C3442;color:#F1F3F7}:root[data-style=match] .th-opp-k>span{background:#05070A;box-shadow:inset 0 0 0 1px #232A36}:root[data-style=match] .th-opp-k b{font-family:var(--led);font-weight:400;color:#FF7A1A}:root[data-style=match] .th-opp-mgr,:root[data-style=match] .th-opp-l em{color:#B7BFCC}
+:root[data-style=street] .th-opp{border:3px solid #1B1B1B;border-radius:6px;box-shadow:4px 4px 0 #1B1B1B}:root[data-style=street] .th-opp-k>span{border:2px solid #1B1B1B;border-radius:4px;background:#FFD23F;color:#1B1B1B}:root[data-style=street] .th-opp-k small{color:#1B1B1B}
+:root[data-style=galaxy] .th-opp{border-color:transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,#A88BFF,#FF6FB5,#FF8A3D) border-box;box-shadow:0 0 22px -8px #A88BFF}
+:root[data-style=cards] .th-opp{border:2px solid #2A1C10;border-radius:10px;box-shadow:inset 0 0 0 3px #E9B949}:root[data-style=cards] .th-opp-k>span{background:#1F6F6B;color:#FFF4E0}:root[data-style=cards] .th-opp-k small{color:#E9B949}
 </style>
 </head>
 <body>
@@ -2376,10 +2392,29 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
   const cdT=lockAt&&!began?setInterval(tick,1000):0;
   const liveJ=(()=>{const cj=cur();if(cj===j||!jStarted(cj))return null;const m=sched(cj).find(x=>x.includes(me));
     return h('button',{type:'button',class:'th-live',onclick:()=>m?openMatchup(cj,m[0],m[1]):go('resultats')},h('span',{class:'live-dot','aria-hidden':'true'}),h('span',{},'Journée '+cj+' en direct'),h('span',{class:'th-live-go'},'Voir ma tactique →'))})();
+  /* Prochain adversaire : maillot, nom, manager, classement, forme récente, face-à-face (jamais sa compo, secrète jusqu'au début de la journée) */
+  const oppEl=(()=>{try{const m=sched(j).find(x=>x.includes(me));if(!m||!m[0]||!m[1])return h('div',{class:'th-opp rest'},h('span',{class:'th-opp-l'},'Adversaire'),h('strong',{},'Repos cette journée'));
+    const o=m[0]===me?m[1]:m[0],home=m[1]===me;const st=standings(),i=st.findIndex(t=>t.k===o),row=st[i];
+    const form=[];let hw=0,hl=0;for(let jj=1;jj<j;jj++){const p=sched(jj).find(x=>x.includes(o));if(!p)continue;const x=p[0]===o?p[1]:p[0],A=result(jj,o),B=result(jj,x);if(!A||!B)continue;
+      const w=A.total>B.total?'V':A.total<B.total?'D':'N';form.push(w);if(x===me){if(w==='D')hw++;else if(w==='V')hl++}}
+    const js=teamJersey(o,46),ph=teamPhoto(o);
+    return h('button',{type:'button',class:'th-opp',onclick:()=>openMatchup(j,m[0],m[1]),'aria-label':'Prochain adversaire : '+tname(o)+', voir le match'},
+      h('span',{class:'th-opp-l'},'Prochain adversaire',h('em',{},home?'à domicile':'à l\x27extérieur')),
+      h('span',{class:'th-opp-m'},js||h('span',{class:'pod-av'},initials(tname(o))),
+        h('span',{class:'th-opp-n'},h('strong',{},tname(o)),h('span',{class:'th-opp-mgr'},h('span',{class:'bmav'},ph?h('img',{src:ph,alt:''}):initials(mgr(o))),mgr(o))),
+        h('span',{class:'th-opp-k'},
+          h('span',{},h('small',{},'Classement'),h('b',{class:'num'},row?ordFr(i+1):'–')),
+          h('span',{},h('small',{},'Bilan'),h('b',{class:'num'},row?row.v+'-'+row.d:'–')),
+          h('span',{},h('small',{},'Moy. pts'),h('b',{class:'num'},row&&row.j?String(Math.round(row.pf/row.j)):'–')))),
+      h('span',{class:'th-opp-f'},
+        form.length?h('span',{},h('small',{},'Forme'),...form.slice(-5).map(w=>h('i',{class:'fm '+w},w))):h('span',{class:'small muted'},'Premier match de la saison'),
+        hw||hl?h('span',{class:'th-opp-h'},'Face-à-face : '+hw+' V · '+hl+' D'):null,
+        h('span',{class:'th-opp-go'},'Voir le match →')))}catch(e){console.warn('adversaire',e);return null}})();
   hero.append(...[h('div',{class:'th-top'},
       h('div',{class:'th-j','aria-label':'Journée '+j},h('small',{},'Journée'),h('b',{},String(j))),
       h('div',{class:'th-info'},h('h1',{},'Tactique'),h('p',{class:'th-dates'},wdH.length?dShort(wdH[0])+' → '+dShort(wdH[wdH.length-1]):(j%2?'Lundi → mercredi':'Jeudi → dimanche')),h('p',{class:'th-sub'},'5 titulaires marquent')),
       stEl),
+    oppEl,
     lockAt&&!began?h('div',{class:'th-cd'},h('span',{class:'th-cd-l'},'Verrouillage dans'),h('div',{class:'th-tiles'},...tiles.map(t=>t.el))):null,
     liveJ].filter(Boolean));
   setSt(began?'lock':cd?.j?.[j]?'ok':'todo');if(cdT)tick();
