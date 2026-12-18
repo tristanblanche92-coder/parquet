@@ -1982,7 +1982,10 @@ function formatPicker(size,format){let N=Math.min(20,Math.max(4,n(size)||6)),fm=
     h('p',{class:'small muted',style:'margin:8px 0 0'},desc()))};
   draw();return{el:wrap,get:()=>({size:N,format:fm}),onChange:f=>onCh.push(f)}}
 /* Connexion perdue : jamais l'écran « Lancer la ligue » tant que le serveur n'a pas répondu */
-function offlineCard(){const on=navigator.onLine!==false;return h('div',{class:'card off-card'},h('img',{src:'mascotte/soucoupe.svg?v=4',alt:'',width:120}),h('h1',{},on?'La ligue ne répond pas':'Connexion perdue'),
+function offlineCard(){const on=navigator.onLine!==false;if(S.denied)return h('div',{class:'card off-card'},h('img',{src:'mascotte/soucoupe.svg?v=4',alt:'',width:120}),h('h1',{},'Tu n\x27as pas encore accès à cette ligue'),
+    h('p',{class:'muted'},'Pour la rejoindre, ouvre le lien d\x27invitation envoyé par son créateur, ou entre son code dans « Rejoindre une ligue ».'),
+    h('button',{type:'button',class:'pri',onclick:()=>{try{localStorage.removeItem('parquet-league')}catch(e){}location.replace(location.pathname+'#accueil')}},'Aller à mes ligues'));
+  return h('div',{class:'card off-card'},h('img',{src:'mascotte/soucoupe.svg?v=4',alt:'',width:120}),h('h1',{},on?'La ligue ne répond pas':'Connexion perdue'),
   h('p',{class:'muted'},on?'Le serveur met du temps à répondre. Tes données sont en sécurité : réessaie dans un instant.':'Vérifie ta connexion internet. Tes données sont en sécurité : la ligue s\x27affichera dès que la connexion reviendra.'),
   h('button',{type:'button',class:'pri',onclick:()=>location.reload()},'Réessayer'))}
 addEventListener('online',()=>{if(S.fb&&!S.cfgSeen)location.reload()});
@@ -3340,6 +3343,14 @@ async function openLeague(f,u){const qs=new URLSearchParams(location.search);let
   /* (l'adresse est réécrite avec ?ligue=… une fois la ligue chargée) */
   let L=await f.doc('leagueIndex/'+lid).get().catch(()=>null);
   if(lid!=='parquet'&&!L?.exists){lid='parquet';L=await f.doc('leagueIndex/parquet').get().catch(()=>null)}
+  /* Adresse de la ligue (?ligue=…) envoyée à la place du lien d'invitation (?join=…) : elle fait le même effet.
+     Ligue pas encore commencée → on la rejoint ; déjà commencée → on la suit en assistant vidéo (sinon la page n'a accès à rien) */
+  if(lid!=='parquet'&&L?.exists&&!join&&!watch&&u.uid!=='nqrlZJaVdyOoJotP5ePX4iAgR9Y2'){const x=L.data();
+    if(x.owner!==u.uid&&!(x.members||[]).includes(u.uid)&&!(x.spectators||[]).includes(u.uid)){
+      try{if(!x.launched){await f.doc('leagueIndex/'+lid).update({members:firebase.firestore.FieldValue.arrayUnion(u.uid)});S.joined=x.name||'la ligue'}
+        else{await f.doc('leagueIndex/'+lid).update({spectators:firebase.firestore.FieldValue.arrayUnion(u.uid)});S.watched=x.name||'la ligue';S.joinErr='Cette ligue a déjà commencé : tu la suis en assistant vidéo.'}
+        L=await f.doc('leagueIndex/'+lid).get().catch(()=>L)}
+      catch(e){/* lien de la ligue (pas l'invitation) refusé : on revient à la ligue par défaut */lid='parquet';L=await f.doc('leagueIndex/parquet').get().catch(()=>null);S.joinErr='Impossible d\x27ouvrir cette ligue : demande son lien d\x27invitation au créateur.'}}}
   S.lid=lid;try{localStorage.setItem('parquet-league',lid)}catch(e){}
   S.league={id:lid,...(L?.exists?L.data():{name:'Parquet',owner:null,members:[]})};showLeagueInUrl();
   S.owner=isRootAdmin()||S.league.owner===u.uid /* administrateur du site : commissaire de toutes les ligues */;
@@ -3640,7 +3651,7 @@ async function start(){let user=null;
   let rt;const rerender=()=>{clearTimeout(rt);rt=setTimeout(()=>{const a=document.activeElement;if(a&&['INPUT','TEXTAREA','SELECT'].includes(a.tagName)&&!['accueil','recap','classement','resultats','regles'].includes(S.tab))return;
     const y=window.scrollY;const openD=[...document.querySelectorAll('details[open] summary')].map(s=>s.textContent);render();document.querySelectorAll('details summary').forEach(s=>{if(openD.includes(s.textContent))s.parentElement.open=true});window.scrollTo(0,y)},150)};
   const once=f=>{let d=false;return s=>{f(s);if(!d){d=true;ready()}else rerender()}};
-  const err=()=>{if(!S.ok){S.ok=true;clearTimeout(timer);render()}};
+  const err=e=>{if(e?.code==='permission-denied')S.denied=true;if(!S.ok){S.ok=true;clearTimeout(timer);render()}};
   const coll=(name,fn)=>db.collection(name).onSnapshot(once(s=>fn(s.docs.map(d=>({id:d.id,...d.data()})))),err);
   const merge=()=>{const m=new Map(S.cat.map(p=>[p.id,{...p,cote:effCote(p.base,p.inj),owner:null,salary:0}]));
     for(const d of S.dbp){const c=m.get(d.id);m.set(d.id,c?{...c,owner:d.owner??null,salary:n(d.salary)}:{...d,custom:true,base:n(d.cote),cats:d.cats||'GFC',pos:d.pos||''})}S.players=[...m.values()]};
