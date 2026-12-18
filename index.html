@@ -1451,6 +1451,11 @@ dialog .sty-grid button.sty:hover{transform:translateY(-2px)}dialog .sty-grid bu
 .rc-gm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:5px 8px;border-radius:8px;background:light-dark(rgba(0,0,0,.035),rgba(255,255,255,.05))}
 .rc-gm>.rc-chips,.rc-gm>.small{grid-column:1;grid-row:2;margin:0}.rc-gm>b{grid-column:2;grid-row:1/3;font:700 16px "Space Grotesk",sans-serif;color:var(--mut)}.rc-gm>b.neg{color:#DC2626}
 .rc-gm-d{font-size:12px;font-weight:600;color:var(--mut)}.rc-gm.cur{box-shadow:inset 3px 0 0 var(--accline)}
+
+/* ================= Pré-offres avant le lancement ================= */
+.lob-prefa{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;border:1.5px solid var(--accline);background:linear-gradient(135deg,var(--acc2),var(--card) 70%)}.lob-prefa:hover{border-color:var(--acc)}
+.lp-ico{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:12px;background:var(--acc);font-size:22px}.lp-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.lp-t strong{font:700 17px "Space Grotesk",sans-serif}.lp-t small{color:var(--mut)}.lp-go{font-weight:800;color:var(--acc);font-size:20px}
+.pf-act{display:flex;gap:2px;align-items:center;flex-wrap:wrap}.pf-rec{border:1.5px solid var(--acc);background:linear-gradient(135deg,var(--acc2),var(--card) 75%)}
 </style>
 </head>
 <body>
@@ -1949,7 +1954,7 @@ function render(){syncFormat();if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();if(!se
   if(!db){app.append(h('div',{class:'card'},h('p',{},S.fb?"Impossible d'accéder aux données de la ligue. Recharge la page ; si ça persiste, préviens le commissaire.":"Impossible d'accéder aux données de la ligue. Vérifie que tu es connecté et que le commissaire t'a donné l'accès Contributeur.")));return}
   if(!S.ok){app.append(h('p',{class:'muted'},'Chargement de la ligue…'));return}
   if(!S.cfg&&S.fb&&!S.cfgSeen){app.append(offlineCard());return}
-  if(!S.cfg){if(S.tab==='accueil'){app.append(vHome());return}app.append(S.lid&&S.lid!=='parquet'?vLobby():S.owner?vSetup():h('div',{class:'card'},h('p',{},"La ligue n'est pas encore configurée. Le commissaire doit la lancer.")));return}
+  if(!S.cfg){if(S.tab==='accueil'){app.append(vHome());return}if(S.tab==='prefa'&&S.lid&&S.lid!=='parquet'&&!S.spect&&clubOf(S.claims[S.uid]?.team)){app.append(vPreFA());return}app.append(S.lid&&S.lid!=='parquet'?vLobby():S.owner?vSetup():h('div',{class:'card'},h('p',{},"La ligue n'est pas encore configurée. Le commissaire doit la lancer.")));return}
   if(S.spect&&!S.actAs)S.actAs=teams()[0]?.k||null;
   if(S.tab==='accueil'){if(myTeam()&&(S.spect||clubOf(myTeam()))){S.tab='recap';try{history.replaceState(null,'','#recap')}catch(e){}}else{app.append(vHome());return}}
   if(S.cfg.open&&!S.spect&&!S.actAs&&S.tab!=='regles'&&(S.league?.members||[]).includes(S.uid)&&!teams().some(t=>t.k===myTeam())){app.append(vJoinGate());return}
@@ -2308,6 +2313,19 @@ function vMercato(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.o
       off?h('div',{class:'fa-legend'},h('span',{},h('i'),'Salaires'),h('span',{},h('i',{class:'off'}),'Offres en cours')):null),
     h('div',{class:'fa-kpis'},kpi(left+' M$','disponibles',left<0?'bad':'acc'),kpi(ro.length+' / '+MAX_ROSTER,'joueurs',ro.length<MIN_ROSTER?'bad':''),kpi(offers.length,offers.length>1?'offres en cours':'offre en cours')),
     ro.length<MIN_ROSTER?h('p',{class:'fa-warn'},'Il te faut au moins '+MIN_ROSTER+' joueurs.'):null));
+  /* Pré-offres faites avant le lancement : on les transforme en vraies offres (dans l'ordre de priorité, à la cote du jour au minimum, dans la limite du budget) */
+  const preL=(bd?.pre||[]).filter(o=>pl(o.p));
+  if(preL.length&&open&&!faDone(me)){const clean=()=>{const{id:_,pre:__,preAt:___,...rest}=bd||{};return rest};
+    const recover=async btn=>{btn.disabled=true;let cur=offers.slice(),money=left;const ok=[],ko=[];
+      for(const x of preL){const p=pl(x.p);if(cur.some(o=>o.p===p.id))continue;if(p.owner){ko.push(p.name+' (déjà pris)');continue}
+        if(ro.length+cur.length>=MAX_ROSTER){ko.push(p.name+' (effectif plein)');continue}const a=Math.max(n(x.a),n(p.cote));if(a>money){ko.push(p.name+' (budget)');continue}
+        cur.push({p:p.id,a,c:n(p.cote),t:Date.now()+ok.length});money-=a;ok.push(p.name+(a>n(x.a)?' (monté à '+a+' M$)':''))}
+      setBidsOk(me,sb);if(await save(db.doc('bids/'+myKey()),{...clean(),team:me,offers:cur,validated:sb,at:Date.now()},null))
+        toast(ok.length+' pré-offre'+(ok.length>1?'s':'')+' récupérée'+(ok.length>1?'s':'')+(ko.length?' · non reprises : '+ko.join(', '):'')+(sb?'':' · pense à valider'),8000);else btn.disabled=false};
+    box.append(h('div',{class:'card pf-rec'},h('strong',{},'Tu as '+preL.length+' pré-offre'+(preL.length>1?'s':'')+' en attente'),
+      h('p',{class:'small',style:'margin:6px 0 10px'},preL.map(o=>pname(o.p)+' '+o.a+' M$').join(' · ')),
+      h('div',{class:'row',style:'gap:8px;justify-content:flex-start;flex-wrap:wrap'},h('button',{type:'button',class:'pri',onclick:e=>recover(e.currentTarget)},'Récupérer mes pré-offres'),
+        h('button',{type:'button',class:'link',onclick:()=>{if(confirm('Effacer tes pré-offres ?'))save(db.doc('bids/'+myKey()),{...clean(),team:me,offers,validated:!!bd?.validated,at:Date.now()},'Pré-offres effacées')}},'Les effacer'))))}
   /* Terminer sa free agency : possible dès 10 joueurs ; l'argent restant sert aux agents libres pendant la saison */
   const broke=BUDGET-pay<(C.cote?.min??1);
   if(done)box.append(h('div',{class:'card',style:'border-color:var(--accline)'},h('strong',{},'Free agency terminée'),h('p',{class:'small',style:'margin:6px 0 0'},broke?'Budget épuisé : ta free agency a été terminée automatiquement. Vends un joueur pour retrouver du budget et la reprendre.':(BUDGET-pay)+' M$ gardés pour recruter des agents libres pendant la saison.'),
@@ -2324,7 +2342,7 @@ function vMercato(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.o
     h('div',{class:'card'},ro.map(p=>h('div',{class:'line',style:'align-items:center'},h('span',{},pbtn(p,h('span',{class:'small muted',style:'display:block'},posLabel(p)+(p.avg!=null?' · score moyen '+p.avg:''))),p.inj?h('div',{class:'small bad'},injLabel(p)):null),h('span',{style:'display:flex;flex-direction:column;align-items:flex-end'},h('span',{class:'num'},p.salary+' M$'),sellBtn(p))))));
   const sold=salesOf(me);if(sold.length)box.append(h('p',{class:'small muted'},'Joueurs coupés : '+sold.map(s=>pname(s.p)+' ('+(s.c==null?s.s:s.c)+' M$ récupérés'+(s.done?'':', remis sur le marché sous peu')+')').join(', ')+'.'));
   /* Pendant la saison (sb), les offres sont validées d'office : elles partent toutes à l'attribution de 8 h */
-  function setOffers(o){setBidsOk(me,sb);return save(db.doc('bids/'+myKey()),{team:me,offers:o,validated:sb,at:Date.now()},o.length?(sb?'Offre enregistrée, réponse '+dueLabel(dueAt(o[o.length-1].t||Date.now())):'Offre enregistrée, pense à valider'):'Offres retirées')}
+  function setOffers(o){setBidsOk(me,sb);return save(db.doc('bids/'+myKey()),{team:me,offers:o,validated:sb,at:Date.now(),...(bd?.pre?.length?{pre:bd.pre}:{})},o.length?(sb?'Offre enregistrée, réponse '+dueLabel(dueAt(o[o.length-1].t||Date.now())):'Offre enregistrée, pense à valider'):'Offres retirées')}
   /* Free agency terminée : pas d'offres, mais la liste des joueurs libres reste visible (cote, stats, tri) en lecture seule */
   /* Montant : champ « − valeur + » (inspiré du « Number Field » de 21st.dev) */
   const stepper=(min,val,dis,label)=>{const inp=h('input',{type:'number',min,value:val,disabled:dis,inputmode:'numeric','aria-label':label});
@@ -3478,6 +3496,49 @@ function openBanner(){const N=teams().length,fmt=S.cfg.format,st=S.cfg.start;
     why?h('p',{class:'small warn-t',style:'margin:6px 0 0'},why+' Sinon, le début est repoussé d\x27une semaine.'):null,
     S.lid&&S.lid!=='parquet'?shareBox(S.lid,S.league?.name):null)}
 /* Salle d'attente d'une ligue pas encore lancée */
+/* Avant le lancement (comme MPG) : on voit déjà les joueurs et on prépare ses pré-offres, gardées dans son document d'offres secret (champ pre).
+   Elles ne comptent pour rien tant que la free agency n'est pas ouverte : à l'ouverture, « Récupérer mes pré-offres » en fait de vraies offres. */
+function vPreFA(){const L=S.league||{},pre=(S.bid?.pre||[]).filter(o=>pl(o.p)),used=pre.reduce((t,o)=>t+n(o.a),0),left=BUDGET-used;
+  const savePre=async(list,msg)=>{try{await db.doc('bids/'+S.uid).set({pre:list,preAt:Date.now()},{merge:true});if(msg)toast(msg)}catch(e){toast('Enregistrement impossible, réessaie.')}};
+  const stepper=(min,val,label)=>{const inp=h('input',{type:'number',min,value:val,inputmode:'numeric','aria-label':label});
+    const b=(d,t)=>h('button',{type:'button',class:'fa-st-b','aria-label':t,onclick:()=>{inp.value=Math.max(min,n(inp.value)+d)}},d>0?'+':'−');
+    return{el:h('div',{class:'fa-num'},b(-1,'Baisser'),inp,h('span',{class:'fa-num-u'},'M$'),b(1,'Monter')),inp}};
+  const kpi=(v,l,cls)=>h('div',{class:'fa-kpi'+(cls?' '+cls:'')},h('b',{class:'num'},String(v)),h('span',{},l));
+  const box=h('div',{class:'prefa'});
+  box.append(h('button',{type:'button',class:'link',style:'margin:0 0 8px',onclick:()=>go('accueil'===S.tab?'accueil':'lobby')},'← Salle d\x27attente de '+(L.name||'la ligue')),
+    h('section',{class:'fa-hero'},h('div',{class:'fa-h-top'},h('div',{},h('span',{class:'ph-eye'},h('i'),'Avant le lancement'),h('h1',{},'Prépare ton équipe'))),
+      h('p',{class:'small',style:'margin:4px 0 10px'},'La ligue n\x27est pas encore lancée, mais tu peux déjà repérer tes joueurs et préparer tes offres. Personne ne les voit. À l\x27ouverture de la free agency, tu les récupères en un clic, tu ajustes et tu valides.'),
+      h('div',{class:'fa-cap'},h('div',{class:'fa-cap-row'},h('span',{class:'fa-cap-l'},'Salary cap'),h('span',{},h('b',{class:'num'},String(used)),' / '+BUDGET+' M$')),
+        h('div',{class:'fa-meter',role:'img','aria-label':used+' M$ de pré-offres sur '+BUDGET+' M$'},h('i',{class:'off',style:'width:'+Math.min(100,used/BUDGET*100)+'%'}))),
+      h('div',{class:'fa-kpis'},kpi(left+' M$','disponibles',left<0?'bad':'acc'),kpi(pre.length+' / '+MAX_ROSTER,'pré-offres',''),kpi(MIN_ROSTER,'joueurs minimum',''))));
+  /* Mes pré-offres, dans l'ordre de priorité (la première est récupérée en premier si le budget manque) */
+  if(pre.length)box.append(h('h2',{},'Mes pré-offres'),h('div',{class:'card fa-offers'},pre.map((o,i)=>{const p=pl(o.p),sp=stepper(n(p.cote),o.a,'Montant pour '+p.name);
+    const mv=d=>{const c=pre.slice();const[x]=c.splice(i,1);c.splice(i+d,0,x);savePre(c)};
+    return h('div',{class:'fa-offer'},h('span',{class:'fa-o-p'},avatar(p),h('span',{},h('strong',{},(i+1)+'. '+p.name),h('small',{class:'muted'},[p.nba,posLabel(p),'cote '+p.cote+' M$'].filter(Boolean).join(' · ')))),sp.el,
+      h('span',{class:'pf-act'},i?h('button',{type:'button',class:'link','aria-label':'Monter dans la liste',onclick:()=>mv(-1)},'↑'):null,i<pre.length-1?h('button',{type:'button',class:'link','aria-label':'Descendre dans la liste',onclick:()=>mv(1)},'↓'):null,
+        h('button',{type:'button',class:'link',onclick:()=>{const v=n(sp.inp.value);if(v<n(p.cote))return toast('Minimum : la cote ('+p.cote+' M$)');const c=pre.map(x=>({...x}));c[i].a=v;if(c.reduce((t,x)=>t+n(x.a),0)>BUDGET)return toast('Budget dépassé');savePre(c,'Pré-offre modifiée')}},'Modifier'),
+        h('button',{type:'button',class:'link',onclick:()=>savePre(pre.filter((_,k)=>k!==i),'Pré-offre retirée')},'Retirer')))}),
+    h('p',{class:'small muted',style:'margin:8px 0 0'},'Rien n\x27est envoyé pour l\x27instant. Si la cote d\x27un joueur monte d\x27ici le lancement, ta pré-offre sera remontée à sa nouvelle cote.')));
+  /* Joueurs disponibles : recherche, poste, tri */
+  const q=h('input',{type:'search',placeholder:'Chercher un joueur ou une équipe (ex. LAL)…','aria-label':'Chercher un joueur'}),list=h('div',{}),cnt=h('p',{class:'fa-count small muted'});
+  const fold=x=>(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const SORTS=[['cote','Cote (la plus haute)',p=>p.cote],['avg','Score moyen',p=>p.avg],['pts','Points',p=>p.stats?.pts],['reb','Rebonds',p=>p.stats?.reb],['ast','Passes',p=>p.stats?.ast],['cheap','Cote (la plus basse)',p=>p.cote,true]];
+  S.pf=S.pf||{sort:'cote',pos:''};
+  const sortSel=h('select',{'aria-label':'Trier par'},SORTS.map(([k,l])=>h('option',{value:k,selected:S.pf.sort===k},l)));
+  const posChips=h('div',{class:'fa-chips',role:'radiogroup','aria-label':'Poste'},[['','Tous'],['G','Arrières'],['F','Ailiers'],['C','Pivots']].map(([k,l])=>h('button',{type:'button',class:'fa-chip'+(S.pf.pos===k?' on':''),role:'radio','aria-checked':String(S.pf.pos===k),onclick:e=>{S.pf.pos=k;for(const b of posChips.children){const on=b===e.currentTarget;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on))}S.pfl=50;draw()}},l)));
+  sortSel.addEventListener('change',()=>{S.pf.sort=sortSel.value;S.pfl=50;draw()});
+  const draw=()=>{const t=fold(q.value.trim()),sd=SORTS.find(x=>x[0]===S.pf.sort)||SORTS[0],key=sd[2],asc=!!sd[3];
+    const all=S.players.filter(p=>!pre.some(o=>o.p===p.id)&&(!t||fold(p.name).includes(t)||fold(p.nba)===t)&&(!S.pf.pos||(p.cats||'').includes(S.pf.pos)))
+      .sort((a,b)=>{const x=key(a),y=key(b);if(x==null&&y==null)return a.name>b.name?1:-1;if(x==null)return 1;if(y==null)return -1;return (asc?x-y:y-x)||n(b.cote)-n(a.cote)});
+    const shown=all.slice(0,S.pfl||50);cnt.textContent=all.length+' joueur'+(all.length>1?'s':'')+' disponible'+(all.length>1?'s':'');
+    list.replaceChildren(...shown.map(p=>{const sp=stepper(n(p.cote),p.cote,'Pré-offre pour '+p.name);
+      return h('div',{class:'card row fa-pl'},h('div',{style:'flex:1;min-width:0'},pbtn(p),pinfo(p)),h('div',{class:'fa-pl-act'},sp.el,
+        h('button',{type:'button',class:'pri',onclick:()=>{const v=n(sp.inp.value);if(pre.length>=MAX_ROSTER)return toast('Maximum '+MAX_ROSTER+' pré-offres');if(v<n(p.cote))return toast('Minimum : la cote ('+p.cote+' M$)');if(v>left)return toast('Pas assez de budget (reste '+left+' M$)');savePre([...pre,{p:p.id,a:v,t:Date.now()}],'Pré-offre enregistrée')}},'Pré-offre')))}),
+      all.length>shown.length?h('button',{type:'button',class:'sec',style:'width:100%',onclick:()=>{S.pfl=(S.pfl||50)+50;const y=scrollY;draw();scrollTo(0,y)}},'Voir plus de joueurs ('+(all.length-shown.length)+' restants)'):null)};
+  q.addEventListener('input',()=>{S.pfl=50;draw()});draw();
+  box.append(h('h2',{},'Joueurs disponibles'),h('div',{class:'fa-tools card'},(()=>{const l=h('label',{class:'fa-search'});l.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';l.append(q);return l})(),
+    h('div',{class:'fa-row'},posChips),h('div',{class:'fa-row fa-row2'},h('label',{class:'fa-sort'},h('span',{},'Trier par'),sortSel))),cnt,list);
+  return box}
 function vLobby(){const L=S.league||{},member=(L.members||[]).includes(S.uid),mine=S.claims[S.uid];
   const live=Object.values(S.claims).filter(c=>!isDemo(c)&&!c.migrated&&c.team);
   if(member&&!S.spect&&!S.actAs){
@@ -3499,13 +3560,14 @@ function vLobby(){const L=S.league||{},member=(L.members||[]).includes(S.uid),mi
   return h('div',{class:'lobby'},lobbySteps(S.owner?(N>=2?3:1):3),
     h('div',{class:'lob-top'},leagueLogo(L,72),h('div',{},h('small',{class:'muted'},'Salle d\x27attente'),h('h1',{style:'margin:2px 0 4px'},L.name||'Ligue'),
       h('span',{class:'small muted'},(fmt==='fin'?'Jusqu\x27à la fin':'Aller-retour')+' · '+N+' équipe'+(N>1?'s':'')+' prête'+(N>1?'s':'')))),
+    mine&&clubOf(mine.team)&&!S.spect?(()=>{const pre=S.bid?.pre||[];return h('button',{type:'button',class:'card lob-prefa',onclick:()=>go('prefa')},h('span',{class:'lp-ico','aria-hidden':'true'},'🏀'),h('span',{class:'lp-t'},h('strong',{},'Prépare ton équipe'),h('small',{},pre.length?pre.length+' pré-offre'+(pre.length>1?'s':'')+' · '+pre.reduce((t,o)=>t+n(o.a),0)+' / '+BUDGET+' M$':'Vois les joueurs disponibles et fais tes pré-offres dès maintenant.')),h('span',{class:'lp-go','aria-hidden':'true'},'→'))})():null,
     h('div',{class:'card'},h('h3',{style:'margin-top:0'},'Invite tes amis'),h('p',{class:'small muted',style:'margin:0'},'Ils entrent ce code dans « Rejoindre une ligue », puis créent leur équipe ou reprennent une des leurs.'),shareBox(S.lid,L.name)),
     h('div',{class:'card'},h('h3',{style:'margin-top:0'},'Équipes ('+N+')'),h('ul',{class:'lob-list'},...rows,
       waiting?h('li',{class:'lob-row wait'},h('span',{class:'pod-av'},'…'),h('span',{class:'lr-t'},h('strong',{},waiting+' ami'+(waiting>1?'s':'')),h('small',{class:'muted'},waiting>1?'sont en train de créer leur équipe':'est en train de créer son équipe'))):null)),
     S.owner?h('div',{class:'card lob-launch'},h('h3',{style:'margin-top:0'},'Lancer la ligue'),h('p',{class:'small muted',style:'margin:0 0 10px'},'Quand tout le monde est là, lance la ligue : le calendrier est créé avec les équipes présentes et la free agency s\x27ouvre.'),
         fc.el,why?h('p',{class:'small warn-t',style:'margin:10px 0 0'},why):null,
         h('button',{type:'button',class:'pri',style:'margin-top:12px',disabled:!!why,onclick:e=>launch(e.currentTarget)},'Lancer la ligue'+(N?' avec '+N+' équipes':'')))
-      :h('div',{class:'card lob-wait'},h('img',{src:'mascotte/soucoupe.svg?v=4',alt:'',width:90}),h('div',{},h('strong',{},'En attente du lancement'),h('p',{class:'small muted',style:'margin:4px 0 0'},'Le créateur de la ligue la lancera quand tout le monde sera là. Tu pourras alors faire tes offres en free agency.'))),
+      :h('div',{class:'card lob-wait'},h('img',{src:'mascotte/soucoupe.svg?v=4',alt:'',width:90}),h('div',{},h('strong',{},'En attente du lancement'),h('p',{class:'small muted',style:'margin:4px 0 0'},'Le créateur de la ligue la lancera quand tout le monde sera là. En attendant, prépare tes pré-offres : tu les récupéreras à l\x27ouverture de la free agency.'))),
     mine&&clubOf(mine.team)&&!S.spect?clubForm(false):null)}
 /* Assistant vidéo : suivre une ligue en spectateur (lecture seule, sans équipe ni accès aux offres / tactiques secrètes) */
 function openWatchLeague(){leagueSheet('Assistant vidéo',close=>{const inp=h('input',{placeholder:'Lien ou code de la ligue'});
