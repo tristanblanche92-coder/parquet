@@ -3609,11 +3609,15 @@ function delLeagueBox(L){const box=h('div',{class:'danger-zone'});
     box.replaceChildren(h('div',{class:'lbl'},'Zone dangereuse'),h('p',{class:'small',style:'margin:0 0 6px'},'Pour confirmer, tape le nom de la ligue : ',h('strong',{},L.name||'')),inp,
       h('div',{class:'row',style:'gap:8px;margin-top:8px;flex-wrap:wrap'},go,h('button',{type:'button',class:'sec',onclick:draw},'Annuler')));inp.focus()};
   const doDel=async btn=>{btn.disabled=true;btn.textContent='Suppression…';
-    try{const base='leagues/'+L.id+'/';for(const c of LEAGUE_COLS){const q=await S.fs.collection(base+c).get();
+    try{const base='leagues/'+L.id+'/';
+      /* Les offres (bids) sont secrètes : le créateur ne peut pas les lister, mais il peut les effacer une à une (une par membre, plus celles du mode « Tester seul ») */
+      const cl=await S.fs.collection(base+'claims').get();const bidIds=new Set([...(L.members||[]),...(L.spectators||[]),S.uid,...cl.docs.map(d=>d.id),...cl.docs.map(d=>'demo-'+d.data().team)].filter(Boolean));
+      const bb=[...bidIds];for(let i=0;i<bb.length;i+=400){const b=S.fs.batch();bb.slice(i,i+400).forEach(id=>b.delete(S.fs.doc(base+'bids/'+id)));await b.commit()}
+      for(const c of [...LEAGUE_COLS.filter(c=>c!=='bids'),'chat']){const q=await S.fs.collection(base+c).get().catch(e=>{if(c==='chat')return{docs:[]};throw e});
         for(let i=0;i<q.docs.length;i+=400){const b=S.fs.batch();q.docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}}
       await S.fs.doc('leagueIndex/'+L.id).delete();toast('Ligue « '+(L.name||'')+' » supprimée');
       if(L.id===S.lid)switchLeague('parquet');else{S.myLeagues=(S.myLeagues||[]).filter(x=>x.id!==L.id);document.querySelector('dialog.settings')?.close();render()}}
-    catch(e){btn.disabled=false;btn.textContent='Supprimer définitivement';toast("Suppression impossible : "+(e?.code==='permission-denied'?"tu n'es pas le créateur de cette ligue.":'réessaie.'))}};
+    catch(e){btn.disabled=false;btn.textContent='Supprimer définitivement';console.warn('suppression',e);toast("Suppression impossible : "+(e?.code==='permission-denied'?"accès refusé ("+(e?.message||'').slice(0,60)+').':'réessaie.'))}};
   draw();return box}
 function readOnly(f){const no=()=>Promise.reject({code:'permission-denied'});
   const wd=d=>({id:d.id,path:d.path,get:()=>d.get(),onSnapshot:(...a)=>d.onSnapshot(...a),set:no,update:no,delete:no});
