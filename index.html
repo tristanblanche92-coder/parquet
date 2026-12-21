@@ -1927,13 +1927,13 @@ async function loadPalmares(){const uid=S.uid;if(!uid)return[];const ls=[...(S.m
 
 /* Une distinction : colorée et comptée si obtenue, en noir et blanc sinon ; un appui affiche son explication sous la grille */
 function distBadge(D,count,detail,info){
-  const b=h('button',{type:'button',class:'dist'+(count?'':' off'),'aria-expanded':'false','aria-label':D.n+(count?', obtenue '+count+' fois':', pas encore obtenue')+'. Voir l\x27explication'},
+  const b=h('button',{type:'button',class:'dist'+(count?'':' off'),'aria-expanded':'false','aria-label':D.n+(count?', obtenu '+count+' fois':', pas encore obtenu')+'. Voir l\x27explication'},
     h('span',{class:'dist-art',innerHTML:D.svg}),count?h('span',{class:'dist-n'},'×'+count):null,
     h('b',{},D.n),D.full?h('small',{},D.full):null);
   b.onclick=()=>{const open=b.getAttribute('aria-expanded')==='true';info.closest('.dist-sec').querySelectorAll('.dist').forEach(x=>x.setAttribute('aria-expanded','false'));
     if(open){info.hidden=true;return}b.setAttribute('aria-expanded','true');
     info.replaceChildren(h('span',{class:'dist-art',innerHTML:D.svg}),h('div',{},h('strong',{},D.n),D.full?h('em',{},D.full):null,h('p',{},D.d),
-      h('p',{class:'di-st '+(count?'got':'')},count?'Obtenue '+count+' fois'+(detail.length?' : '+detail.join(' · '):''):'Pas encore obtenue')),
+      h('p',{class:'di-st '+(count?'got':'')},count?'Obtenu '+count+' fois'+(detail.length?' : '+detail.join(' · '):''):'Pas encore obtenu')),
       h('button',{type:'button',class:'di-x','aria-label':'Fermer l\x27explication',onclick:()=>{info.hidden=true;b.setAttribute('aria-expanded','false');b.focus()}},'✕'));
     info.hidden=false};
   return b}
