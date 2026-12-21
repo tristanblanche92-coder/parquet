@@ -1485,6 +1485,17 @@ dialog .sty-grid button.sty:hover{transform:translateY(-2px)}dialog .sty-grid bu
 :root[data-style=cards] .fd{width:11px;height:11px;border:1.5px solid #2A1C10;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}:root[data-style=cards] .fd.V{background:#1F8A5B}:root[data-style=cards] .fd.D{background:#B23A2E}:root[data-style=cards] .fd.last{width:14px;height:14px;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 0 0 2px #E9B949}
 :root[data-style=cards] .mv{padding:1px 6px;border-radius:4px;font-family:var(--disp);font-weight:400;font-size:12px;color:#FFF4E0}:root[data-style=cards] .mv.up{background:#1F8A5B;box-shadow:inset 0 0 0 1.5px #E9B949}:root[data-style=cards] .mv.dn{background:#B23A2E;box-shadow:inset 0 0 0 1.5px #E9B949}:root[data-style=cards] .mv.eq{color:var(--mut)}
 :root[data-style=cards] .streak{border-radius:4px;border:1.5px solid #2A1C10;font-family:var(--disp);font-weight:400;font-size:12px}:root[data-style=cards] .streak.up{background:#E9B949;color:#2A1C10}:root[data-style=cards] .streak.dn{background:#F3D9CF;color:#B23A2E}
+
+/* ================= Trophées et badges ================= */
+button.dist{font:inherit;color:inherit;cursor:pointer;width:100%;transition:transform .15s,border-color .15s,box-shadow .15s}button.dist:hover{transform:translateY(-2px)}button.dist:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.dist[aria-expanded=true]{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 30%,transparent)}
+.dist-sec{margin:12px 0 4px}.dist-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}.dist-head .lbl{margin:0}
+.dist-sec+.dist-sec{padding-top:12px;border-top:1px dashed var(--line)}
+.dist-info{position:relative;display:flex;gap:14px;align-items:flex-start;margin-top:10px;padding:14px 40px 14px 14px;border-radius:16px;border:1px solid var(--accline);background:color-mix(in srgb,var(--acc) 6%,var(--card));animation:diIn .2s ease-out}.dist-info[hidden]{display:none}
+.dist-info .dist-art{flex:none;width:52px;height:52px}.dist-info strong{font-size:15px}.dist-info em{display:block;font-style:normal;font-size:12px;color:var(--mut)}.dist-info p{margin:6px 0 0;font-size:13.5px;line-height:1.45}
+.di-st{font-size:12px!important;font-weight:700;color:var(--mut)}.di-st.got{color:var(--acc)}
+.di-x{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:0;background:var(--soft);color:var(--mut);cursor:pointer;font-size:13px}
+@keyframes diIn{from{opacity:0;transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.dist-info{animation:none}button.dist:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -1914,11 +1925,21 @@ async function loadPalmares(){const uid=S.uid;if(!uid)return[];const ls=[...(S.m
     out.push(leagueSummary({lid:L.id,name:L.name,cfg:cf.data(),myTeam:team,jr,rounds:ms.docs.filter(d=>/^r\d+$/.test(d.id)).map(d=>d.data())},uid))}catch(e){}}
   return out}
 
-/* Une distinction : colorée et comptée si obtenue, en noir et blanc sinon ; « en tête » si le manager la mène dans une ligue en cours */
-function distBadge(D,count,lead,detail){
-  return h('div',{class:'dist'+(count?'':' off'),title:D.n+(D.full?' ('+D.full+')':'')+' : '+D.d+(detail?'\n'+detail:'')},
-    h('span',{class:'dist-art',innerHTML:D.svg}),count?h('span',{class:'dist-n','aria-label':'obtenue '+count+' fois'},'×'+count):null,
-    h('b',{},D.n),h('small',{},D.full||(D.kind==='m'?'Manager':'')),lead?h('span',{class:'dist-lead'},'En tête'):null)}
+/* Une distinction : colorée et comptée si obtenue, en noir et blanc sinon ; un appui affiche son explication sous la grille */
+function distBadge(D,count,detail,info){
+  const b=h('button',{type:'button',class:'dist'+(count?'':' off'),'aria-expanded':'false','aria-label':D.n+(count?', obtenue '+count+' fois':', pas encore obtenue')+'. Voir l\x27explication'},
+    h('span',{class:'dist-art',innerHTML:D.svg}),count?h('span',{class:'dist-n'},'×'+count):null,
+    h('b',{},D.n),D.full?h('small',{},D.full):null);
+  b.onclick=()=>{const open=b.getAttribute('aria-expanded')==='true';info.closest('.dist-sec').querySelectorAll('.dist').forEach(x=>x.setAttribute('aria-expanded','false'));
+    if(open){info.hidden=true;return}b.setAttribute('aria-expanded','true');
+    info.replaceChildren(h('span',{class:'dist-art',innerHTML:D.svg}),h('div',{},h('strong',{},D.n),D.full?h('em',{},D.full):null,h('p',{},D.d),
+      h('p',{class:'di-st '+(count?'got':'')},count?'Obtenue '+count+' fois'+(detail.length?' : '+detail.join(' · '):''):'Pas encore obtenue')),
+      h('button',{type:'button',class:'di-x','aria-label':'Fermer l\x27explication',onclick:()=>{info.hidden=true;b.setAttribute('aria-expanded','false');b.focus()}},'✕'));
+    info.hidden=false};
+  return b}
+function distSection(title,sub,list,got,why){const info=h('div',{class:'dist-info',hidden:true,'aria-live':'polite'});
+  return h('div',{class:'dist-sec'},h('div',{class:'dist-head'},h('div',{class:'lbl'},title),h('span',{class:'small muted'},sub)),
+    h('div',{class:'dist-grid'},list.map(D=>distBadge(D,got[D.id],why[D.id],info))),info)}
 
 /* Bloc palmarès de « Mon profil » (rempli quand les ligues sont chargées) */
 function palmaresBlock(){const box=h('div',{class:'pal'},h('p',{class:'small muted'},'Chargement du palmarès…'));
@@ -1928,10 +1949,10 @@ function palmaresBlock(){const box=h('div',{class:'pal'},h('p',{class:'small mut
     const pct=(v,d)=>v+d?Math.round(100*v/(v+d))+' %':'—',avg=(pf,j)=>j?Math.round(pf/j):'—';
     const stat=(v,l)=>h('div',{class:'pal-s'},h('b',{},String(v)),h('span',{},l));
     const seasons=[...new Set(list.map(x=>x.season))].sort().reverse();
-    const got={},lead={},why={};for(const D of DIST){got[D.id]=0;lead[D.id]=false;why[D.id]=[]}
+    const got={},why={};for(const D of DIST){got[D.id]=0;why[D.id]=[]}
     for(const x of list)for(const D of DIST){const w=(x.dist[D.id]||[]).filter(e=>e.k===x.me);if(!w.length)continue;
       const who=D.kind==='j'?w.map(e=>catMapP().get(e.p)?.name||pname(e.p)).join(', ')+' · ':'';
-      if(x.finished){got[D.id]++;why[D.id].push(who+x.name+' ('+x.season+')')}else{lead[D.id]=true;why[D.id].push('En tête : '+who+x.name)}}
+      if(x.finished){got[D.id]++;why[D.id].push(who+x.name+' ('+x.season+')')}}
     box.replaceChildren(...[
       since?h('p',{class:'small muted pal-since'},'Inscrit depuis le '+since.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})):null,
       h('div',{class:'lbl'},'Palmarès'),
@@ -1941,9 +1962,9 @@ function palmaresBlock(){const box=h('div',{class:'pal'},h('p',{class:'small mut
         return h('details',{class:'pal-season',open:se===seasons[0]},h('summary',{},h('strong',{},'Saison '+se),h('span',{class:'small muted'},xs.length+' ligue'+(xs.length>1?'s':'')+' · '+v+' V – '+d+' D · '+pct(v,d)+' · '+avg(pf,j)+' pts/match')),
           xs.map(x=>h('div',{class:'pal-lg'},h('span',{},x.champ?'🏆 ':'',h('b',{},x.name)),h('span',{class:'small muted'},(x.pos?x.pos+(x.pos===1?'er':'e')+' / '+x.teams:'—')+' · '+n(x.mine?.v)+' V – '+n(x.mine?.d)+' D'+(x.finished?' · terminée':' · en cours')))))}))
         :h('p',{class:'small muted'},'Pas encore de ligue jouée.'),
-      h('div',{class:'lbl'},'Distinctions'),
-      h('p',{class:'small muted',style:'margin:-2px 0 8px'},'Décernées à la fin de chaque ligue. En couleur : obtenues (× le nombre de fois). « En tête » : tu la mènes dans une ligue en cours.'),
-      h('div',{class:'dist-grid'},DIST.map(D=>distBadge(D,got[D.id],lead[D.id],why[D.id].join('\n'))))].filter(Boolean))
+      h('p',{class:'small muted',style:'margin:14px 0 4px'},'Décernés à la fin de chaque ligue. En couleur : obtenus. Touche une icône pour savoir à quoi elle correspond.'),
+      distSection('Trophées','gagnés grâce à tes joueurs',DIST.filter(D=>D.kind==='j'),got,why),
+      distSection('Badges','gagnés par toi, le manager',DIST.filter(D=>D.kind==='m'),got,why)].filter(Boolean))
   }).catch(()=>box.replaceChildren(h('p',{class:'small muted'},'Palmarès indisponible pour le moment.')));
   return box}
 
@@ -1951,9 +1972,9 @@ function palmaresBlock(){const box=h('div',{class:'pal'},h('p',{class:'small mut
 function distRules(){const row=D=>h('div',{class:'dr-row'},h('span',{class:'dist-art',innerHTML:D.svg}),h('span',{},h('strong',{},D.n),D.full?h('em',{class:'small muted'},' · '+D.full):null,h('span',{class:'small',style:'display:block'},D.d)));
   return[h('h2',{},'Distinctions'),
     h('p',{},'À la fin de chaque ligue, des distinctions récompensent les meilleurs. Elles s\x27affichent dans « Mon profil » : en couleur avec le nombre de fois où tu les as obtenues, en noir et blanc tant que tu ne les as pas débloquées. En cas d\x27égalité, tous les ex aequo la reçoivent.'),
-    h('h3',{},'Joueurs'),h('p',{class:'small muted'},'Un trophée de joueur revient au manager pour qui le joueur a réalisé ces performances (seuls les joueurs qui ont compté dans un match sont pris en compte).'),
+    h('h3',{},'Trophées (joueurs)'),h('p',{class:'small muted'},'Un trophée de joueur revient au manager pour qui le joueur a réalisé ces performances (seuls les joueurs qui ont compté dans un match sont pris en compte).'),
     h('div',{class:'dr-list'},DIST.filter(D=>D.kind==='j').map(row)),
-    h('h3',{},'Managers'),h('div',{class:'dr-list'},DIST.filter(D=>D.kind==='m').map(row))]}
+    h('h3',{},'Badges (managers)'),h('p',{class:'small muted'},'Un badge récompense ta façon de gérer ton équipe.'),h('div',{class:'dr-list'},DIST.filter(D=>D.kind==='m').map(row))]}
 /* « Mon profil » = le profil Parquet (pseudo + photo), le même dans toutes les ligues ; stocké dans profiles/<uid> (Firebase) ou dans ce navigateur (démo).
    À l'enregistrement, il est recopié sur l'équipe de la ligue ouverte pour que les autres le voient. */
 const myProf=()=>S.prof||{};
