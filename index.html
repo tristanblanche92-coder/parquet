@@ -1456,6 +1456,9 @@ dialog .sty-grid button.sty:hover{transform:translateY(-2px)}dialog .sty-grid bu
 .lob-prefa{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;border:1.5px solid var(--accline);background:linear-gradient(135deg,var(--acc2),var(--card) 70%)}.lob-prefa:hover{border-color:var(--acc)}
 .lp-ico{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:12px;background:var(--acc);font-size:22px}.lp-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.lp-t strong{font:700 17px "Space Grotesk",sans-serif}.lp-t small{color:var(--mut)}.lp-go{font-weight:800;color:var(--acc);font-size:20px}
 .pf-act{display:flex;gap:2px;align-items:center;flex-wrap:wrap}.pf-rec{border:1.5px solid var(--acc);background:linear-gradient(135deg,var(--acc2),var(--card) 75%)}
+
+/* ================= Profils au toucher ================= */
+.u-tap{cursor:pointer;border-radius:6px;transition:background .15s}.u-tap:hover{text-decoration:underline;text-decoration-color:var(--accline);text-underline-offset:3px}.u-tap:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -2047,7 +2050,7 @@ function openMatchup(j,a,b){document.querySelector('dialog.sheet')?.remove();con
   const A=result(j,a),B=result(j,b),scoreTxt=(B?B.total:'–')+' – '+(A?A.total:'–');
   const tag={live:'Journée en cours',done:'Résultat',pending:'En attente des stats',upcoming:'À venir'}[s];
   const side=(k,R,right)=>{const js=teamJersey(k,54),ph=teamPhoto(k);
-    return h('div',{class:'mu-team'+(right?' r':'')},js||h('span',{class:'pod-av'},initials(tname(k))),h('div',{class:'mu-tn'},h('span',{class:'mu-where'},right?'Domicile':'Extérieur'),h('strong',{},tname(k)),
+    return h('div',{class:'mu-team'+(right?' r':'')},js||h('span',{class:'pod-av'},initials(tname(k))),h('div',{class:'mu-tn'},h('span',{class:'mu-where'},right?'Domicile':'Extérieur'),userTap(h('strong',{},tname(k)),k),
       userTap(h('span',{class:'mu-mgr'},h('span',{class:'bmav'},ph?h('img',{src:ph,alt:''}):initials(mgr(k))),mgr(k)),k)))};
   /* Un joueur sur le terrain : avatar, nom, match qui compte, points s'il y a un résultat */
   const chips=[],missing=[];const mvp=A&&B?mvpOf(j,a):null;
@@ -2083,8 +2086,8 @@ function venueIcon(){const s=h('span',{class:'vico','aria-hidden':'true'});s.inn
 /* Carte de confrontation : a = domicile (toujours à droite), b = extérieur (à gauche) ; sous le nom d'équipe, la photo et le pseudo du manager */
 function board(j,a,b){const A=result(j,a),B=result(j,b);const win=A&&B?(A.total>B.total?a:B.total>A.total?b:null):null;
   const side=(k,R,right)=>{const js=teamJersey(k,34),ph=teamPhoto(k),won=k===win;
-    return h('div',{class:'bside'+(right?' r':'')+(won?' won':'')},won?h('span',{class:'bwin'},h('span',{class:'bwin-t'},'Victoire')):null,h('span',{class:'bwhere'},right?'Domicile':'Extérieur'),js?h('div',{class:'bj'},js):null,h('div',{class:'who'},tname(k)),
-      h('div',{class:'bmgr'},h('span',{class:'bmav'},ph?h('img',{src:ph,alt:''}):initials(mgr(k))),h('span',{},mgr(k))),
+    return h('div',{class:'bside'+(right?' r':'')+(won?' won':'')},won?h('span',{class:'bwin'},h('span',{class:'bwin-t'},'Victoire')):null,h('span',{class:'bwhere'},right?'Domicile':'Extérieur'),js?h('div',{class:'bj'},js):null,userTap(h('div',{class:'who'},tname(k)),k),
+      userTap(h('div',{class:'bmgr'},h('span',{class:'bmav'},ph?h('img',{src:ph,alt:''}):initials(mgr(k))),h('span',{},mgr(k))),k),
       R?.bonus?h('div',{class:'sub bbon'},bonusIcon(R.bonus,24),BN(R.bonus)):null)};
   const s=A&&B?'done':jStatus(j),wd=windowDates(j);
   const pill=s==='done'?h('span',{class:'pill'},'Résultat'):s==='live'?h('span',{class:'pill live-pill'},h('span',{class:'live-dot','aria-hidden':'true'}),'Journée en cours'):s==='pending'?h('span',{class:'sub'},'En attente des stats'):h('span',{class:'sub'},'Commence '+(wd[0]?dLabel(wd[0]):'bientôt'));
@@ -2187,7 +2190,7 @@ function vRecap(){const me=myTeam(),j=cur(),m=sched(j).find(x=>x.includes(me));c
     S.cfg.deadline?h('p',{class:'small muted'},'Heure limite des compos : '+new Date(S.cfg.deadline).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):null,
     h('div',{class:'grid2'},h('div',{class:'card'},h('div',{class:'muted'},'Budget restant'),h('div',{class:'num',style:'font-size:24px;font-weight:700'},(BUDGET-payroll(me))+' M$')),
       h('div',{class:'card'},h('div',{class:'muted'},'Bonus restants'),h('div',{class:'num',style:'font-size:24px;font-weight:700'},(bonusN()-usedBonus(cd,-1))+' / '+bonusN()))),
-    h('h2',{},'Classement'),h('div',{class:'card'},st.slice(0,6).map((t,i)=>h('div',{class:'row',style:'padding:3px 0;'+(t.k===me?'color:var(--acc);font-weight:700':'')},h('span',{},(i+1)+'. '+tname(t.k)),h('span',{},t.v+' V – '+t.d+' D')))))}
+    h('h2',{},'Classement'),h('div',{class:'card'},st.slice(0,6).map((t,i)=>h('div',{class:'row',style:'padding:3px 0;'+(t.k===me?'color:var(--acc);font-weight:700':'')},userTap(h('span',{},(i+1)+'. '+tname(t.k)),t.k),h('span',{},t.v+' V – '+t.d+' D')))))}
 
 /* ---------- Fiche joueur ---------- */
 /* Silhouettes par poste : arrière = crossover, ailier = tir, pivot = dunk */
@@ -2285,7 +2288,7 @@ function bidHistory(me){const sel=h('select',{'aria-label':'Équipe'},h('option'
       const vis=rows.filter(o=>!S.histTeam||o.k===S.histTeam).sort((x,y)=>pname(x.p).localeCompare(pname(y.p))||y.a-x.a);if(!vis.length)continue;shown++;
       list.append(h('h3',{},'Tour '+r.n+' · '+(r.open?'free agency':'agents libres')+(r.at?' · '+new Date(r.at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'')),
         h('div',{class:'scroll'},h('table',{class:'hist'},h('thead',{},h('tr',{},['Joueur','Équipe','Offre','Résultat'].map(x=>h('th',{scope:'col'},x)))),
-          h('tbody',{},vis.map(o=>h('tr',{class:o.k===me?'me':null},h('td',{},pname(o.p)),h('td',{},tname(o.k)),h('td',{class:'num'},o.a+' M$'),
+          h('tbody',{},vis.map(o=>h('tr',{class:o.k===me?'me':null},h('td',{},pname(o.p)),userTap(h('td',{},tname(o.k)),o.k),h('td',{class:'num'},o.a+' M$'),
             h('td',{class:o.ok?'good':'muted'},o.ok?'Gagné':'Perdu'+(o.why?' : '+o.why:'')+(o.by&&o.by!==o.k?' ('+tname(o.by)+')':''))))))))}
     if(!shown)list.append(h('p',{class:'small muted'},'Aucune offre pour cette équipe.'))};
   sel.addEventListener('change',draw);draw();
@@ -2296,7 +2299,7 @@ function bidHistory(me){const sel=h('select',{'aria-label':'Équipe'},h('option'
 function bidsBoard(me,open){const T=teams();const st=k=>open&&faDone(k)?['Free agency terminée','muted']:bidsOk(k)?['✓ Offres validées','good']:['Pas encore validé','muted'];
   const nOk=T.filter(t=>bidsOk(t.k)).length;
   return h('details',{class:'card',open:true},h('summary',{style:'cursor:pointer;font-weight:600'},'Qui a validé ? '+nOk+' / '+T.length),
-    h('div',{style:'margin-top:6px'},T.map(t=>{const[l,c]=st(t.k);return h('div',{class:'row small',style:'padding:3px 0'},h('span',{},tname(t.k)+(t.k===me?' (toi)':'')),h('span',{class:c},l))})),
+    h('div',{style:'margin-top:6px'},T.map(t=>{const[l,c]=st(t.k);return h('div',{class:'row small',style:'padding:3px 0'},userTap(h('span',{},tname(t.k)+(t.k===me?' (toi)':'')),t.k),h('span',{class:c},l))})),
     h('p',{class:'small muted',style:'margin:6px 0 0'},'Les montants restent secrets jusqu\'au tour.'+(S.cfg?.open?' Le premier tour se joue à la clôture des inscriptions, dès que tout le monde a validé ses offres.':open?' Le tour se joue automatiquement dès que tout le monde a validé ses offres ou terminé sa free agency.':'')))}
 function pinfo(p){const il=injLabel(p);
   return h('div',{},h('div',{class:'small muted'},[p.nba,posLabel(p)].filter(Boolean).join(' · ')),
@@ -2431,7 +2434,7 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
     return h('button',{type:'button',class:'th-opp',onclick:()=>openMatchup(j,m[0],m[1]),'aria-label':'Prochain adversaire : '+tname(o)+', voir le match'},
       h('span',{class:'th-opp-l'},'Prochain adversaire',h('em',{},home?'à domicile':'à l\x27extérieur')),
       h('span',{class:'th-opp-m'},js||h('span',{class:'pod-av'},initials(tname(o))),
-        h('span',{class:'th-opp-n'},h('strong',{},tname(o)),h('span',{class:'th-opp-mgr'},h('span',{class:'bmav'},ph?h('img',{src:ph,alt:''}):initials(mgr(o))),mgr(o))),
+        userTap(h('span',{class:'th-opp-n'},h('strong',{},tname(o)),h('span',{class:'th-opp-mgr'},h('span',{class:'bmav'},ph?h('img',{src:ph,alt:''}):initials(mgr(o))),mgr(o))),o),
         h('span',{class:'th-opp-k'},
           h('span',{},h('small',{},'Classement'),h('b',{class:'num'},row?ordFr(i+1):'–')),
           h('span',{},h('small',{},'Bilan'),h('b',{class:'num'},row?row.v+'-'+row.d:'–')),
@@ -2594,7 +2597,7 @@ function vTrades(){const me=myTeam();
   const all=S.trades.flatMap(t=>(t.list||[]).map(x=>({...x,doc:t.id,from:t.team})));
   const mine=all.filter(x=>x.from===me),forMe=all.filter(x=>x.to===me);
   const pRow=id=>{const p=pl(id);return h('div',{class:'tr-pl'},p?avatar(p):h('span',{class:'av'}),h('span',{class:'tr-pl-n'},h('strong',{},pname(id)),h('small',{},p?posLabel(p):'')),h('span',{class:'num tr-sal'},(p?.salary??0)+' M$'))};
-  const side=(k,ids,tot)=>h('div',{class:'tr-side'},h('div',{class:'tr-team'},teamAv(k,'pod-av sm'),h('span',{},h('strong',{},tname(k),inLux(k)?luxTag():null),h('small',{},'donne · '+tot+' M$'))),...(ids.length?ids.map(pRow):[h('p',{class:'small muted tr-none'},'Aucun joueur')]));
+  const side=(k,ids,tot)=>h('div',{class:'tr-side'},userTap(h('div',{class:'tr-team'},teamAv(k,'pod-av sm'),h('span',{},h('strong',{},tname(k),inLux(k)?luxTag():null),h('small',{},'donne · '+tot+' M$'))),k),...(ids.length?ids.map(pRow):[h('p',{class:'small muted tr-none'},'Aucun joueur')]));
   const tcard=(x,foot)=>{const done=isAcked(x.id),iss=done?'':tradeIssue(x),lx=done?'':luxNote(x);return h('div',{class:'card tr-card'},h('div',{class:'tr-deal'},side(x.from,x.give,salOf(x.give)),h('span',{class:'tr-swap','aria-hidden':'true'},'⇄'),side(x.to,x.get,salOf(x.get))),
     h('div',{class:'tr-foot'},h('span',{class:'tr-badge '+(done||!iss?'ok':'ko')},done?'Échange conclu':!iss?'Échange valable':'Hors règle : '+iss),foot),lx?h('p',{class:'small tr-luxnote'},lx):null)};
   if(forMe.length)box.append(h('h2',{},'On te propose'),...forMe.map(x=>tcard(x,isAcked(x.id)?h('span',{class:'small good'},'Tu as accepté : les joueurs ont changé d\x27équipe')
@@ -2667,7 +2670,7 @@ function unusedLines(j,k,r){const used=new Set(r.lines.map(l=>l.p));const cp=S.j
   return[h('div',{class:'rc-sep'},'Non comptabilisés'),...rows.map(x=>x.el)]}
 function teamCard(j,k){const r=result(j,k);if(!r)return null;const sum=r.lines.reduce((s,l)=>s+l.s,0),adj=r.total-sum;
   return h('div',{class:'card rc'},
-    h('div',{class:'rc-head'},h('strong',{class:'rc-team'},teamJersey(k,26),tname(k),r.lux?luxTag():null,r.auto?h('span',{class:'tagx'},'compo auto'):null),h('span',{class:'rc-total num'},String(r.total))),
+    h('div',{class:'rc-head'},userTap(h('strong',{class:'rc-team'},teamJersey(k,26),tname(k),r.lux?luxTag():null,r.auto?h('span',{class:'tagx'},'compo auto'):null),k),h('span',{class:'rc-total num'},String(r.total))),
     h('div',{class:'rc-bonus'+(r.bonus?' on':'')},r.bonus?[bonusIcon(r.bonus,22),h('span',{},h('strong',{},'Bonus utilisé : '+BN(r.bonus)),h('span',{class:'small muted',style:'display:block'},BONUS_TXT[r.bonus]||''))]:[h('span',{class:'rc-nob','aria-hidden':'true'},'–'),h('span',{class:'muted'},'Aucun bonus utilisé')]),
     ...r.lines.map(l=>resLine(j,l,mvpOf(j,k))),
     adj||r.notes.length?h('div',{class:'rc-adj'},h('span',{},r.notes.join(' ')||'Ajustement'),adj?h('span',{class:'num'+(adj<0?' neg':'')},SGN(adj)):null):null,
@@ -2691,7 +2694,7 @@ function showMatchRecap(j){document.querySelector('dialog.reveal')?.remove();con
   const body=h('div',{class:'rv-body'});
   /* Le score des deux équipes monte pendant que les joueurs apparaissent */
   const scB=h('b',{class:'num'},'0'),scA=h('b',{class:'num'},'0');
-  const sideEl=(k,R,sc)=>h('div',{class:'mr-side'+(k===me?' me':'')},teamJersey(k,46)||h('span',{class:'pod-av'},initials(tname(k))),h('strong',{},tname(k)),sc);
+  const sideEl=(k,R,sc)=>h('div',{class:'mr-side'+(k===me?' me':'')},teamJersey(k,46)||h('span',{class:'pod-av'},initials(tname(k))),userTap(h('strong',{},tname(k)),k),sc);
   body.append(h('div',{class:'mr-score'},sideEl(b,B,scB),h('span',{class:'mr-vs'},'–'),sideEl(a,A,scA)));
   const col=(k,R)=>{const box=h('div',{class:'mr-col'},h('div',{class:'rv-sec'},tname(k)));
     box.append(An(h('div',{class:'mr-bonus'+(R.bonus?' on':'')},R.bonus?[bonusIcon(R.bonus,20),h('span',{},'Bonus : '+BN(R.bonus))]:h('span',{class:'muted'},'Aucun bonus utilisé')),.25));
@@ -2705,7 +2708,7 @@ function showMatchRecap(j){document.querySelector('dialog.reveal')?.remove();con
   body.append(An(h('div',{class:'mr-verdict'+(meIn&&win===me?' win':meIn&&win&&win!==me?' loss':'')},verdict),.5));
   const others=pairs.filter(p=>p!==mine);
   if(others.length){body.append(An(h('div',{class:'rv-sec'},'Les autres matchs'),.2));
-    for(const[x,y]of others){const X=result(j,x),Y=result(j,y);body.append(An(h('div',{class:'mr-other'},h('span',{class:Y.total>X.total?'w':''},tname(y)),h('b',{class:'num'},Y.total+' – '+X.total),h('span',{class:X.total>Y.total?'w':''},tname(x))),.25))}}
+    for(const[x,y]of others){const X=result(j,x),Y=result(j,y);body.append(An(h('div',{class:'mr-other'},userTap(h('span',{class:Y.total>X.total?'w':''},tname(y)),y),h('b',{class:'num'},Y.total+' – '+X.total),userTap(h('span',{class:X.total>Y.total?'w':''},tname(x)),x)),.25))}}
   const tbl=standings();const rk=tbl.findIndex(t=>t.k===me);
   body.append(An(h('div',{class:'rv-sec'},'Classement'),.2));
   body.append(An(h('div',{class:'mr-table'},...tbl.slice(0,Math.max(4,rk+1)).map((t,i)=>h('div',{class:'mr-tr'+(t.k===me?' me':'')},h('span',{class:'num'},String(i+1)),h('span',{},tname(t.k)),h('span',{class:'num small muted'},t.v+' V · '+t.d+' D')))),.3));
@@ -2733,7 +2736,7 @@ function boxTable(team,lines){const rows=lines.map(boxObj).sort((a,b)=>b.min-a.m
   return h('div',{style:'margin-top:12px'},h('div',{class:'row',style:'justify-content:flex-start;gap:8px;margin-bottom:4px'},tBadge(team,26),h('strong',{},ab(team))),
     h('div',{class:'scroll'},h('table',{class:'box'},h('thead',{},h('tr',{},['Joueur','Min','Pts','Reb','Pd','Int','Ctr','Tirs','3 pts','Pertes','Score'].map(x=>h('th',{scope:'col'},x)))),
       h('tbody',{},rows.map(r=>{const p=pl(r.id);const sc=score({...r,played:true});
-        return h('tr',{class:p?.owner?'owned':''},h('td',{},p?h('button',{type:'button',class:'link',style:'padding:0;min-height:0;text-align:left;color:inherit;font-weight:600',onclick:()=>openPlayer(p.id)},r.name):r.name,p?.owner?h('span',{class:'tagx'},tname(p.owner)):null),
+        return h('tr',{class:p?.owner?'owned':''},h('td',{},p?h('button',{type:'button',class:'link',style:'padding:0;min-height:0;text-align:left;color:inherit;font-weight:600',onclick:()=>openPlayer(p.id)},r.name):r.name,p?.owner?userTap(h('span',{class:'tagx'},tname(p.owner)),p.owner):null),
           h('td',{},r.min),h('td',{},h('b',{},r.pts)),h('td',{},r.reb),h('td',{},r.ast),h('td',{},r.stl),h('td',{},r.blk),h('td',{},r.fgm+'/'+r.fga),h('td',{},r.tp),h('td',{},r.tov),h('td',{class:'num',style:'font-weight:700;color:var(--acc)'},String(sc)))})))))}
 /* Pas de direct ESPN : claude.ai bloque les appels externes d'une page qui utilise la base de la ligue.
    Scores et feuilles de match viennent de basketball-reference via season.json, republié toutes les heures. */
@@ -2949,7 +2952,7 @@ function playersBoard(me){S.plCat=S.plCat||'pts';S.plMode=S.plMode||'avg';const 
     const rows=all.filter(a=>a.g>0).sort((x,y)=>val(y)-val(x)||y.g-x.g).slice(0,10);
     list.replaceChildren(...(rows.length?rows.map((a,i)=>{const p=pl(a.p);const v=val(a);
       return h('li',{class:a.team===me?'me':null},h('span',{class:'lb-rank num'},String(i+1)),p?avatar(p):h('span',{class:'av'}),
-        h('span',{class:'lb-name'},p?h('button',{type:'button',class:'link pl-name',onclick:()=>openPlayer(p.id)},p.name):h('strong',{},pname(a.p)),h('small',{},tname(a.team)+(a.team===me?' (toi)':'')+' · '+a.g+' match'+(a.g>1?'s':'')+' joué'+(a.g>1?'s':'')+' chez nous')),
+        h('span',{class:'lb-name'},p?h('button',{type:'button',class:'link pl-name',onclick:()=>openPlayer(p.id)},p.name):h('strong',{},pname(a.p)),userTap(h('small',{},tname(a.team)+(a.team===me?' (toi)':'')+' · '+a.g+' match'+(a.g>1?'s':'')+' joué'+(a.g>1?'s':'')+' chez nous'),a.team)),
         /* Total et moyenne toujours visibles : le chiffre en gras suit le tri choisi, l'autre est en dessous */
         h('span',{class:'lb-val pl-val'},h('b',{class:'num'},S.plMode==='avg'?fmt(Math.round(v*10)/10):String(v)),h('small',{},S.plMode==='avg'?u+' / match':u),
           h('small',{class:'pl-alt num'},S.plMode==='avg'?'total '+a[c]:'moy. '+fmt(Math.round(a[c]/a.g*10)/10)+' / match')))})
@@ -2984,7 +2987,7 @@ function vScout(){const me=myTeam(),T=teams();const order=[...(me?[me]:[]),...T.
   const card=k=>{const ro=roster(k).slice().sort((a,b)=>(key(b)??-1)-(key(a)??-1));const pay=payroll(k),os=offerStats(k),lux=pay>BUDGET;
     const avgs=ro.map(p=>ls(p,'sc')).filter(v=>v!=null),tAvg=avgs.length?avgs.reduce((s,v)=>s+v,0)/avgs.length:null;
     return h('section',{class:'sc-card card'+(k===me?' me':'')},
-      h('header',{class:'sc-h'},teamJersey(k,40),h('div',{},h('strong',{},tname(k),k===me?h('span',{class:'sc-you'},'Toi'):null),h('small',{class:'muted'},mgr(k))),lux?luxTag():null),
+      h('header',{class:'sc-h'},teamJersey(k,40),userTap(h('div',{},h('strong',{},tname(k),k===me?h('span',{class:'sc-you'},'Toi'):null),h('small',{class:'muted'},mgr(k))),k),lux?luxTag():null),
       h('div',{class:'sc-cap'},h('div',{class:'fa-cap-row'},h('span',{},'Salary cap'),h('span',{},h('b',{class:'num'},String(pay)),' / '+BUDGET+' M$')),h('div',{class:'fa-meter'+(lux?' lux':'')},h('i',{style:'width:'+Math.min(100,pay/BUDGET*100)+'%'}))),
       h('div',{class:'sc-kpis'},
         h('div',{class:'fa-kpi'},h('b',{class:'num'},ro.length+' / '+MAX_ROSTER),h('span',{},'joueurs')),
