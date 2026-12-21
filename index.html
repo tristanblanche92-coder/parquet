@@ -1496,6 +1496,26 @@ button.dist[aria-expanded=true]{border-color:var(--acc);box-shadow:0 0 0 2px col
 .di-st{font-size:12px!important;font-weight:700;color:var(--mut)}.di-st.got{color:var(--acc)}
 .di-x{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:0;background:var(--soft);color:var(--mut);cursor:pointer;font-size:13px}
 @keyframes diIn{from{opacity:0;transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.dist-info{animation:none}button.dist:hover{transform:none}}
+
+/* ================= Profil : pseudo + prénom ================= */
+.pf-hero{position:relative;margin:2px 0 14px;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.pf-band{height:92px;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,#fff 22%,var(--acc)),var(--acc) 45%,color-mix(in srgb,#000 30%,var(--acc)));position:relative}
+.pf-band::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 400 92%27%3E%3Cg fill=%27none%27 stroke=%27%23fff%27 stroke-opacity=%27.28%27 stroke-width=%272%27%3E%3Ccircle cx=%27200%27 cy=%2792%27 r=%2746%27/%3E%3Cpath d=%27M200 0v92M0 46h70M330 46h70%27/%3E%3Ccircle cx=%27200%27 cy=%2792%27 r=%2712%27/%3E%3Cpath d=%27M-20 0a90 90 0 0 1 0 92M420 0a90 90 0 0 0 0 92%27/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat}
+.pf-id{display:flex;align-items:flex-end;gap:14px;padding:0 16px 14px;margin-top:-40px;position:relative}
+.pf-ph-wrap{position:relative;flex:none}.pf-photo{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;overflow:hidden;background:var(--soft);border:4px solid var(--card);box-shadow:0 6px 18px rgba(0,0,0,.18);font:800 26px Inter,sans-serif;color:var(--acc)}.pf-photo img{width:100%;height:100%;object-fit:cover}
+.pf-cam{position:absolute;right:-2px;bottom:2px;width:30px;height:30px;border-radius:50%;border:3px solid var(--card);background:var(--acc);color:var(--accink);display:grid;place-items:center;cursor:pointer;padding:0}.pf-cam svg{width:15px;height:15px}
+.pf-txt{display:flex;flex-direction:column;gap:1px;min-width:0;padding-bottom:2px}.pf-name{font:800 22px/1.15 var(--disp,Inter),sans-serif;overflow-wrap:anywhere}.pf-first{font-size:13.5px;color:var(--mut);font-weight:600}
+.pf-club{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;font-weight:700;padding:3px 10px 3px 6px;border-radius:999px;background:var(--soft);width:max-content;max-width:100%}
+.pf-edit{border:1px solid var(--line);border-radius:16px;background:var(--card);margin:0 0 14px;overflow:hidden}.pf-edit>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}.pf-edit>summary::-webkit-details-marker{display:none}
+.pf-edit>summary>span:nth-child(2){display:flex;flex-direction:column;flex:1}.pf-edit>summary b{font-size:14px}.pf-edit>summary small{font-size:12px;color:var(--mut)}
+.pf-ico{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);flex:none}.pf-ico svg{width:18px;height:18px}
+.pf-chev{width:10px;height:10px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s;margin-right:4px}.pf-edit[open] .pf-chev{transform:rotate(-135deg)}
+.pf-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}.pf-fields label{margin:0}@media (max-width:420px){.pf-fields{grid-template-columns:1fr}}
+.pf-photo-row{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px 0}.pf-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}.pf-chip .pf-ico{width:28px;height:28px;border-radius:50%}.pf-chip.ghost{background:transparent}.pf-chip.ghost .pf-ico{background:var(--soft);color:var(--mut)}
+.pf-save{display:block;width:calc(100% - 28px);margin:14px}
+.u-first{display:block;font-size:13.5px;color:var(--mut);font-weight:600;margin-top:-2px}.u-first:empty{display:none}
+dialog.fn-ask{border:0;border-radius:24px;padding:0;max-width:380px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}dialog.fn-ask::backdrop{background:rgba(10,12,16,.6);backdrop-filter:blur(4px)}
+.fn-in{display:flex;flex-direction:column;gap:10px;padding:26px 22px 22px;text-align:left}.fn-in h2{margin:0;font-size:22px}.fn-in p{margin:0}.fn-wave{font-size:34px}.fn-in label{margin:0}.fn-err{color:#DC2626;min-height:1em}.fn-in .pri{margin-top:4px}
 </style>
 </head>
 <body>
@@ -1981,24 +2001,46 @@ const myProf=()=>S.prof||{};
 function myAvatar(){const ph=myProf().photo||S.claims[S.uid]?.photo;const nm=(myProf().name||S.claims[S.uid]?.name||'')||(S.anon?'Spectateur':'Manager');
   return h('span',{class:'who-av','aria-hidden':'true'},ph?h('img',{src:ph,alt:''}):initials(nm))}
 async function loadProfile(){try{if(S.fs&&S.uid&&!S.anon){const d=await S.fs.doc('profiles/'+S.uid).get();S.prof=d.exists?d.data():null}else if(S.demo)S.prof=JSON.parse(localStorage.getItem('parquet-profile')||'null')}catch(e){}
-  if(!S.prof&&S.claims[S.uid]&&(S.claims[S.uid].name||S.claims[S.uid].photo))S.prof={name:S.claims[S.uid].name||'',photo:S.claims[S.uid].photo||null};render()}
+  const fromFs=!!S.prof;if(!S.prof&&S.claims[S.uid]&&(S.claims[S.uid].name||S.claims[S.uid].photo))S.prof={name:S.claims[S.uid].name||'',photo:S.claims[S.uid].photo||null};render();if(fromFs||S.prof||S.fs)setTimeout(askFirstName,600)}
+const ICO_CAM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+const ICO_PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+const ICO_BIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+const ico=(svg,cls)=>h('span',{class:'pf-ico'+(cls?' '+cls:''),innerHTML:svg});
+const cleanFirst=v=>String(v||'').trim().replace(/\s+/g,' ').slice(0,24).replace(/^./,c=>c.toUpperCase());
+/* Enregistre pseudo + prénom + photo (profil commun) et les recopie sur mon équipe dans la ligue ouverte */
+async function saveMyProfile(prof){if(S.fs&&!S.demo)await S.fs.doc('profiles/'+S.uid).set(prof,{merge:true});else localStorage.setItem('parquet-profile',JSON.stringify({...(S.prof||{}),...prof}));S.prof={...(S.prof||{}),...prof};
+  const mine=S.claims[S.uid];if(mine&&!S.spect&&!S.actAs&&db){const{id:_,...rest}=mine;await db.doc('claims/'+S.uid).set({...rest,name:S.prof.name,photo:S.prof.photo||null,first:S.prof.first||''})}}
+/* Prénom obligatoire : à la prochaine visite, ceux qui n'en ont pas doivent le donner (ainsi que leur pseudo s'il manque) */
+function askFirstName(){if(S.askedFirst||!S.fb||!S.uid||S.anon||S.demo||!S.fs)return;const p=S.prof||{};if(p.first&&p.name)return;S.askedFirst=true;
+  const nm=h('input',{value:p.name||S.claims[S.uid]?.name||'',maxLength:24,placeholder:'Ex. : Svp, Le Boucher…',autocomplete:'nickname'}),fi=h('input',{value:p.first||'',maxLength:24,placeholder:'Ex. : Tristan',autocomplete:'given-name'});
+  const msg=h('p',{class:'small fn-err',role:'alert'});
+  const d=h('dialog',{class:'fn-ask','aria-label':'Complète ton profil'});
+  const ok=h('button',{type:'button',class:'pri',onclick:async()=>{const name=nm.value.trim().slice(0,24),first=cleanFirst(fi.value);
+    if(name.length<2){msg.textContent='Choisis un pseudo (2 caractères minimum).';return nm.focus()}if(first.length<2||!/\p{L}/u.test(first)){msg.textContent='Indique ton prénom.';return fi.focus()}
+    ok.disabled=true;try{await saveMyProfile({name,first,photo:p.photo||S.claims[S.uid]?.photo||null});d.close();toast('Merci '+first+' !');render()}catch(err){ok.disabled=false;msg.textContent='Enregistrement impossible, réessaie.'}}},'C\x27est parti');
+  d.append(h('div',{class:'fn-in'},h('span',{class:'fn-wave','aria-hidden':'true'},'👋'),h('h2',{},'Faisons connaissance'),
+    h('p',{class:'muted'},'Sur Parquet, ton pseudo est mis en avant. Ton prénom aide les autres managers à savoir qui se cache derrière.'),
+    h('label',{},'Pseudo',nm),h('label',{},'Prénom',fi),msg,ok));
+  d.addEventListener('cancel',ev=>ev.preventDefault());d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();setTimeout(()=>(p.name?fi:nm).focus(),60)}
 function openProfile(){leagueSheet('Mon profil',close=>{const me=myTeam();const club=me&&!S.spect&&!S.actAs?clubOf(me):null;
   if(S.anon)return h('div',{class:'club-form'},h('div',{class:'prof-head'},myAvatar(),h('div',{},h('strong',{},'Spectateur'),h('span',{class:'small muted',style:'display:block'},'Lecture seule'))),
     h('p',{class:'small muted'},'Connecte-toi pour créer ton profil Parquet, avoir ton équipe et rejoindre des ligues.'),h('button',{type:'button',class:'pri',onclick:fbLogout},'Se connecter'));
-  const p=myProf();let photo=p.photo||null;const nm=h('input',{value:p.name||'',maxLength:24,placeholder:'Ton pseudo','aria-label':'Ton pseudo Parquet'});
-  const pv=h('span',{class:'who-av prof-av'});const drawPv=()=>pv.replaceChildren(photo?h('img',{src:photo,alt:''}):initials(nm.value||'Manager'));drawPv();nm.addEventListener('input',drawPv);
-  const file=h('input',{type:'file',accept:'image/*',style:'display:none'});file.addEventListener('change',async()=>{const f0=file.files?.[0];if(!f0)return;try{const r=await resizePhoto(f0);if(r){photo=r;drawPv()}}catch(e){toast('Image illisible, essaie un JPG ou un PNG')}file.value=''});
-  const doSave=async btn=>{const name=nm.value.trim().slice(0,24);if(name.length<2)return toast('Choisis un pseudo (2 caractères minimum)');btn.disabled=true;const prof={name,photo:photo||null};
-    try{if(S.fs&&!S.demo)await S.fs.doc('profiles/'+S.uid).set(prof);else localStorage.setItem('parquet-profile',JSON.stringify(prof));S.prof=prof;
-      const mine=S.claims[S.uid];if(mine&&!S.spect&&!S.actAs&&db){const{id:_,...rest}=mine;await db.doc('claims/'+S.uid).set({...rest,name,photo:photo||null})}
-      toast('Profil enregistré');close();render()}catch(e){btn.disabled=false;toast(e?.code==='permission-denied'?'Enregistrement refusé : réessaie plus tard.':'Échec de l\'enregistrement, réessaie.')}};
-  return h('div',{class:'club-form'},
-    h('div',{class:'prof-head'},pv,h('div',{},h('strong',{},p.name||'Ton profil Parquet'),h('span',{class:'small muted',style:'display:block'},'Ton pseudo et ta photo, les mêmes dans toutes tes ligues'))),
+  const p=myProf();let photo=p.photo||null;
+  const nm=h('input',{value:p.name||'',maxLength:24,placeholder:'Ton pseudo',autocomplete:'nickname'}),fi=h('input',{value:p.first||'',maxLength:24,placeholder:'Ton prénom',autocomplete:'given-name'});
+  const pv=h('span',{class:'pf-photo'});const title=h('strong',{class:'pf-name'}),sub=h('span',{class:'pf-first'});
+  const draw=()=>{pv.replaceChildren(photo?h('img',{src:photo,alt:''}):initials(nm.value||'Manager'));title.textContent=nm.value.trim()||'Ton pseudo';sub.textContent=cleanFirst(fi.value)||'Ton prénom'};draw();nm.addEventListener('input',draw);fi.addEventListener('input',draw);
+  const file=h('input',{type:'file',accept:'image/*',style:'display:none'});file.addEventListener('change',async()=>{const f0=file.files?.[0];if(!f0)return;try{const r=await resizePhoto(f0);if(r){photo=r;draw();ed.open=true}}catch(e){toast('Image illisible, essaie un JPG ou un PNG')}file.value=''});
+  const doSave=async btn=>{const name=nm.value.trim().slice(0,24),first=cleanFirst(fi.value);if(name.length<2)return toast('Choisis un pseudo (2 caractères minimum)');if(first.length<2)return toast('Indique ton prénom');btn.disabled=true;
+    try{await saveMyProfile({name,first,photo:photo||null});toast('Profil enregistré');close();render()}catch(e){btn.disabled=false;toast(e?.code==='permission-denied'?'Enregistrement refusé : réessaie plus tard.':'Échec de l\'enregistrement, réessaie.')}};
+  const ed=h('details',{class:'pf-edit',open:!p.name||!p.first},h('summary',{},ico(ICO_PEN),h('span',{},h('b',{},'Modifier mon profil'),h('small',{},'Pseudo, prénom et photo')),h('span',{class:'pf-chev','aria-hidden':'true'})),
+    h('div',{class:'pf-fields'},h('label',{},'Pseudo',nm),h('label',{},'Prénom',fi)),
+    h('div',{class:'pf-photo-row'},h('button',{type:'button',class:'pf-chip',onclick:()=>file.click()},ico(ICO_CAM),photo?'Changer de photo':'Ajouter une photo'),photo?h('button',{type:'button',class:'pf-chip ghost',onclick:e=>{photo=null;draw();e.currentTarget.remove()}},ico(ICO_BIN),'Retirer'):null,file),
+    h('button',{type:'button',class:'pri pf-save',onclick:e=>doSave(e.currentTarget)},'Enregistrer'));
+  const hero=h('div',{class:'pf-hero'},h('div',{class:'pf-band','aria-hidden':'true'}),
+    h('div',{class:'pf-id'},h('div',{class:'pf-ph-wrap'},pv,h('button',{type:'button',class:'pf-cam','aria-label':'Changer ma photo',onclick:()=>file.click(),innerHTML:ICO_CAM})),
+      h('div',{class:'pf-txt'},title,sub,club?h('span',{class:'pf-club'},teamJersey(me,18)||null,club.n||tname(me)):null)));
+  return h('div',{class:'club-form pf'},hero,ed,
     palmaresBlock(),
-    h('details',{class:'prof-edit',open:!p.name},h('summary',{},'Modifier mon pseudo et ma photo'),
-    h('label',{},'Pseudo',nm),
-    h('div',{class:'row',style:'justify-content:flex-start;gap:8px'},h('button',{type:'button',class:'sec',onclick:()=>file.click()},photo?'Changer de photo':'Choisir une photo'),h('button',{type:'button',class:'link',onclick:()=>{photo=null;drawPv()}},'Retirer'),file),
-    h('button',{type:'button',class:'pri',onclick:e=>doSave(e.currentTarget)},'Enregistrer')),
     S.cfg?h('div',{class:'lbl',style:'margin-top:14px'},'Mon équipe dans « '+(S.league?.name||'Parquet')+' »'):null,
     !S.cfg?null:S.spect?h('p',{class:'small muted',style:'margin:0'},'Tu regardes cette ligue en assistant vidéo : tu n\'y as pas d\'équipe.')
       :club?h('div',{class:'lc-team'},teamJersey(me,22)||null,h('b',{},club.n||tname(me)),h('button',{type:'button',class:'link',onclick:()=>{close();setTimeout(()=>{go('detail');const c=document.getElementById('club');if(c){c.open=true;c.scrollIntoView({behavior:'smooth'})}},250)}},'Modifier mon équipe'))
@@ -3445,7 +3487,7 @@ function userTap(el,k){if(!k)return el;el.classList.add('u-tap');el.setAttribute
 function openUser(k){const me=myTeam();if(k===me&&!S.spect){openProfile();return}document.querySelector('dialog.sheet')?.close();
   leagueSheet('Profil',close=>{const ph=teamPhoto(k),st=standings(),i=st.findIndex(t=>t.k===k),row=st[i],js=teamJersey(k,46);
     const hero=h('div',{class:'u-hero'},h('span',{class:'u-photo'},ph?h('img',{src:ph,alt:'Photo de '+mgr(k)}):initials(mgr(k))),
-      h('strong',{class:'u-name'},mgr(k)),tname(k)===mgr(k)&&!js?null:h('span',{class:'u-team'},js?h('span',{class:'u-js'},js):null,h('span',{},tname(k)+(clubOf(k)?' · '+abbrOf(k):''),stadeOf(k)?h('small',{},stadeOf(k)):null)));
+      h('strong',{class:'u-name'},mgr(k)),(()=>{const c=claimOf(k),el=h('span',{class:'u-first'},c?.first||'');if(c?.id&&S.fs&&!c.first)S.fs.doc('profiles/'+c.id).get().then(d=>{const f=d.exists&&d.data().first;if(f)el.textContent=f}).catch(()=>{});return el})(),tname(k)===mgr(k)&&!js?null:h('span',{class:'u-team'},js?h('span',{class:'u-js'},js):null,h('span',{},tname(k)+(clubOf(k)?' · '+abbrOf(k):''),stadeOf(k)?h('small',{},stadeOf(k)):null)));
     const kpi=h('div',{class:'u-kpis'},...[[[row&&row.j?ordFr(i+1):'–',mvBadge(k)],'Classement'],[row?row.v+' – '+row.d:'–','Bilan'],[row&&row.j?String(Math.round(row.pf/row.j)):'–','Pts / journée']].map(([v,l])=>h('div',{},h('b',{class:'num'},...[].concat(v)),h('small',{},l))));
     const fp=formPills(k,5);
     const body=h('div',{class:'u-prof'},hero,kpi,fp?h('div',{class:'u-form'},h('small',{},'Forme'),fp):null);
