@@ -1459,6 +1459,17 @@ dialog .sty-grid button.sty:hover{transform:translateY(-2px)}dialog .sty-grid bu
 
 /* ================= Profils au toucher ================= */
 .u-tap{cursor:pointer;border-radius:6px;transition:background .15s}.u-tap:hover{text-decoration:underline;text-decoration-color:var(--accline);text-underline-offset:3px}.u-tap:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ================= Indications vertes / rouges ================= */
+.mv{display:inline-flex;align-items:center;margin-left:4px;padding:1px 5px;border-radius:999px;font:800 10px/1.4 Inter,sans-serif;letter-spacing:0;vertical-align:middle;font-variant-numeric:tabular-nums}
+.mv.up{color:#15803D;background:rgba(22,163,74,.14)}.mv.dn{color:#DC2626;background:rgba(220,38,38,.13)}.mv.eq{color:var(--mut);background:var(--soft)}
+:root[data-theme=dark] .mv.up{color:#4ADE80}:root[data-theme=dark] .mv.dn{color:#F87171}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mv.up{color:#4ADE80}:root:not([data-theme=light]) .mv.dn{color:#F87171}}
+.lb-rank{display:flex;flex-direction:column;align-items:center;gap:2px;width:34px}.lb-rank .mv{margin:0}
+.gd-up{color:#16A34A!important;font-weight:700}.gd-dn{color:#DC2626!important;font-weight:700}
+.fm-row{display:flex;align-items:center;gap:3px;flex-wrap:wrap;margin-top:3px}.fm-row .fm{width:18px;height:18px;font-size:10px}
+.streak{margin-left:4px;padding:2px 7px;border-radius:999px;font:700 11px/1.3 Inter,sans-serif}.streak.up{color:#15803D;background:rgba(22,163,74,.14)}.streak.dn{color:#DC2626;background:rgba(220,38,38,.12)}
+.u-form{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}.u-form small{font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-size:11px}
+.lb-list li.me .mv.up{animation:mvPop 1.6s ease-out 1}@keyframes mvPop{0%{transform:scale(.6)}40%{transform:scale(1.25)}100%{transform:scale(1)}}@media (prefers-reduced-motion:reduce){.lb-list li.me .mv.up{animation:none}}
 </style>
 </head>
 <body>
@@ -1750,8 +1761,15 @@ const myCompoDoc=()=>S.actAs?S.compos.find(c=>c.id==='demo-'+S.actAs):S.compo;
 const myBidDoc=()=>S.actAs?S.bids.find(b=>b.id==='demo-'+S.actAs):S.bid;
 function usedBonus(doc,exceptJ){return Object.entries(doc?.j||{}).filter(([k,v])=>v.bonus&&n(k)!==exceptJ).length}
 function result(j,k){return S.jr[j]?.res?.[k]||null}
-function standings(){const t={};for(const x of teams())t[x.k]={k:x.k,v:0,d:0,pf:0,pa:0,j:0};
-  for(let j=1;j<=NB_J;j++)for(const[a,b]of sched(j)){const A=result(j,a),B=result(j,b);if(!A||!B||!t[a]||!t[b])continue;
+/* Indications vertes / rouges : places gagnées ou perdues depuis la dernière journée, forme (5 derniers), série en cours */
+function lastPlayedJ(){let L=0;for(let j=1;j<=NB_J;j++)if(sched(j).some(([a,b])=>a&&b&&result(j,a)&&result(j,b)))L=j;return L}
+function rankMove(k){const L=lastPlayedJ();if(L<2)return null;const now=standings(L).findIndex(t=>t.k===k),before=standings(L-1).findIndex(t=>t.k===k);if(now<0||before<0)return null;return before-now}
+function mvBadge(k){const m=rankMove(k);if(m==null)return null;return h('span',{class:'mv '+(m>0?'up':m<0?'dn':'eq'),title:m>0?'Gagne '+m+' place'+(m>1?'s':'')+' depuis la dernière journée':m<0?'Perd '+(-m)+' place'+(m<-1?'s':'')+' depuis la dernière journée':'Même place qu\x27à la journée précédente'},m>0?'▲'+m:m<0?'▼'+(-m):'=')}
+function formOf(k){const out=[];for(let j=1;j<=NB_J;j++){const p=sched(j).find(x=>x.includes(k));if(!p||!p[0]||!p[1])continue;const o=p[0]===k?p[1]:p[0],A=result(j,k),B=result(j,o);if(!A||!B)continue;out.push(A.total>B.total?'V':A.total<B.total?'D':'N')}return out}
+function formPills(k,nb){const f=formOf(k).slice(-(nb||5));if(!f.length)return null;let st=1;const all=formOf(k);for(let i=all.length-2;i>=0&&all[i]===all[all.length-1];i--)st++;const last=all[all.length-1];
+  return h('span',{class:'fm-row'},...f.map(w=>h('i',{class:'fm '+w,title:w==='V'?'Victoire':w==='D'?'Défaite':'Nul'},w)),st>=2&&last!=='N'?h('span',{class:'streak '+(last==='V'?'up':'dn')},last==='V'?'🔥 '+st+' victoires de suite':st+' défaites de suite'):null)}
+function standings(upTo){const t={};for(const x of teams())t[x.k]={k:x.k,v:0,d:0,pf:0,pa:0,j:0};
+  for(let j=1;j<=Math.min(NB_J,upTo??NB_J);j++)for(const[a,b]of sched(j)){const A=result(j,a),B=result(j,b);if(!A||!B||!t[a]||!t[b])continue;
     t[a].pf+=A.total;t[a].pa+=B.total;t[b].pf+=B.total;t[b].pa+=A.total;t[a].j++;t[b].j++;
     if(A.total>B.total){t[a].v++;t[b].d++}else if(B.total>A.total){t[b].v++;t[a].d++}}
   return Object.values(t).sort((x,y)=>y.v-x.v||(y.pf-y.pa)-(x.pf-x.pa))}
@@ -2152,7 +2170,7 @@ function vMesResultats(){const box=h('section',{class:'mes-matchs'},h('h2',{},'M
       if(!cfg||!me)return h('div',{class:'card mr-card'},head,h('p',{class:'small muted'},!cfg?'La ligue n\'est pas encore lancée.':'Tu n\'as pas encore d\'équipe dans cette ligue.'));
       const here=L.id===S.lid||!S.fb;const nb=nbJFor(here?S.cfg:cfg);const j=Math.min(nb,Math.max(1,+cfg.journee||1));const rk=rankIn(here?S.cfg:cfg,jr,nb,me);
       const kpis=h('div',{class:'mr-kpis'},h('span',{class:'mr-kpi mr-kj'},h('small',{},'Journée'),h('b',{class:'num'},j+'/'+nb),h('i',{class:'mr-prog',style:'--p:'+(j/nb).toFixed(3),'aria-hidden':'true'})),
-        h('span',{class:'mr-kpi mr-kr'+(rk.rank&&rk.rank<=3?' top r'+rk.rank:'')},h('small',{},'Classement'),h('b',{class:'num'},rk.rank?ordFr(rk.rank):'–',h('span',{class:'muted'},' / '+rk.n)),rk.row?h('span',{class:'small muted'},rk.row.v+' V · '+rk.row.d+' D'):null));
+        h('span',{class:'mr-kpi mr-kr'+(rk.rank&&rk.rank<=3?' top r'+rk.rank:'')},h('small',{},'Classement'),h('b',{class:'num'},rk.rank?ordFr(rk.rank):'–',h('span',{class:'muted'},' / '+rk.n),here?mvBadge(me):null),rk.row?h('span',{class:'small muted'},rk.row.v+' V · '+rk.row.d+' D'):null));
       const pair=fixturesFor(j,cfg).map(([a,b])=>[cfg.teams[a]?.k,cfg.teams[b]?.k]).find(p=>p.includes(me));
       let row;
       if(!pair||!pair[0]||!pair[1])row=h('div',{class:'mr-row'},h('span',{class:'mr-j'},'J'+j),h('span',{class:'muted'},'Repos cette journée'));
@@ -2930,12 +2948,12 @@ addEventListener('pointerdown',e=>{if(!fxOK())return;const b=e.target.closest?.(
   if(getComputedStyle(b).position==='static')b.style.position='relative';b.classList.add('rp-host');b.append(w);setTimeout(()=>w.remove(),650)},{passive:true});
 /* Classement : adapté du composant « Leaderboard Card » (21st.dev, trophyso) — podium des 3 premiers puis liste complète, équipe du joueur mise en avant */
 function vClassement(){const me=myTeam();const st=standings();const played=Math.max(0,...st.map(t=>t.j));const diff=t=>(t.pf-t.pa>0?'+':'')+(t.pf-t.pa);
-  const pod=[st[1],st[0],st[2]].map((t,i)=>t?userTap(h('div',{class:'pod pod-'+[2,1,3][i]+(t.k===me?' me':'')},teamAv(t.k),h('strong',{class:'pod-name'},tname(t.k)),h('span',{class:'pod-val num'},t.v+' V'),h('div',{class:'pod-step num'},String([2,1,3][i]))),t.k):h('div'));
+  const pod=[st[1],st[0],st[2]].map((t,i)=>t?userTap(h('div',{class:'pod pod-'+[2,1,3][i]+(t.k===me?' me':'')},teamAv(t.k),h('strong',{class:'pod-name'},tname(t.k)),h('span',{class:'pod-val num'},t.v+' V',mvBadge(t.k)),h('div',{class:'pod-step num'},String([2,1,3][i]))),t.k):h('div'));
   return h('div',{},h('h1',{},'Classement'),h('div',{class:'cl-grid'},h('div',{},
     h('div',{class:'card lb'},h('div',{class:'lb-head'},h('div',{},h('h3',{style:'margin:0;font-size:20px'},'Saison régulière'),h('p',{class:'muted',style:'margin:2px 0 0'},played?played+' journée'+(played>1?'s':'')+' jouée'+(played>1?'s':'')+' sur '+NB_J:'Aucune journée jouée'))),
       h('div',{class:'podium'},pod),
-      h('ol',{class:'lb-list'},st.map((t,i)=>userTap(h('li',{class:t.k===me?'me':null},h('span',{class:'lb-rank num'},String(i+1)),teamAv(t.k,'pod-av sm'),
-        h('span',{class:'lb-name'},h('strong',{},tname(t.k)+(t.k===me?' (toi)':''),inLux(t.k)?luxTag():null),clubOf(t.k)?h('small',{},abbrOf(t.k)+' · '+mgr(t.k)+' · '+stadeOf(t.k)):null,h('small',{},t.j+' J · '+t.v+' V – '+t.d+' D · '+t.pf+' pour, '+t.pa+' contre'),t.j?h('small',{class:'lb-avg'},'Moyenne par match : '+fmt(Math.round(t.pf/t.j*10)/10)+' pour, '+fmt(Math.round(t.pa/t.j*10)/10)+' contre'):null),h('span',{class:'lb-val'},h('b',{class:'num'},t.v+' V'),h('small',{},diff(t)))),t.k)))),
+      h('ol',{class:'lb-list'},st.map((t,i)=>userTap(h('li',{class:t.k===me?'me':null},h('span',{class:'lb-rank num'},String(i+1),mvBadge(t.k)),teamAv(t.k,'pod-av sm'),
+        h('span',{class:'lb-name'},h('strong',{},tname(t.k)+(t.k===me?' (toi)':''),inLux(t.k)?luxTag():null),clubOf(t.k)?h('small',{},abbrOf(t.k)+' · '+mgr(t.k)+' · '+stadeOf(t.k)):null,h('small',{},t.j+' J · '+t.v+' V – '+t.d+' D · '+t.pf+' pour, '+t.pa+' contre'),formPills(t.k),t.j?h('small',{class:'lb-avg'},'Moyenne par match : '+fmt(Math.round(t.pf/t.j*10)/10)+' pour, '+fmt(Math.round(t.pa/t.j*10)/10)+' contre'):null),h('span',{class:'lb-val'},h('b',{class:'num'},t.v+' V'),h('small',{class:t.pf-t.pa>0?'gd-up':t.pf-t.pa<0?'gd-dn':''},diff(t)))),t.k)))),
     h('p',{class:'small muted'},'Au nombre de victoires, puis à la différence de points.')),
     h('div',{},playersBoard(me))))}
 /* Classement des joueurs de la ligue : uniquement les matchs qui ont compté chez nous (le joueur a marqué pour son équipe une journée :
@@ -3387,8 +3405,9 @@ function openUser(k){const me=myTeam();if(k===me&&!S.spect){openProfile();return
   leagueSheet('Profil',close=>{const ph=teamPhoto(k),st=standings(),i=st.findIndex(t=>t.k===k),row=st[i],js=teamJersey(k,46);
     const hero=h('div',{class:'u-hero'},h('span',{class:'u-photo'},ph?h('img',{src:ph,alt:'Photo de '+mgr(k)}):initials(mgr(k))),
       h('strong',{class:'u-name'},mgr(k)),tname(k)===mgr(k)&&!js?null:h('span',{class:'u-team'},js?h('span',{class:'u-js'},js):null,h('span',{},tname(k)+(clubOf(k)?' · '+abbrOf(k):''),stadeOf(k)?h('small',{},stadeOf(k)):null)));
-    const kpi=h('div',{class:'u-kpis'},...[[row&&row.j?ordFr(i+1):'–','Classement'],[row?row.v+' – '+row.d:'–','Bilan'],[row&&row.j?String(Math.round(row.pf/row.j)):'–','Pts / journée']].map(([v,l])=>h('div',{},h('b',{class:'num'},v),h('small',{},l))));
-    const body=h('div',{class:'u-prof'},hero,kpi);
+    const kpi=h('div',{class:'u-kpis'},...[[[row&&row.j?ordFr(i+1):'–',mvBadge(k)],'Classement'],[row?row.v+' – '+row.d:'–','Bilan'],[row&&row.j?String(Math.round(row.pf/row.j)):'–','Pts / journée']].map(([v,l])=>h('div',{},h('b',{class:'num'},...[].concat(v)),h('small',{},l))));
+    const fp=formPills(k,5);
+    const body=h('div',{class:'u-prof'},hero,kpi,fp?h('div',{class:'u-form'},h('small',{},'Forme'),fp):null);
     if(me&&!S.spect&&k!==me){const games=[];for(let j=1;j<=NB_J;j++)for(const[a,b]of sched(j))if((a===me&&b===k)||(a===k&&b===me))games.push({j,a,b});
       let w=0,l=0;const list=h('ul',{class:'u-h2h'});
       for(const g of games){const M=result(g.j,me),O=result(g.j,k);const done=M&&O;let tag='N',cls='';
