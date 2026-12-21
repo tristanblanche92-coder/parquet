@@ -1516,6 +1516,9 @@ button.dist[aria-expanded=true]{border-color:var(--acc);box-shadow:0 0 0 2px col
 .u-first{display:block;font-size:13.5px;color:var(--mut);font-weight:600;margin-top:-2px}.u-first:empty{display:none}
 dialog.fn-ask{border:0;border-radius:24px;padding:0;max-width:380px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}dialog.fn-ask::backdrop{background:rgba(10,12,16,.6);backdrop-filter:blur(4px)}
 .fn-in{display:flex;flex-direction:column;gap:10px;padding:26px 22px 22px;text-align:left}.fn-in h2{margin:0;font-size:22px}.fn-in p{margin:0}.fn-wave{font-size:34px}.fn-in label{margin:0}.fn-err{color:#DC2626;min-height:1em}.fn-in .pri{margin-top:4px}
+
+/* ================= Membres sans équipe ================= */
+.pend-mem{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px dashed var(--line)}.pend-dot{flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:#F59E0B;box-shadow:0 0 0 4px rgba(245,158,11,.18)}
 </style>
 </head>
 <body>
@@ -3613,9 +3616,16 @@ function openBanner(){const N=teams().length,fmt=S.cfg.format,st=S.cfg.start;
   return h('div',{class:'card open-ban'},h('div',{class:'ob-top'},h('span',{class:'lc-tag cur'},'Inscriptions ouvertes'),h('strong',{},N+' équipe'+(N>1?'s':'')+' · '+(fmt==='fin'?'Jusqu\x27à la fin':'Aller-retour'))),
     h('p',{class:'small',style:'margin:6px 0 0'},st?'La journée 1 commence le '+longDay(st)+'. Tes amis peuvent rejoindre la ligue jusque-là.':'Tes amis peuvent rejoindre la ligue jusqu\x27au début de la journée 1.'),
     why?h('p',{class:'small warn-t',style:'margin:6px 0 0'},why+' Sinon, le début est repoussé d\x27une semaine.'):null,
+    pendingMembers(),
     S.lid&&S.lid!=='parquet'?shareBox(S.lid,S.league?.name):null,
     S.owner&&S.lid&&S.lid!=='parquet'&&!why?h('button',{type:'button',class:'sec',style:'margin-top:10px',onclick:async e=>{if(!confirm('Tout le monde est là ? Clore les inscriptions avec '+N+' équipes ?\nPlus personne ne pourra rejoindre, et les pré-offres deviennent de vraies offres : le premier tour se joue dès que chacun a validé.'))return;e.currentTarget.disabled=true;
       try{await db.doc('league/config').update({open:false});await S.fs.doc('leagueIndex/'+S.lid).update({launched:true,size:N}).catch(()=>{});toast('Inscriptions closes : place aux enchères !')}catch(x){toast('Impossible de clore les inscriptions, réessaie.')}}},'Tout le monde est là : clore les inscriptions'):null)}
+/* Membres qui ont rejoint la ligue sans avoir encore créé leur équipe (ils ne comptent pas tant qu'elle n'a pas de nom) */
+function pendingMembers(){const tk=new Set(teams().map(t=>t.k));const uids=(S.league?.members||[]).filter(u=>!tk.has(S.claims[u]?.team));if(!uids.length)return null;
+  const nm=u=>{const c=S.claims[u],el=h('b',{},(c?.name||'').trim()||'Un nouveau membre');if(!(c?.name||'').trim()&&S.fs)S.fs.doc('profiles/'+u).get().then(d=>{const p=d.exists?d.data():null;if(p?.name)el.textContent=p.name+(p.first?' ('+p.first+')':'')}).catch(()=>{});return el};
+  return h('div',{class:'pend-mem'},h('span',{class:'pend-dot','aria-hidden':'true'}),h('p',{class:'small',style:'margin:0'},
+    uids.length+' membre'+(uids.length>1?'s ont':' a')+' rejoint la ligue sans avoir encore créé '+(uids.length>1?'leur':'son')+' équipe : ',...uids.flatMap((u,i)=>[i?', ':'',nm(u)]),
+    '. '+(uids.length>1?'Ils seront comptés':'Il sera compté')+' dès que '+(uids.length>1?'leur':'son')+' équipe aura un nom.'))}
 /* Salle d'attente d'une ligue pas encore lancée */
 /* Avant le lancement (comme MPG) : on voit déjà les joueurs et on prépare ses pré-offres, gardées dans son document d'offres secret (champ pre).
    Elles ne comptent pour rien tant que la free agency n'est pas ouverte : à l'ouverture, « Récupérer mes pré-offres » en fait de vraies offres. */
