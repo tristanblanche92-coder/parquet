@@ -1996,13 +1996,6 @@ function palmaresBlock(){const box=h('div',{class:'pal'},h('p',{class:'small mut
   }).catch(()=>box.replaceChildren(h('p',{class:'small muted'},'Palmarès indisponible pour le moment.')));
   return box}
 
-/* Règles : la liste des distinctions */
-function distRules(){const row=D=>h('div',{class:'dr-row'},h('span',{class:'dist-art',innerHTML:D.svg}),h('span',{},h('strong',{},D.n),D.full?h('em',{class:'small muted'},' · '+D.full):null,h('span',{class:'small',style:'display:block'},D.d)));
-  return[h('h2',{},'Distinctions'),
-    h('p',{},'À la fin de chaque ligue, des distinctions récompensent les meilleurs. Elles s\x27affichent dans « Mon profil » : en couleur avec le nombre de fois où tu les as obtenues, en noir et blanc tant que tu ne les as pas débloquées. En cas d\x27égalité, tous les ex aequo la reçoivent.'),
-    h('h3',{},'Trophées (joueurs)'),h('p',{class:'small muted'},'Un trophée de joueur revient au manager pour qui le joueur a réalisé ces performances (seuls les joueurs qui ont compté dans un match sont pris en compte).'),
-    h('div',{class:'dr-list'},DIST.filter(D=>D.kind==='j').map(row)),
-    h('h3',{},'Badges (managers)'),h('p',{class:'small muted'},'Un badge récompense ta façon de gérer ton équipe.'),h('div',{class:'dr-list'},DIST.filter(D=>D.kind==='m').map(row))]}
 /* « Mon profil » = le profil Parquet (pseudo + photo), le même dans toutes les ligues ; stocké dans profiles/<uid> (Firebase) ou dans ce navigateur (démo).
    À l'enregistrement, il est recopié sur l'équipe de la ligue ouverte pour que les autres le voient. */
 const myProf=()=>S.prof||{};
@@ -3190,7 +3183,6 @@ function vRules(){const T=(head,rows)=>h('div',{class:'scroll'},h('table',{},h('
     h('h2',{},'Victoire et classement'),h('ul',{},h('li',{},'Le plus gros total gagne.'),h('li',{},'Égalité : prolongation au banc, le meilleur remplaçant départage (+1).'),h('li',{},'Classement au nombre de victoires, puis à la différence de points.'),h('li',{},'Une ligue se joue de 4 à 20 managers.'),h('li',{},'Aller-retour : chacun affronte les autres deux fois. Par exemple, 4 managers jouent 6 matchs (3 × 2) et 6 managers en jouent 10.'),h('li',{},'Jusqu\x27à la fin : les matchs s\x27enchaînent jusqu\x27à la fin de la saison régulière.')));
   /* L'essentiel en un coup d'oeil : les chiffres clés du règlement, juste sous le titre */
   const KEY=[[BUDGET+' M$','de salaires max'],[MIN_ROSTER+' à '+MAX_ROSTER,'joueurs par équipe'],['5','titulaires qui marquent'],['2','matchs par semaine'],['4 à 20','managers par ligue'],['60 %','des matchs avec un bonus']];
-  root.append(...distRules());
   root.children[0].after(h('div',{class:'rl-key',role:'list','aria-label':'L\x27essentiel'},KEY.map(([v,l])=>h('div',{class:'rl-k',role:'listitem'},h('b',{class:'num'},v),h('span',{},l)))));
   return root}
 
