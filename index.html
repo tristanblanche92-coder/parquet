@@ -1524,6 +1524,9 @@ dialog.fn-ask{border:0;border-radius:24px;padding:0;max-width:380px;width:calc(1
 .mr-kr .mv{margin-left:6px;padding:2px 7px;border-radius:999px;font-size:11.5px}.mr-kr .mv.up{background:color-mix(in srgb,var(--tr-up) 16%,transparent)}.mr-kr .mv.dn{background:color-mix(in srgb,var(--tr-dn) 16%,transparent)}.mr-kr .mv.eq{opacity:1;color:var(--mut);background:color-mix(in srgb,var(--mut) 16%,transparent)}
 .mr-kr.mv-up{box-shadow:inset 3px 0 0 var(--tr-up)}.mr-kr.mv-dn{box-shadow:inset 3px 0 0 var(--tr-dn)}.mr-kr.mv-eq{box-shadow:inset 3px 0 0 color-mix(in srgb,var(--mut) 60%,transparent)}
 :root[data-style=street] .mr-kr .mv,:root[data-style=cards] .mr-kr .mv{border-radius:4px}:root[data-style=street] .mr-kr .mv.eq,:root[data-style=cards] .mr-kr .mv.eq{background:color-mix(in srgb,var(--mut) 16%,transparent);color:var(--mut);border-color:transparent;box-shadow:none}
+
+/* ================= Ligue pas encore lancée ================= */
+.nocal{display:flex;gap:14px;align-items:flex-start}.nocal-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}.nocal-ic svg{width:24px;height:24px}
 </style>
 </head>
 <body>
@@ -1797,7 +1800,8 @@ const seasonEnd=()=>{const k=Object.keys(S.sched||{}).sort();return k.length?k[k
 function syncFormat(){const fm=S.cfg?.format,N=teams().length;if(!fm||N<2){NB_J=NB_J0;return}const R=rrRounds(N).length;
   if(fm==='ar'){NB_J=2*R;return}
   NB_J=80;const end=seasonEnd();let j=1;while(j<80){const wd=windowDates(j+1);if(!wd.length||wd[0]>end)break;j++}NB_J=Math.max(R,j)}
-function fixturesFor(j,cfg){cfg=cfg||S.cfg;const fm=cfg?.format;if(!fm)return E.fixtures(j);const R=rrRounds((cfg.teams||[]).length);const c=Math.floor((j-1)/R.length);return R[(j-1)%R.length].map(([x,y])=>c%2?[y,x]:[x,y])}
+/* Ligue pas encore lancée (cfg.open) : pas de calendrier du tout, ni matchs ni dates ; il est créé au lancement, à partir de la journée 1 */
+function fixturesFor(j,cfg){cfg=cfg||S.cfg;if(cfg?.open)return[];const fm=cfg?.format;if(!fm)return E.fixtures(j);const R=rrRounds((cfg.teams||[]).length);const c=Math.floor((j-1)/R.length);return R[(j-1)%R.length].map(([x,y])=>c%2?[y,x]:[x,y])}
 const sched=j=>fixturesFor(j).map(([a,b])=>[teams()[a]?.k,teams()[b]?.k]).filter(([a,b])=>a&&b);
 const locked=()=>!!S.cfg?.deadline&&Date.now()>new Date(S.cfg.deadline).getTime();
 /* Dates des journées : cfg.start = lundi (date US) de la journée 1. Impaire = lun→mer, paire = jeu→dim */
@@ -1808,7 +1812,7 @@ function defaultStart(){const ny=new Date(new Date().toLocaleString('en-US',{tim
   const dow=t.getUTCDay(),j=cur();const mon=new Date(t);mon.setUTCDate(t.getUTCDate()-((dow+6)%7));if(j%2&&(dow===0||dow>=4))mon.setUTCDate(mon.getUTCDate()+7);
   mon.setUTCDate(mon.getUTCDate()-Math.floor((j-1)/2)*7);return isoD(mon)}
 const leagueStart=()=>S.cfg?.start||defaultStart();
-function windowDates(j){const b=new Date(leagueStart()+'T00:00:00Z');if(isNaN(b))return[];const off=Math.floor((j-1)/2)*7+(j%2?0:3),len=j%2?3:4;
+function windowDates(j){if(S.cfg?.open)return[];const b=new Date(leagueStart()+'T00:00:00Z');if(isNaN(b))return[];const off=Math.floor((j-1)/2)*7+(j%2?0:3),len=j%2?3:4;
   return Array.from({length:len},(_,i)=>{const d=new Date(b);d.setUTCDate(b.getUTCDate()+off+i);return isoD(d)})}
 const dLabel=s=>new Date(s+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
 const myCompoDoc=()=>S.actAs?S.compos.find(c=>c.id==='demo-'+S.actAs):S.compo;
@@ -1945,10 +1949,10 @@ function leagueSummary(L,uid){
 async function loadPalmares(){const uid=S.uid;if(!uid)return[];const ls=[...(S.myLeagues||[])];if(!ls.some(l=>l.id===S.lid))ls.unshift({...S.league,id:S.lid});if(!ls.some(l=>l.id==='parquet'))ls.push({id:'parquet',name:'Parquet'});
   const out=[];
   for(const L of ls){try{
-    if(L.id===S.lid&&S.cfg){const mine=S.claims[uid];if(!mine?.team)continue;out.push(leagueSummary({lid:L.id,name:S.league?.name,cfg:S.cfg,myTeam:mine.team,jr:S.jr,rounds:S.rounds},uid));continue}
+    if(L.id===S.lid&&S.cfg){const mine=S.claims[uid];if(!mine?.team||S.cfg.open)continue;out.push(leagueSummary({lid:L.id,name:S.league?.name,cfg:S.cfg,myTeam:mine.team,jr:S.jr,rounds:S.rounds},uid));continue}
     if(!S.fs)continue;const base=L.id==='parquet'?'':'leagues/'+L.id+'/';
     const cl=await S.fs.doc(base+'claims/'+uid).get();const team=cl.exists?cl.data().team:null;if(!team)continue;
-    const[cf,js,ms]=await Promise.all([S.fs.doc(base+'league/config').get(),S.fs.collection(base+'journees').get(),S.fs.collection(base+'mercato').get()]);if(!cf.exists)continue;
+    const[cf,js,ms]=await Promise.all([S.fs.doc(base+'league/config').get(),S.fs.collection(base+'journees').get(),S.fs.collection(base+'mercato').get()]);if(!cf.exists||cf.data().open)continue;
     const jr={};js.docs.forEach(d=>{const m=/^j(\d+)$/.exec(d.id);if(m)jr[m[1]]=d.data()});
     out.push(leagueSummary({lid:L.id,name:L.name,cfg:cf.data(),myTeam:team,jr,rounds:ms.docs.filter(d=>/^r\d+$/.test(d.id)).map(d=>d.data())},uid))}catch(e){}}
   return out}
@@ -2051,7 +2055,7 @@ function openProfile(){leagueSheet('Mon profil',close=>{const me=myTeam();const 
 /* Rubriques d'une ligue : visibles seulement quand on a ouvert une ligue depuis Mon Parquet (sous-onglets sous le nom de la ligue) */
 const LIGUE=[['detail','Vestiaire'],['compo','Tactique'],['echanges','Échanges'],['mercato','Free agency'],['classement','Classement'],['resultats','Résultats'],['scouting','Scouting']];
 function go(t){S.tab=t;if(LIGUE.some(x=>x[0]===t))S.lastLigue=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
-function render(){syncFormat();if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();if(!serverAlive()){autoStats();autoCalc();applySales();autoTrades();autoLineups()}autoRound();if(!S.cfg.start&&!S.cfg.open&&!S.actAs&&!S.startBusy){S.startBusy=true;db.doc('league/config').set({...S.cfg,start:defaultStart()}).catch(()=>{}).finally(()=>{S.startBusy=false})}}if(S.ok&&db&&S.cfg)autoFaDone();if(S.ok&&S.owner&&S.cfg?.open)healOpenTeams();app.replaceChildren();document.querySelector('.bnav')?.remove();document.querySelector('.sidenav')?.remove();document.body.classList.remove('has-side');{const w=document.getElementById('who');w.replaceChildren();if(S.uid&&db)w.append(h('button',{type:'button',class:'who-btn',onclick:openProfile},myAvatar(),'Mon profil'))}
+function render(){syncFormat();if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();if(!S.cfg.open&&!serverAlive()){autoStats();autoCalc();applySales();autoTrades();autoLineups()}autoRound();if(!S.cfg.start&&!S.cfg.open&&!S.actAs&&!S.startBusy){S.startBusy=true;db.doc('league/config').set({...S.cfg,start:defaultStart()}).catch(()=>{}).finally(()=>{S.startBusy=false})}}if(S.ok&&db&&S.cfg)autoFaDone();if(S.ok&&S.owner&&S.cfg?.open)healOpenTeams();app.replaceChildren();document.querySelector('.bnav')?.remove();document.querySelector('.sidenav')?.remove();document.body.classList.remove('has-side');{const w=document.getElementById('who');w.replaceChildren();if(S.uid&&db)w.append(h('button',{type:'button',class:'who-btn',onclick:openProfile},myAvatar(),'Mon profil'))}
   /* Version claude.ai : la ligue a déménagé sur le site web */
   if(window.claude?.use)app.append(h('a',{class:'move-banner',href:'https://tristanblanche92-coder.github.io/parquet/',target:'_blank',rel:'noopener'},
     h('span',{class:'mb-ico','aria-hidden':'true'},'🏀'),h('span',{},h('strong',{},'Parquet a déménagé !'),h('small',{},'La ligue continue sur le nouveau site : connecte-toi avec Google et clique sur « Reprendre » ton équipe. Ce qui est fait ici n\'y sera plus repris.')),h('span',{class:'mb-go','aria-hidden':'true'},'→')));
@@ -2207,7 +2211,7 @@ function vHome(embedded){const me=myTeam();const hasCfg=!!S.cfg;const j=hasCfg?c
   const card=L=>{const curL=!S.fb||L.id===S.lid;const admin=S.fb?leagueAdmin(L):S.owner;const watch=S.fb&&!!S.uid&&!(L.members||[]).includes(S.uid)&&(L.spectators||[]).includes(S.uid)&&!admin;const meL=curL&&!S.spect?me:null;const club=meL?clubOf(meL):null;
     const jj='Journée '+j+'/'+NB_J;const tag={live:jj,done:jj+' terminée',pending:jj+' : en attente des stats',upcoming:jj+' à venir'}[js];const begun=hasCfg&&(cur()>1||jStarted(1));
     const nReady=Object.values(S.claims||{}).filter(c=>!isDemo(c)&&!c.migrated&&clubOf(c.team)).length;
-    const status=curL?(!hasCfg?(S.fb&&S.lid!=='parquet'?'Salle d\'attente · '+nReady+' équipe'+(nReady>1?'s':'')+' · en attente du lancement':admin?'À configurer : nombre d\'équipes, format et noms':'En attente du commissaire'):S.spect?tag:!me?'Choisis ton équipe pour jouer':(S.cfg.mercatoOpen&&!begun?'Free agency en cours · ':'')+tag):(L.members||[]).length+' membre'+((L.members||[]).length>1?'s':'');
+    const status=curL?(!hasCfg?(S.fb&&S.lid!=='parquet'?'Salle d\'attente · '+nReady+' équipe'+(nReady>1?'s':'')+' · en attente du lancement':admin?'À configurer : nombre d\'équipes, format et noms':'En attente du commissaire'):S.cfg.open?'Pas encore lancée · '+teams().length+' équipe'+(teams().length>1?'s':'')+' inscrite'+(teams().length>1?'s':''):S.spect?tag:!me?'Choisis ton équipe pour jouer':(S.cfg.mercatoOpen&&!begun?'Free agency en cours · ':'')+tag):(L.members||[]).length+' membre'+((L.members||[]).length>1?'s':'');
     const open=()=>curL?go('detail'):switchLeague(L.id);
     return h('div',{class:'league-card'+(curL?' cur':'')},
       h('button',{type:'button',class:'lc-main',onclick:open,'aria-label':(curL?'Ouvrir ':'Entrer dans ')+(L.name||'la ligue')},
@@ -2255,6 +2259,7 @@ function vMesResultats(){const box=h('section',{class:'mes-matchs'},h('h2',{},'M
     const cards=list.map(({L,cfg,me,jr,name,err})=>{const head=h('div',{class:'mr-head'},leagueLogo(L,36),h('strong',{},L.name||'Ligue'));
       if(err)return h('div',{class:'card mr-card'},head,h('p',{class:'small muted'},'Impossible de charger cette ligue.'));
       if(!cfg||!me)return h('div',{class:'card mr-card'},head,h('p',{class:'small muted'},!cfg?'La ligue n\'est pas encore lancée.':'Tu n\'as pas encore d\'équipe dans cette ligue.'));
+      if(cfg.open){const N=(cfg.teams||[]).length;return h('div',{class:'card mr-card'},head,h('div',{class:'mr-row'},h('span',{class:'muted'},'Pas encore lancée · '+N+' équipe'+(N>1?'s':'')+' inscrite'+(N>1?'s':'')+'. Le calendrier arrive au lancement.')))}
       const here=L.id===S.lid||!S.fb;const nb=nbJFor(here?S.cfg:cfg);const j=Math.min(nb,Math.max(1,+cfg.journee||1));const rk=rankIn(here?S.cfg:cfg,jr,nb,me);
       const kpis=h('div',{class:'mr-kpis'},h('span',{class:'mr-kpi mr-kj'},h('small',{},'Journée'),h('b',{class:'num'},j+'/'+nb),h('i',{class:'mr-prog',style:'--p:'+(j/nb).toFixed(3),'aria-hidden':'true'})),
         h('span',{class:'mr-kpi mr-kr'+(rk.rank&&rk.rank<=3?' top r'+rk.rank:'')+(()=>{if(!rk.rank)return'';const m=rankMoveIn(here?S.cfg:cfg,jr,nb,me);return m>0?' mv-up':m<0?' mv-dn':' mv-eq'})()},h('small',{},'Classement'),h('b',{class:'num'},rk.rank?ordFr(rk.rank):'–',h('span',{class:'muted'},' / '+rk.n),rk.rank?mvBadge(me,rankMoveIn(here?S.cfg:cfg,jr,nb,me)):null),rk.row?h('span',{class:'small muted'},rk.row.v+' V · '+rk.row.d+' D'):null));
@@ -2279,11 +2284,14 @@ function vRecap(){const me=myTeam(),j=cur(),m=sched(j).find(x=>x.includes(me));c
   const pend=S.trades.flatMap(t=>(t.list||[]).filter(x=>x.to===me).map(x=>x)).filter(x=>!isAcked(x.id));if(pend.length)todo.push([pend.length+' proposition(s) d\'échange à regarder','echanges']);
   /* Étapes de la journée : d'après 21st.dev « Task Steps » (ddoemonn) — fait / en cours / à venir, avec barre de progression */
   const nDraft=(cd?.drafts?.[j]?.st||[]).filter(Boolean).length;
-  const steps=[
+  const pre=!!S.cfg.open,nO=(bd0?.offers||[]).length;
+  const steps=pre?[
+    {t:'Équipe créée',d:tname(me),ok:true,k:'detail'},
+    {t:'Pré-offres',d:!nO?'Choisis les joueurs que tu veux':nO+' pré-offre'+(nO>1?'s':'')+(bd0.validated?' validée'+(nO>1?'s':''):' à valider'),ok:!!(nO&&bd0.validated),k:'mercato'}]:[
     {t:'Effectif complet',d:ro.length>=MIN_ROSTER?ro.length+' joueurs':ro.length+' / '+MIN_ROSTER+' joueurs : continue d\'enchérir',ok:ro.length>=MIN_ROSTER,k:'mercato'},
     {t:'Tactique de la journée '+j,d:cd?.j?.[j]?'Enregistrée':nDraft?nDraft+' / 5 titulaires enregistrés':'Choisis tes 5 titulaires',ok:!!cd?.j?.[j],k:'compo'}];
   const nOk=steps.filter(x=>x.ok).length,act=steps.findIndex(x=>!x.ok);
-  const stepsCard=h('div',{class:'card steps'},h('div',{class:'row'},h('strong',{},nOk===steps.length?'Tout est prêt pour la journée '+j:'Tes étapes pour la journée '+j),h('span',{class:'small muted num'},nOk+' / '+steps.length)),
+  const stepsCard=h('div',{class:'card steps'},h('div',{class:'row'},h('strong',{},pre?(nOk===steps.length?'Tout est prêt pour le lancement':'Tes étapes avant le lancement'):nOk===steps.length?'Tout est prêt pour la journée '+j:'Tes étapes pour la journée '+j),h('span',{class:'small muted num'},nOk+' / '+steps.length)),
     h('div',{class:'steps-bar'},h('i',{style:'width:'+Math.round(nOk/steps.length*100)+'%'})),
     h('ol',{class:'steps-list'},steps.map((x,i)=>h('li',{class:x.ok?'done':i===act?'active':'todo'},h('span',{class:'st-dot','aria-hidden':'true'},x.ok?'✓':String(i+1)),
       h('button',{type:'button',class:'st-txt',onclick:()=>go(x.k)},h('strong',{},x.t),h('span',{},x.d)),x.ok?null:h('span',{class:'st-go','aria-hidden':'true'},'→')))),
@@ -2292,7 +2300,7 @@ function vRecap(){const me=myTeam(),j=cur(),m=sched(j).find(x=>x.includes(me));c
   const jBanner=js==='live'?h('div',{class:'card jlive'},h('span',{class:'live-dot','aria-hidden':'true'}),h('span',{},h('strong',{},'Journée '+j+' en cours'),h('span',{class:'small muted',style:'display:block'},'Matchs du '+dLabel(jwd[0])+' au '+dLabel(jwd[jwd.length-1])+' · les compos sont révélées : touche ta confrontation pour voir les deux 5.')))
     :js==='pending'?h('div',{class:'card small'},h('strong',{},'Tous les matchs de la journée '+j+' sont joués'),' : les points arrivent dès que les stats sont récupérées.'):null;
   return h('div',{},jBanner,m?board(j,m[0],m[1]):null,stepsCard,clubForm(false),
-    S.cfg.deadline?h('p',{class:'small muted'},'Heure limite des compos : '+new Date(S.cfg.deadline).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):null,
+    S.cfg.deadline&&!pre?h('p',{class:'small muted'},'Heure limite des compos : '+new Date(S.cfg.deadline).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):null,
     h('div',{class:'grid2'},h('div',{class:'card'},h('div',{class:'muted'},'Budget restant'),h('div',{class:'num',style:'font-size:24px;font-weight:700'},(BUDGET-payroll(me))+' M$')),
       h('div',{class:'card'},h('div',{class:'muted'},'Bonus restants'),h('div',{class:'num',style:'font-size:24px;font-weight:700'},(bonusN()-usedBonus(cd,-1))+' / '+bonusN()))),
     h('h2',{},'Classement'),h('div',{class:'card'},st.map((t,i)=>h('div',{class:'row',style:'padding:3px 0;'+(t.k===me?'color:var(--acc);font-weight:700':'')},userTap(h('span',{},(i+1)+'. '+tname(t.k)),t.k),h('span',{},t.v+' V – '+t.d+' D')))))}
@@ -2503,9 +2511,10 @@ const gameLabel=g=>dLabel(g.d)+' · '+ab(g.tm||'')+' vs '+ab(g.opp)+(g.home?' (d
 /* Compo ouverte quand toutes les équipes ont terminé leur free agency (effectif minimum + bouton « Terminer »), quand le commissaire ferme la free agency, ou s'il ouvre les compos */
 const teamReady=k=>roster(k).length>=MIN_ROSTER&&(faDone(k)||!S.cfg?.mercatoOpen);
 const readyTeams=()=>teams().filter(t=>teamReady(t.k));
-const compoOpen=()=>!!S.cfg?.compoOpen||readyTeams().length===teams().length||jStarted(1);
+const compoOpen=()=>!S.cfg?.open&&(!!S.cfg?.compoOpen||readyTeams().length===teams().length||jStarted(1));
 const COURT_SVG='<svg viewBox="0 0 500 470" preserveAspectRatio="none"><g fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="496" height="466" rx="10"/><path d="M190 2a60 60 0 0 0 120 0"/><rect x="170" y="280" width="160" height="188" fill="var(--paint)"/><circle cx="250" cy="280" r="60"/><path d="M30 468V353A230 230 0 0 1 470 353V468"/><path d="M220 446h60" stroke-width="5"/><circle cx="250" cy="430" r="10" stroke="var(--acc)" stroke-width="4"/><path d="M210 430a40 40 0 0 0 80 0"/></g></svg>';
 function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc();const began=jStarted(j),lk=began;const c=clone(cd?.j?.[j])||{st:[],bench:[],subs:[],choice:{},bonus:'',bp:''};
+  if(S.cfg?.open)return h('div',{},h('h1',{},'Tactique'),noCalCard('Tu pourras préparer ta tactique une fois la ligue lancée et ton effectif complet. En attendant, prépare tes pré-offres.'),h('button',{type:'button',class:'sec',style:'margin-top:12px',onclick:()=>go('mercato')},'Mes pré-offres'));
   if(!compoOpen()){const rt=readyTeams();
     return h('div',{},h('h1',{},'Tactique'),h('div',{class:'card warn'},h('strong',{},'Les compos ouvrent quand tout le monde a terminé sa free agency.'),h('p',{class:'small',style:'margin:6px 0 0'},rt.length+' équipe(s) sur '+teams().length+' ont terminé : '+(teams().map(t=>tname(t.k)+(teamReady(t.k)?' ✓':roster(t.k).length<MIN_ROSTER?' ('+roster(t.k).length+'/'+MIN_ROSTER+' joueurs)':' (en cours)')).join(' · ')))),
       h('h2',{},'Mon effectif'),ro.length?h('div',{class:'card'},ro.map(p=>h('div',{class:'line',style:'align-items:center'},h('span',{},pbtn(p,h('span',{class:'small muted',style:'display:block'},posLabel(p)+(p.avg!=null?' · score moyen '+p.avg:'')))),h('span',{class:'num'},p.salary+' M$')))):h('p',{class:'muted'},'Aucun joueur pour l\'instant.'),
@@ -2784,7 +2793,8 @@ function teamCard(j,k){const r=result(j,k);if(!r)return null;const sum=r.lines.r
 const jDone=j=>sched(j).length>0&&sched(j).every(([a,b])=>!a||!b||(result(j,a)&&result(j,b)));
 const lastDoneJ=()=>{for(let j=NB_J;j>=1;j--)if(jDone(j))return j;return 0};
 const recapKey=j=>'parquet-recap|'+(S.lid||'parquet')+'|'+(S.uid||'')+'|'+j;
-function vResultats(){const lj=lastDoneJ();const sel=h('select',{'aria-label':'Journée'},Array.from({length:NB_J},(_,i)=>i+1).map(j=>h('option',{value:j,selected:j===(S.resJ||lj||cur())},'Journée '+j)));const out=h('div',{class:'res-grid'});
+function noCalCard(txt){return h('div',{class:'card nocal'},h('span',{class:'nocal-ic','aria-hidden':'true',innerHTML:'<svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></g></svg>'}),h('div',{},h('strong',{},'La ligue n\'est pas encore lancée'),h('p',{class:'small muted',style:'margin:4px 0 0'},txt)))}
+function vResultats(){if(S.cfg?.open)return h('div',{},h('h1',{},'Résultats'),noCalCard('Le calendrier sera créé au lancement, à partir de la journée 1. Aucune journée ne passe en attendant.'));const lj=lastDoneJ();const sel=h('select',{'aria-label':'Journée'},Array.from({length:NB_J},(_,i)=>i+1).map(j=>h('option',{value:j,selected:j===(S.resJ||lj||cur())},'Journée '+j)));const out=h('div',{class:'res-grid'});
   const replay=h('button',{type:'button',class:'replay-badge',onclick:()=>showMatchRecap(n(sel.value))},h('span',{'aria-hidden':'true'},'▶'),'Revoir l\'animation');
   const draw=()=>{const j=n(sel.value);S.resJ=j;replay.hidden=!jDone(j);out.replaceChildren(...sched(j).map(([a,b])=>h('div',{class:'res-match'},board(j,a,b))))};sel.addEventListener('change',draw);draw();
   if(lj&&!S.spect){let seen=true;try{seen=!!localStorage.getItem(recapKey(lj))}catch(e){}if(!seen&&!S.recapShown){S.recapShown=true;setTimeout(()=>{if(S.tab!=='resultats'){S.recapShown=false;return}try{localStorage.setItem(recapKey(lj),'1')}catch(e){}showMatchRecap(lj)},350)}}
@@ -3192,7 +3202,7 @@ function vAdmin(){const c=S.cfg;const box=h('div',{},h('h1',{},'Commissaire'));
   const jn=h('input',{type:'number',min:1,max:NB_J,value:cur()}),dl=h('input',{type:'datetime-local',value:c.deadline||''}),mo=h('select',{},h('option',{value:'1',selected:!!c.mercatoOpen},'Ouvert (enchères)'),h('option',{value:'',selected:!c.mercatoOpen},'Fermé (agents libres)'));
   box.append(h('h2',{},'Journée et free agency'),h('div',{class:'card'},h('div',{class:'grid2'},h('label',{},'Journée en cours',jn),h('label',{},'Free agency',mo)),h('label',{style:'margin-top:8px'},'Heure limite des compos',dl),
     h('label',{style:'margin-top:8px'},'Lundi de la journée 1 (date des vrais matchs)',st0),
-    h('p',{class:'small muted',style:'margin:6px 0 0'},c.start?'Journée '+cur()+' : matchs du '+dLabel(windowDates(cur())[0])+' au '+dLabel(windowDates(cur()).slice(-1)[0])+'. Les stats sont récupérées automatiquement le lendemain de la fin de chaque journée.':'Indique cette date pour activer la récupération automatique des stats.'),
+    h('p',{class:'small muted',style:'margin:6px 0 0'},c.open?'Ligue pas encore lancée : le calendrier sera créé quand tu la démarreras.':c.start?'Journée '+cur()+' : matchs du '+dLabel(windowDates(cur())[0])+' au '+dLabel(windowDates(cur()).slice(-1)[0])+'. Les stats sont récupérées automatiquement le lendemain de la fin de chaque journée.':'Indique cette date pour activer la récupération automatique des stats.'),
     h('label',{class:'inl',style:'margin-top:10px'},co,'Ouvrir les compos même si certaines équipes n\'ont pas terminé leur free agency'),
     h('button',{type:'button',class:'pri',style:'margin-top:10px',onclick:()=>save(db.doc('league/config'),{...c,journee:Math.min(NB_J,Math.max(1,n(jn.value))),deadline:dl.value,mercatoOpen:!!mo.value,start:st0.value||'',compoOpen:co.checked},'Ligue mise à jour')},'Enregistrer')),
     h('p',{class:'small muted'},'Équipes prises : '+teams().map(t=>t.n+(Object.values(S.claims).some(x=>x.team===t.k&&!isDemo(x))?' ✓':' (libre)')).join(' · ')));
@@ -3503,7 +3513,7 @@ function openUser(k){const me=myTeam();if(k===me&&!S.spect){openProfile();return
           h('span',{class:'u-wl'},done?tag:'›'))))}
       body.append(h('h4',{class:'u-sec'},'Face-à-face'),
         h('div',{class:'u-tally'},h('span',{},h('b',{class:'num'},String(w)),h('small',{},'Toi')),h('span',{class:'u-dash'},'–'),h('span',{},h('b',{class:'num'},String(l)),h('small',{},mgr(k)))),
-        games.length?list:h('p',{class:'small muted'},'Vous ne vous affrontez pas cette saison.'))}
+        games.length?list:h('p',{class:'small muted'},S.cfg.open?'Les confrontations seront connues au lancement de la ligue.':'Vous ne vous affrontez pas cette saison.'))}
     return body})}
 /* Image de la ligue : 5 images Parquet par défaut, ou une photo à soi */
 function photoPicker(cur){let photo=cur||null;const wrap=h('div',{class:'art-pick',role:'radiogroup','aria-label':'Image de la ligue'});
@@ -3514,7 +3524,7 @@ function photoPicker(cur){let photo=cur||null;const wrap=h('div',{class:'art-pic
         own?h('img',{src:photo,alt:''}):h('span',{'aria-hidden':'true'},'＋'),h('small',{},own?'Changer':'Ma photo')),file)};
   file.addEventListener('change',async()=>{const f0=file.files?.[0];if(!f0)return;try{const r=await resizePhoto(f0);if(r){photo=r;draw()}}catch(e){toast('Image illisible, essaie un JPG ou un PNG')}file.value=''});
   draw();return{el:wrap,get:()=>photo}}
-/* ================= Ligues « à la MPG » : code à 8 caractères ; la ligue est ouverte dès sa création, les amis la rejoignent jusqu'au début de la journée 1 ================= */
+/* ================= Ligues « à la MPG » : code à 8 caractères ; la ligue est ouverte dès sa création, les amis la rejoignent jusqu'à son lancement ================= */
 const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>CODE_ABC[b%CODE_ABC.length]).join('');
 /* Code tapé ou lien collé → identifiant de ligue (les codes courts sont en majuscules ; les anciennes ligues gardent leur long code) */
@@ -3542,7 +3552,7 @@ function openCreateLeague(){leagueSheet('Créer une ligue',close=>{const box=h('
   const create=async btn=>{btn.disabled=true;btn.textContent='Création…';
     try{let id=null;for(let i=0;i<8&&!id;i++){const c=newCode();const d=await S.fs.doc('leagueIndex/'+c).get();if(!d.exists)id=c}if(!id)throw new Error('code');
       await S.fs.doc('leagueIndex/'+id).set({name:nm.value.trim().slice(0,40),photo:ph.get(),format:fc.get(),owner:S.uid,members:[S.uid],createdAt:Date.now()});
-      /* La ligue est ouverte tout de suite : free agency ouverte, chaque ami qui rejoint y ajoute son équipe jusqu'au début de la journée 1 */
+      /* La ligue est ouverte tout de suite : free agency ouverte, chaque ami qui rejoint y ajoute son équipe jusqu'au lancement */
       await S.fs.doc('leagues/'+id+'/league/config').set({teams:[],format:fc.get(),journee:1,deadline:'',mercatoOpen:true,open:true,start:''});
       code=id;step=3;draw();loadMyLeagues()}
     catch(e){btn.disabled=false;btn.textContent='Créer la ligue';toast('Échec de la création, réessaie.')}};
@@ -3622,7 +3632,7 @@ function openBanner(){const N=teams().length,fmt=S.cfg.format,own=S.owner&&S.lid
     pendingMembers(),
     S.lid&&S.lid!=='parquet'?shareBox(S.lid,S.league?.name):null,
     own?h('button',{type:'button',class:'pri',style:'margin-top:10px',disabled:!!why,onclick:async e=>{const st=firstMondayAfterStart();if(!confirm('Démarrer la ligue avec '+N+' équipes ?\nPlus personne ne pourra la rejoindre. Les pré-offres deviennent de vraies offres, puis les enchères se jouent. La journée 1 commencera le '+longDay(st)+'.'))return;e.currentTarget.disabled=true;
-      try{await db.doc('league/config').update({open:false,start:st});await S.fs.doc('leagueIndex/'+S.lid).update({launched:true,size:N}).catch(()=>{});toast('La ligue est lancée : place aux enchères !')}catch(x){e.currentTarget.disabled=false;toast('Impossible de démarrer la ligue, réessaie.')}}},why?'Démarrer la ligue (dès 4 équipes, en nombre pair)':'Démarrer la ligue'):null)}
+      try{await db.doc('league/config').update({open:false,start:st,journee:1,deadline:''});await S.fs.doc('leagueIndex/'+S.lid).update({launched:true,size:N}).catch(()=>{});toast('La ligue est lancée : place aux enchères !')}catch(x){e.currentTarget.disabled=false;toast('Impossible de démarrer la ligue, réessaie.')}}},why?'Démarrer la ligue (dès 4 équipes, en nombre pair)':'Démarrer la ligue'):null)}
 /* Garde-fou (créateur) : un membre dont l'équipe a un nom mais qui manque à la ligue (équipe créée avant son inscription comme membre) y est ajouté */
 function healOpenTeams(){if(S.healBusy||!S.fs||!S.lid||S.lid==='parquet'||S.actAs)return;const mem=S.league?.members||[],have=new Set(teams().map(t=>t.k));
   const miss=Object.values(S.claims).filter(c=>c&&!isDemo(c)&&c.team&&String(c.club?.n||'').trim()&&mem.includes(c.id)&&!have.has(c.team));if(!miss.length)return;S.healBusy=true;
