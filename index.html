@@ -1519,6 +1519,11 @@ dialog.fn-ask{border:0;border-radius:24px;padding:0;max-width:380px;width:calc(1
 
 /* ================= Membres sans équipe ================= */
 .pend-mem{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px dashed var(--line)}.pend-dot{flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:#F59E0B;box-shadow:0 0 0 4px rgba(245,158,11,.18)}
+
+/* ================= Mes matchs : dynamique ================= */
+.mr-kr .mv{margin-left:6px;padding:2px 7px;border-radius:999px;font-size:11.5px}.mr-kr .mv.up{background:color-mix(in srgb,var(--tr-up) 16%,transparent)}.mr-kr .mv.dn{background:color-mix(in srgb,var(--tr-dn) 16%,transparent)}.mr-kr .mv.eq{opacity:1;color:var(--mut);background:var(--soft)}
+.mr-kr.mv-up{box-shadow:inset 3px 0 0 var(--tr-up)}.mr-kr.mv-dn{box-shadow:inset 3px 0 0 var(--tr-dn)}.mr-kr.mv-eq{box-shadow:inset 3px 0 0 color-mix(in srgb,var(--mut) 60%,transparent)}
+:root[data-style=street] .mr-kr .mv,:root[data-style=cards] .mr-kr .mv{border-radius:4px}:root[data-style=street] .mr-kr .mv.eq,:root[data-style=cards] .mr-kr .mv.eq{background:var(--soft);color:var(--mut)}
 </style>
 </head>
 <body>
@@ -1815,7 +1820,7 @@ function lastPlayedJ(){let L=0;for(let j=1;j<=NB_J;j++)if(sched(j).some(([a,b])=
 function rankMove(k){const L=lastPlayedJ();if(L<2)return null;const now=standings(L).findIndex(t=>t.k===k),before=standings(L-1).findIndex(t=>t.k===k);if(now<0||before<0)return null;return before-now}
 const TR_UP='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2.5l4 5H2z"/></svg>',TR_DN='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 9.5l4-5H2z"/></svg>';
 const FLAME='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8.6 1.2c.4 2.2-.9 3.4-2 4.6C5.4 7.1 4.4 8.3 4.4 10a3.6 3.6 0 007.2 0c0-1.3-.6-2.3-1.2-3 .1 1-.3 1.8-1 2.2.3-1.9-.1-5.6-.8-8z"/></svg>';
-function mvBadge(k){const m=rankMove(k);if(m==null)return null;const t=m>0?'Gagne '+m+' place'+(m>1?'s':'')+' depuis la dernière journée':m<0?'Perd '+(-m)+' place'+(m<-1?'s':'')+' depuis la dernière journée':'Même place qu\x27à la journée précédente';
+function mvBadge(k,mv){const m=mv!==undefined?mv:rankMove(k);if(m==null)return null;const t=m>0?'Gagne '+m+' place'+(m>1?'s':'')+' depuis la dernière journée':m<0?'Perd '+(-m)+' place'+(m<-1?'s':'')+' depuis la dernière journée':'Même place qu\x27à la journée précédente';
   return h('span',{class:'mv '+(m>0?'up':m<0?'dn':'eq'),title:t,'aria-label':t},m?h('span',{class:'mv-ar',innerHTML:m>0?TR_UP:TR_DN}):null,m?String(Math.abs(m)):'–')}
 function formOf(k){const out=[];for(let j=1;j<=NB_J;j++){const p=sched(j).find(x=>x.includes(k));if(!p||!p[0]||!p[1])continue;const o=p[0]===k?p[1]:p[0],A=result(j,k),B=result(j,o);if(!A||!B)continue;out.push(A.total>B.total?'V':A.total<B.total?'D':'N')}return out}
 const fDots=f=>f.map((w,i)=>h('i',{class:'fd '+w+(i===f.length-1?' last':''),title:w==='V'?'Victoire':w==='D'?'Défaite':'Nul'}));
@@ -2240,12 +2245,15 @@ async function loadLeagueMine(L){const cur0=L.id===S.lid||!S.fb;
   return{cfg,me,jr,name:k=>claims.find(x=>x.team===k&&!x.migrated)?.club?.n||(cfg?.teams||[]).find(t=>t.k===k)?.n||k}}
 /* Nombre de journées et classement d'une ligue (celle ouverte ou une autre, d'après sa config et ses journées) */
 const nbJFor=cfg=>{if(!cfg||cfg===S.cfg)return NB_J;const s0=S.cfg,n0=NB_J;S.cfg=cfg;try{syncFormat();return NB_J}finally{S.cfg=s0;NB_J=n0}};
-function rankIn(cfg,jr,nb,me){if(cfg===S.cfg){const st=standings();const i=st.findIndex(t=>t.k===me);return{rank:i+1,n:st.length,row:st[i]}}
+function rankIn(cfg,jr,nb,me,upTo){if(cfg===S.cfg){const st=standings(upTo);const i=st.findIndex(t=>t.k===me);return{rank:i+1,n:st.length,row:st[i]}}
   const t={};for(const x of cfg.teams||[])t[x.k]={k:x.k,v:0,d:0,pf:0,pa:0};
-  for(let j=1;j<=nb;j++){const res=jr[j]?.res;if(!res)continue;for(const[x,y]of fixturesFor(j,cfg)){const a=cfg.teams[x]?.k,b=cfg.teams[y]?.k,A=res[a],B=res[b];if(!A||!B||!t[a]||!t[b])continue;
+  for(let j=1;j<=Math.min(nb,upTo??nb);j++){const res=jr[j]?.res;if(!res)continue;for(const[x,y]of fixturesFor(j,cfg)){const a=cfg.teams[x]?.k,b=cfg.teams[y]?.k,A=res[a],B=res[b];if(!A||!B||!t[a]||!t[b])continue;
     t[a].pf+=A.total;t[a].pa+=B.total;t[b].pf+=B.total;t[b].pa+=A.total;if(A.total>B.total){t[a].v++;t[b].d++}else if(B.total>A.total){t[b].v++;t[a].d++}}}
   const st=Object.values(t).sort((x,y)=>y.v-x.v||(y.pf-y.pa)-(x.pf-x.pa));const i=st.findIndex(x=>x.k===me);return{rank:i+1,n:st.length,row:st[i]}}
 const ordFr=n=>n===1?'1er':n+'e';
+/* Mes matchs : places gagnées (vert) ou perdues (rouge) depuis la journée précédente, gris si rien n'a bougé */
+function rankMoveIn(cfg,jr,nb,me){let L=0;for(let j=1;j<=nb;j++)if(cfg===S.cfg?sched(j).some(([a,b])=>a&&b&&result(j,a)&&result(j,b)):jr[j]?.res&&Object.keys(jr[j].res).length)L=j;
+  if(L<2)return 0;const a=rankIn(cfg,jr,nb,me,L).rank,b=rankIn(cfg,jr,nb,me,L-1).rank;return a&&b?b-a:0}
 /* Mes matchs : pour chaque ligue, la journée en cours (x / total), mon classement et mon match de la journée */
 function vMesResultats(){const box=h('section',{class:'mes-matchs'},h('h2',{},'Mes matchs'),h('div',{class:'card mr-card skel'},h('span',{class:'sk sk1'}),h('span',{class:'sk sk2'}),h('span',{class:'sk sk2'})));
   const leagues=(S.fb?(S.myLeagues||[S.league]):[S.league||{id:'parquet',name:'Parquet'}]).filter(L=>L&&(!S.fb||((L.members||[]).includes(S.uid)&&!(L.id===S.lid&&S.spect))));
@@ -2256,7 +2264,7 @@ function vMesResultats(){const box=h('section',{class:'mes-matchs'},h('h2',{},'M
       if(!cfg||!me)return h('div',{class:'card mr-card'},head,h('p',{class:'small muted'},!cfg?'La ligue n\'est pas encore lancée.':'Tu n\'as pas encore d\'équipe dans cette ligue.'));
       const here=L.id===S.lid||!S.fb;const nb=nbJFor(here?S.cfg:cfg);const j=Math.min(nb,Math.max(1,+cfg.journee||1));const rk=rankIn(here?S.cfg:cfg,jr,nb,me);
       const kpis=h('div',{class:'mr-kpis'},h('span',{class:'mr-kpi mr-kj'},h('small',{},'Journée'),h('b',{class:'num'},j+'/'+nb),h('i',{class:'mr-prog',style:'--p:'+(j/nb).toFixed(3),'aria-hidden':'true'})),
-        h('span',{class:'mr-kpi mr-kr'+(rk.rank&&rk.rank<=3?' top r'+rk.rank:'')},h('small',{},'Classement'),h('b',{class:'num'},rk.rank?ordFr(rk.rank):'–',h('span',{class:'muted'},' / '+rk.n),here?mvBadge(me):null),rk.row?h('span',{class:'small muted'},rk.row.v+' V · '+rk.row.d+' D'):null));
+        h('span',{class:'mr-kpi mr-kr'+(rk.rank&&rk.rank<=3?' top r'+rk.rank:'')+(()=>{if(!rk.rank)return'';const m=rankMoveIn(here?S.cfg:cfg,jr,nb,me);return m>0?' mv-up':m<0?' mv-dn':' mv-eq'})()},h('small',{},'Classement'),h('b',{class:'num'},rk.rank?ordFr(rk.rank):'–',h('span',{class:'muted'},' / '+rk.n),rk.rank?mvBadge(me,rankMoveIn(here?S.cfg:cfg,jr,nb,me)):null),rk.row?h('span',{class:'small muted'},rk.row.v+' V · '+rk.row.d+' D'):null));
       const pair=fixturesFor(j,cfg).map(([a,b])=>[cfg.teams[a]?.k,cfg.teams[b]?.k]).find(p=>p.includes(me));
       let row;
       if(!pair||!pair[0]||!pair[1])row=h('div',{class:'mr-row'},h('span',{class:'mr-j'},'J'+j),h('span',{class:'muted'},'Repos cette journée'));
