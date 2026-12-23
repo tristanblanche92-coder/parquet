@@ -2302,7 +2302,7 @@ function vRecap(){const me=myTeam(),j=cur(),m=sched(j).find(x=>x.includes(me));c
     S.cfg.deadline?h('p',{class:'small muted'},'Heure limite des compos : '+new Date(S.cfg.deadline).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):null,
     h('div',{class:'grid2'},h('div',{class:'card'},h('div',{class:'muted'},'Budget restant'),h('div',{class:'num',style:'font-size:24px;font-weight:700'},(BUDGET-payroll(me))+' M$')),
       h('div',{class:'card'},h('div',{class:'muted'},'Bonus restants'),h('div',{class:'num',style:'font-size:24px;font-weight:700'},(bonusN()-usedBonus(cd,-1))+' / '+bonusN()))),
-    h('h2',{},'Classement'),h('div',{class:'card'},st.slice(0,6).map((t,i)=>h('div',{class:'row',style:'padding:3px 0;'+(t.k===me?'color:var(--acc);font-weight:700':'')},userTap(h('span',{},(i+1)+'. '+tname(t.k)),t.k),h('span',{},t.v+' V – '+t.d+' D')))))}
+    h('h2',{},'Classement'),h('div',{class:'card'},st.map((t,i)=>h('div',{class:'row',style:'padding:3px 0;'+(t.k===me?'color:var(--acc);font-weight:700':'')},userTap(h('span',{},(i+1)+'. '+tname(t.k)),t.k),h('span',{},t.v+' V – '+t.d+' D')))))}
 
 /* ---------- Fiche joueur ---------- */
 /* Silhouettes par poste : arrière = crossover, ailier = tir, pivot = dunk */
