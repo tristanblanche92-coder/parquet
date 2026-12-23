@@ -2053,7 +2053,7 @@ function openProfile(){leagueSheet('Mon profil',close=>{const me=myTeam();const 
 /* Rubriques d'une ligue : visibles seulement quand on a ouvert une ligue depuis Mon Parquet (sous-onglets sous le nom de la ligue) */
 const LIGUE=[['detail','Vestiaire'],['compo','Tactique'],['echanges','Échanges'],['mercato','Free agency'],['classement','Classement'],['resultats','Résultats'],['scouting','Scouting']];
 function go(t){S.tab=t;if(LIGUE.some(x=>x[0]===t))S.lastLigue=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
-function render(){syncFormat();if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();if(!serverAlive()){autoStats();autoCalc();applySales();autoTrades();autoLineups()}autoRound();if(!S.cfg.start&&!S.actAs&&!S.startBusy){S.startBusy=true;db.doc('league/config').set({...S.cfg,start:defaultStart()}).catch(()=>{}).finally(()=>{S.startBusy=false})}}if(S.ok&&db&&S.cfg)autoFaDone();app.replaceChildren();document.querySelector('.bnav')?.remove();document.querySelector('.sidenav')?.remove();document.body.classList.remove('has-side');{const w=document.getElementById('who');w.replaceChildren();if(S.uid&&db)w.append(h('button',{type:'button',class:'who-btn',onclick:openProfile},myAvatar(),'Mon profil'))}
+function render(){syncFormat();if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();if(!serverAlive()){autoStats();autoCalc();applySales();autoTrades();autoLineups()}autoRound();if(!S.cfg.start&&!S.cfg.open&&!S.actAs&&!S.startBusy){S.startBusy=true;db.doc('league/config').set({...S.cfg,start:defaultStart()}).catch(()=>{}).finally(()=>{S.startBusy=false})}}if(S.ok&&db&&S.cfg)autoFaDone();app.replaceChildren();document.querySelector('.bnav')?.remove();document.querySelector('.sidenav')?.remove();document.body.classList.remove('has-side');{const w=document.getElementById('who');w.replaceChildren();if(S.uid&&db)w.append(h('button',{type:'button',class:'who-btn',onclick:openProfile},myAvatar(),'Mon profil'))}
   /* Version claude.ai : la ligue a déménagé sur le site web */
   if(window.claude?.use)app.append(h('a',{class:'move-banner',href:'https://tristanblanche92-coder.github.io/parquet/',target:'_blank',rel:'noopener'},
     h('span',{class:'mb-ico','aria-hidden':'true'},'🏀'),h('span',{},h('strong',{},'Parquet a déménagé !'),h('small',{},'La ligue continue sur le nouveau site : connecte-toi avec Google et clique sur « Reprendre » ton équipe. Ce qui est fait ici n\'y sera plus repris.')),h('span',{class:'mb-go','aria-hidden':'true'},'→')));
@@ -3543,7 +3543,7 @@ function openCreateLeague(){leagueSheet('Créer une ligue',close=>{const box=h('
     try{let id=null;for(let i=0;i<8&&!id;i++){const c=newCode();const d=await S.fs.doc('leagueIndex/'+c).get();if(!d.exists)id=c}if(!id)throw new Error('code');
       await S.fs.doc('leagueIndex/'+id).set({name:nm.value.trim().slice(0,40),photo:ph.get(),format:fc.get(),owner:S.uid,members:[S.uid],createdAt:Date.now()});
       /* La ligue est ouverte tout de suite : free agency ouverte, chaque ami qui rejoint y ajoute son équipe jusqu'au début de la journée 1 */
-      await S.fs.doc('leagues/'+id+'/league/config').set({teams:[],format:fc.get(),journee:1,deadline:'',mercatoOpen:true,open:true,start:nextMonday(parisISO())});
+      await S.fs.doc('leagues/'+id+'/league/config').set({teams:[],format:fc.get(),journee:1,deadline:'',mercatoOpen:true,open:true,start:''});
       code=id;step=3;draw();loadMyLeagues()}
     catch(e){btn.disabled=false;btn.textContent='Créer la ligue';toast('Échec de la création, réessaie.')}};
   const draw=()=>{const p=[wizHead(step,LB)];
@@ -3551,11 +3551,11 @@ function openCreateLeague(){leagueSheet('Créer une ligue',close=>{const box=h('
       wizNav(null,h('button',{type:'button',class:'pri',onclick:()=>{if(nm.value.trim().length<2)return toast('Donne un nom à ta ligue (2 caractères minimum)');step=1;draw()}},'Suivant')));
     else if(step===1)p.push(h('h3',{},'Choisis son image'),ph.el,wizNav(goTo(0),h('button',{type:'button',class:'pri',onclick:goTo(2)},'Suivant')));
     else if(step===2)p.push(h('h3',{},'Quel format ?'),fc.el,
-      h('p',{class:'small muted',style:'margin:10px 0 0'},'Pas besoin de choisir le nombre d\x27équipes : la ligue est ouverte dès sa création, et tes amis la rejoignent avec le code jusqu\x27au début de la journée 1, le '+longDay(nextMonday(parisISO()))+'. En aller-retour, il faut un nombre pair d\x27équipes (et au moins 4) : sinon le début est repoussé d\x27une semaine.'),
+      h('p',{class:'small muted',style:'margin:10px 0 0'},'Pas besoin de choisir le nombre d\x27équipes : tes amis rejoignent la ligue avec le code, et c\x27est toi qui la démarres quand tout le monde est là (au moins 4 équipes, en nombre pair).'),
       wizNav(goTo(1),h('button',{type:'button',class:'pri',onclick:e=>create(e.currentTarget)},'Créer la ligue')));
     else p.push(h('div',{class:'join-pv'},leagueLogo({photo:ph.get()},64),h('div',{},h('strong',{},nm.value.trim()),h('span',{class:'small muted'},'Ligue créée · tu en es le commissaire'))),
       h('h3',{},'Invite tes amis'),h('p',{class:'small muted',style:'margin:0'},'Donne-leur ce code : ils l\x27entrent dans « Rejoindre une ligue » puis créent leur équipe.'),shareBox(code,nm.value.trim()),
-      h('p',{class:'small muted'},'Prochaine étape : crée ton équipe. Tes amis peuvent rejoindre jusqu\x27au début de la journée 1, le '+longDay(nextMonday(parisISO()))+'.'),
+      h('p',{class:'small muted'},'Prochaine étape : crée ton équipe. Tes amis peuvent rejoindre jusqu\x27à ce que tu démarres la ligue.'),
       wizNav(null,h('button',{type:'button',class:'pri',onclick:()=>switchLeague(code)},'Créer mon équipe →')));
     box.replaceChildren(...p);if(step===0)setTimeout(()=>nm.focus(),60)};
   nm.addEventListener('keydown',e=>{if(e.key==='Enter')box.querySelector('.wiz-nav .pri')?.click()});
@@ -3611,15 +3611,18 @@ function vJoinGate(){const mine=S.claims[S.uid],live=Object.values(S.claims).fil
   if(!S.gateT)S.gateT=setTimeout(()=>{S.gateT=null;if(S.cfg?.open&&!teams().some(t=>t.k===myTeam()))render()},4000);
   return h('div',{class:'card lob-wait'},h('img',{src:'mascotte/soucoupe.svg?v=4',alt:'',width:90}),h('div',{},h('strong',{},'Ton équipe entre dans la ligue…'),h('p',{class:'small muted',style:'margin:4px 0 0'},'Ça prend quelques secondes. Si rien ne bouge, recharge la page.')))}
 /* Bandeau d'une ligue ouverte : équipes inscrites, date de début, code à partager */
-function openBanner(){const N=teams().length,fmt=S.cfg.format,st=S.cfg.start;
-  const why=N<4?'Il faut au moins 4 équipes : encore '+(4-N)+'.':fmt!=='fin'&&N%2?'Aller-retour : il faut un nombre pair d\x27équipes, encore 1.':'';
+/* Ligue ouverte : pas de date imposée, le créateur la démarre quand il y a au moins 4 équipes en nombre pair.
+   Au démarrage, la journée 1 est fixée au lundi suivant (au moins 2 jours plus tard, le temps des enchères). */
+const firstMondayAfterStart=()=>{const t=parisISO();let m=nextMonday(t);const gap=(new Date(m+'T00:00:00Z')-new Date(t+'T00:00:00Z'))/864e5;if(gap<2)m=nextMonday(m);return m};
+function openBanner(){const N=teams().length,fmt=S.cfg.format,own=S.owner&&S.lid&&S.lid!=='parquet';
+  const why=N<4?'Il faut au moins 4 équipes pour démarrer : encore '+(4-N)+'.':N%2?'Il faut un nombre pair d\x27équipes pour démarrer : encore 1.':'';
   return h('div',{class:'card open-ban'},h('div',{class:'ob-top'},h('span',{class:'lc-tag cur'},'Inscriptions ouvertes'),h('strong',{},N+' équipe'+(N>1?'s':'')+' · '+(fmt==='fin'?'Jusqu\x27à la fin':'Aller-retour'))),
-    h('p',{class:'small',style:'margin:6px 0 0'},st?'La journée 1 commence le '+longDay(st)+'. Tes amis peuvent rejoindre la ligue jusque-là.':'Tes amis peuvent rejoindre la ligue jusqu\x27au début de la journée 1.'),
-    why?h('p',{class:'small warn-t',style:'margin:6px 0 0'},why+' Sinon, le début est repoussé d\x27une semaine.'):null,
+    h('p',{class:'small',style:'margin:6px 0 0'},own?'Tes amis rejoignent la ligue avec le code. C\x27est toi qui la démarres quand tout le monde est là.':'Le créateur démarre la ligue quand tout le monde est là. En attendant, prépare tes pré-offres.'),
+    why?h('p',{class:'small warn-t',style:'margin:6px 0 0'},why):h('p',{class:'small good',style:'margin:6px 0 0'},'Le compte est bon : la ligue peut démarrer.'),
     pendingMembers(),
     S.lid&&S.lid!=='parquet'?shareBox(S.lid,S.league?.name):null,
-    S.owner&&S.lid&&S.lid!=='parquet'&&!why?h('button',{type:'button',class:'sec',style:'margin-top:10px',onclick:async e=>{if(!confirm('Tout le monde est là ? Clore les inscriptions avec '+N+' équipes ?\nPlus personne ne pourra rejoindre, et les pré-offres deviennent de vraies offres : le premier tour se joue dès que chacun a validé.'))return;e.currentTarget.disabled=true;
-      try{await db.doc('league/config').update({open:false});await S.fs.doc('leagueIndex/'+S.lid).update({launched:true,size:N}).catch(()=>{});toast('Inscriptions closes : place aux enchères !')}catch(x){toast('Impossible de clore les inscriptions, réessaie.')}}},'Tout le monde est là : clore les inscriptions'):null)}
+    own?h('button',{type:'button',class:'pri',style:'margin-top:10px',disabled:!!why,onclick:async e=>{const st=firstMondayAfterStart();if(!confirm('Démarrer la ligue avec '+N+' équipes ?\nPlus personne ne pourra la rejoindre. Les pré-offres deviennent de vraies offres, puis les enchères se jouent. La journée 1 commencera le '+longDay(st)+'.'))return;e.currentTarget.disabled=true;
+      try{await db.doc('league/config').update({open:false,start:st});await S.fs.doc('leagueIndex/'+S.lid).update({launched:true,size:N}).catch(()=>{});toast('La ligue est lancée : place aux enchères !')}catch(x){e.currentTarget.disabled=false;toast('Impossible de démarrer la ligue, réessaie.')}}},why?'Démarrer la ligue (dès 4 équipes, en nombre pair)':'Démarrer la ligue'):null)}
 /* Membres qui ont rejoint la ligue sans avoir encore créé leur équipe (ils ne comptent pas tant qu'elle n'a pas de nom) */
 function pendingMembers(){const tk=new Set(teams().map(t=>t.k));const uids=(S.league?.members||[]).filter(u=>!tk.has(S.claims[u]?.team));if(!uids.length)return null;
   const nm=u=>{const c=S.claims[u],el=h('b',{},(c?.name||'').trim()||'Un nouveau membre');if(!(c?.name||'').trim()&&S.fs)S.fs.doc('profiles/'+u).get().then(d=>{const p=d.exists?d.data():null;if(p?.name)el.textContent=p.name+(p.first?' ('+p.first+')':'')}).catch(()=>{});return el};
