@@ -2259,7 +2259,7 @@ function vMesResultats(){const box=h('section',{class:'mes-matchs'},h('h2',{},'M
     const cards=list.map(({L,cfg,me,jr,name,err})=>{const head=h('div',{class:'mr-head'},leagueLogo(L,36),h('strong',{},L.name||'Ligue'));
       if(err)return h('div',{class:'card mr-card'},head,h('p',{class:'small muted'},'Impossible de charger cette ligue.'));
       if(!cfg||!me)return h('div',{class:'card mr-card'},head,h('p',{class:'small muted'},!cfg?'La ligue n\'est pas encore lancée.':'Tu n\'as pas encore d\'équipe dans cette ligue.'));
-      if(cfg.open){const N=(cfg.teams||[]).length;return h('div',{class:'card mr-card'},head,h('div',{class:'mr-row'},h('span',{class:'muted'},'Pas encore lancée · '+N+' équipe'+(N>1?'s':'')+' inscrite'+(N>1?'s':'')+'. Le calendrier arrive au lancement.')))}
+      if(cfg.open){const N=(cfg.teams||[]).length;return h('div',{class:'card mr-card'},head,h('p',{class:'small muted',style:'margin:10px 0 2px'},'Pas encore lancée · '+N+' équipe'+(N>1?'s':'')+' inscrite'+(N>1?'s':'')+'. Le calendrier arrive au lancement.'))}
       const here=L.id===S.lid||!S.fb;const nb=nbJFor(here?S.cfg:cfg);const j=Math.min(nb,Math.max(1,+cfg.journee||1));const rk=rankIn(here?S.cfg:cfg,jr,nb,me);
       const kpis=h('div',{class:'mr-kpis'},h('span',{class:'mr-kpi mr-kj'},h('small',{},'Journée'),h('b',{class:'num'},j+'/'+nb),h('i',{class:'mr-prog',style:'--p:'+(j/nb).toFixed(3),'aria-hidden':'true'})),
         h('span',{class:'mr-kpi mr-kr'+(rk.rank&&rk.rank<=3?' top r'+rk.rank:'')+(()=>{if(!rk.rank)return'';const m=rankMoveIn(here?S.cfg:cfg,jr,nb,me);return m>0?' mv-up':m<0?' mv-dn':' mv-eq'})()},h('small',{},'Classement'),h('b',{class:'num'},rk.rank?ordFr(rk.rank):'–',h('span',{class:'muted'},' / '+rk.n),rk.rank?mvBadge(me,rankMoveIn(here?S.cfg:cfg,jr,nb,me)):null),rk.row?h('span',{class:'small muted'},rk.row.v+' V · '+rk.row.d+' D'):null));
@@ -2413,7 +2413,7 @@ function bidsBoard(me,open){const T=teams();const st=k=>open&&faDone(k)?['Free a
   const nOk=T.filter(t=>bidsOk(t.k)).length;
   return h('details',{class:'card',open:true},h('summary',{style:'cursor:pointer;font-weight:600'},'Qui a validé ? '+nOk+' / '+T.length),
     h('div',{style:'margin-top:6px'},T.map(t=>{const[l,c]=st(t.k);return h('div',{class:'row small',style:'padding:3px 0'},userTap(h('span',{},tname(t.k)+(t.k===me?' (toi)':'')),t.k),h('span',{class:c},l))})),
-    h('p',{class:'small muted',style:'margin:6px 0 0'},'Les montants restent secrets jusqu\'au tour.'+(S.cfg?.open?' Le premier tour se joue à la clôture des inscriptions, dès que tout le monde a validé ses offres.':open?' Le tour se joue automatiquement dès que tout le monde a validé ses offres ou terminé sa free agency.':'')))}
+    h('p',{class:'small muted',style:'margin:6px 0 0'},'Les montants restent secrets jusqu\'au tour.'+(S.cfg?.open?' Le premier tour se joue au lancement de la ligue, dès que tout le monde a validé ses offres.':open?' Le tour se joue automatiquement dès que tout le monde a validé ses offres ou terminé sa free agency.':'')))}
 function pinfo(p){const il=injLabel(p);
   return h('div',{},h('div',{class:'small muted'},[p.nba,posLabel(p)].filter(Boolean).join(' · ')),
     h('div',{class:'small'},p.avg!=null?h('span',{},'Score moyen ',h('b',{class:'num'},String(p.avg)),h('span',{class:'muted'},p.gp?' ('+p.gp+' match'+(p.gp>1?'s':'')+' cette saison)':' (saison passée)')):h('span',{class:'muted'},p.rk?'Rookie, choix n° '+p.rk:'Pas de stats'),' · cote ',h('b',{class:'num'},p.cote+' M$'),p.cote<p.base?h('span',{class:'muted'},' (au lieu de '+p.base+')'):null),
@@ -2434,7 +2434,7 @@ function vMercato(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.o
       off?h('div',{class:'fa-legend'},h('span',{},h('i'),'Salaires'),h('span',{},h('i',{class:'off'}),'Offres en cours')):null),
     h('div',{class:'fa-kpis'},kpi(left+' M$','disponibles',left<0?'bad':'acc'),kpi(ro.length+' / '+MAX_ROSTER,'joueurs',ro.length<MIN_ROSTER?'bad':''),kpi(offers.length,offers.length>1?'offres en cours':'offre en cours')),
     ro.length<MIN_ROSTER?h('p',{class:'fa-warn'},'Il te faut au moins '+MIN_ROSTER+' joueurs.'):null));
-  if(preReg)box.append(h('div',{class:'card pf-rec'},h('strong',{},'Les inscriptions sont encore ouvertes'),h('p',{class:'small',style:'margin:6px 0 0'},'Tes offres sont des pré-offres : prépare-les et valide-les dès maintenant, personne ne les voit. Aucun joueur n\x27est attribué tant que tout le monde n\x27a pas rejoint : le premier tour se joue à la clôture des inscriptions'+(S.cfg.start?' (au plus tard le '+longDay(S.cfg.start)+')':'')+', dès que chacun a validé ses offres.')));
+  if(preReg)box.append(h('div',{class:'card pf-rec'},h('strong',{},'Les inscriptions sont encore ouvertes'),h('p',{class:'small',style:'margin:6px 0 0'},'Tes offres sont des pré-offres : prépare-les et valide-les dès maintenant, personne ne les voit. Aucun joueur n\x27est attribué tant que tout le monde n\x27a pas rejoint : le premier tour se joue au lancement de la ligue, dès que chacun a validé ses offres.')));
   /* Pré-offres faites avant le lancement : on les transforme en vraies offres (dans l'ordre de priorité, à la cote du jour au minimum, dans la limite du budget) */
   const preL=(bd?.pre||[]).filter(o=>pl(o.p));
   if(preL.length&&open&&!faDone(me)){const clean=()=>{const{id:_,pre:__,preAt:___,...rest}=bd||{};return rest};
@@ -3200,10 +3200,10 @@ function vRules(){const T=(head,rows)=>h('div',{class:'scroll'},h('table',{},h('
 function vAdmin(){const c=S.cfg;const box=h('div',{},h('h1',{},'Commissaire'));
   const st0=h('input',{type:'date',value:c.start||''});const co=h('input',{type:'checkbox',checked:!!c.compoOpen});
   const jn=h('input',{type:'number',min:1,max:NB_J,value:cur()}),dl=h('input',{type:'datetime-local',value:c.deadline||''}),mo=h('select',{},h('option',{value:'1',selected:!!c.mercatoOpen},'Ouvert (enchères)'),h('option',{value:'',selected:!c.mercatoOpen},'Fermé (agents libres)'));
-  box.append(h('h2',{},'Journée et free agency'),h('div',{class:'card'},h('div',{class:'grid2'},h('label',{},'Journée en cours',jn),h('label',{},'Free agency',mo)),h('label',{style:'margin-top:8px'},'Heure limite des compos',dl),
-    h('label',{style:'margin-top:8px'},'Lundi de la journée 1 (date des vrais matchs)',st0),
+  box.append(h('h2',{},'Journée et free agency'),h('div',{class:'card'},h('div',{class:'grid2'},c.open?null:h('label',{},'Journée en cours',jn),h('label',{},'Free agency',mo)),c.open?null:h('label',{style:'margin-top:8px'},'Heure limite des compos',dl),
+    c.open?null:h('label',{style:'margin-top:8px'},'Lundi de la journée 1 (date des vrais matchs)',st0),
     h('p',{class:'small muted',style:'margin:6px 0 0'},c.open?'Ligue pas encore lancée : le calendrier sera créé quand tu la démarreras.':c.start?'Journée '+cur()+' : matchs du '+dLabel(windowDates(cur())[0])+' au '+dLabel(windowDates(cur()).slice(-1)[0])+'. Les stats sont récupérées automatiquement le lendemain de la fin de chaque journée.':'Indique cette date pour activer la récupération automatique des stats.'),
-    h('label',{class:'inl',style:'margin-top:10px'},co,'Ouvrir les compos même si certaines équipes n\'ont pas terminé leur free agency'),
+    c.open?null:h('label',{class:'inl',style:'margin-top:10px'},co,'Ouvrir les compos même si certaines équipes n\'ont pas terminé leur free agency'),
     h('button',{type:'button',class:'pri',style:'margin-top:10px',onclick:()=>save(db.doc('league/config'),{...c,journee:Math.min(NB_J,Math.max(1,n(jn.value))),deadline:dl.value,mercatoOpen:!!mo.value,start:st0.value||'',compoOpen:co.checked},'Ligue mise à jour')},'Enregistrer')),
     h('p',{class:'small muted'},'Équipes prises : '+teams().map(t=>t.n+(Object.values(S.claims).some(x=>x.team===t.k&&!isDemo(x))?' ✓':' (libre)')).join(' · ')));
   box.append(h('h2',{},'Tester seul'),h('div',{class:'card'},h('p',{class:'small',style:'margin-top:0'},'Joue à la place d\'une équipe pour essayer la free agency, la compo et les échanges. Tes actions sont enregistrées pour cette équipe.'),
@@ -3213,7 +3213,7 @@ function vAdmin(){const c=S.cfg;const box=h('div',{},h('h1',{},'Commissaire'));
     c.mercatoOpen?h('p',{class:'small'},'Le tour se clôture tout seul dès que toutes les équipes ont validé leurs offres ou terminé leur free agency'+(roundReady()?' : c\'est le cas, clôture en cours.':'. En attente : '+(teams().filter(t=>!teamReadyFA(t.k)).map(t=>tname(t.k)).join(', ')||'au moins une offre validée')+'.')):null,
     c.mercatoOpen?h('p',{class:'small muted'},'Free agency terminée : '+(teams().filter(t=>faDone(t.k)).map(t=>tname(t.k)).join(', ')||'personne pour l\'instant')+'.'):null,
     h('button',{type:'button',class:'pri',disabled:!nb,onclick:S.demo?resolve:serverResolve},'Attribuer les joueurs')));
-  box.append(h('h2',{},'Saisir les stats et calculer'),statsEntry());
+  if(!c.open)box.append(h('h2',{},'Saisir les stats et calculer'),statsEntry());
   const ta=h('textarea',{placeholder:'Un joueur par ligne : Nom;moyenne fantasy (ou cote=XX)\nV. Wembanyama;28\nRookie X;cote=12'});
   box.append(h('h2',{},'Joueurs ('+S.players.length+')'),h('div',{class:'card'},h('p',{class:'small',style:'margin-top:0'},'La cote est calculée depuis la moyenne fantasy de la saison passée. Pour un rookie, écris cote=12, 7, 4, 2 ou 1.'),ta,h('button',{type:'button',class:'pri',style:'margin-top:8px',onclick:async()=>{
     const rows=ta.value.split('\n').map(l=>l.split(';')).filter(r=>r[0]&&r[0].trim());let k=0;for(const[nm,v]of rows){const name=nm.trim().slice(0,60);if(S.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))continue;
