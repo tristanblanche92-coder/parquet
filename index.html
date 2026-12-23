@@ -2217,7 +2217,7 @@ function vHome(embedded){const me=myTeam();const hasCfg=!!S.cfg;const j=hasCfg?c
       h('button',{type:'button',class:'lc-main',onclick:open,'aria-label':(curL?'Ouvrir ':'Entrer dans ')+(L.name||'la ligue')},
         h('span',{class:'lc-logo'},leagueLogo(L,64)),
         h('span',{class:'lc-txt'},
-          h('span',{class:'lc-tags'},curL&&S.fb?h('span',{class:'lc-tag cur'},'En cours'):null,admin?h('span',{class:'lc-tag'},'Commissaire'):null,watch||(curL&&S.spect)?h('span',{class:'lc-tag'},'📺 Assistant vidéo'):null),
+          h('span',{class:'lc-tags'},curL&&S.fb&&!S.cfg?.open?h('span',{class:'lc-tag cur'},'En cours'):null,admin?h('span',{class:'lc-tag'},'Commissaire'):null,watch||(curL&&S.spect)?h('span',{class:'lc-tag'},'📺 Assistant vidéo'):null),
           h('strong',{class:'lc-name'},L.name||'Ligue'),
           meL?h('span',{class:'lc-team'},teamJersey(meL,22)||null,h('b',{},club?.n||tname(meL)),hasCfg?h('span',{class:'muted'},' · '+roster(meL).length+' joueurs'):null):null,
           h('span',{class:'lc-status'+(curL&&js==='live'?' live':'')},curL&&js==='live'&&meL?h('span',{class:'live-dot','aria-hidden':'true'}):null,status)),
