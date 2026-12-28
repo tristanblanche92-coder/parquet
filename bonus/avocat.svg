@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Bonus L'avocat : un avocat (le fruit) en robe de plaidoirie, avec un marteau de juge">
+<defs><radialGradient id="g" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#3A3E46"/><stop offset="1" stop-color="#1C1E22"/></radialGradient><radialGradient id="k" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#C3CAD2"/><stop offset="1" stop-color="#8E98A3"/></radialGradient><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5E8A3A"/><stop offset="1" stop-color="#2F5222"/></linearGradient><radialGradient id="n" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#B5713F"/><stop offset="1" stop-color="#6E3D1C"/></radialGradient></defs><rect width="200" height="200" fill="url(#g)"/>
+<g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round"><path d="M100 12C122 12 130 34 137 56C146 80 160 98 158 128C156 164 130 186 100 186C70 186 44 164 42 128C40 98 54 80 63 56C70 34 78 12 100 12Z" fill="url(#a)" stroke-width="5"/>
+<path d="M100 24C114 24 120 42 126 60C134 84 146 100 145 128C143 156 124 172 100 172C76 172 57 156 55 128C54 100 66 84 74 60C80 42 86 24 100 24Z" fill="#E9E8A0" stroke="#C5D377" stroke-width="5"/>
+<path d="M22 204C24 160 42 138 66 130L100 160L134 130C158 138 176 160 178 204Z" fill="#23262C" stroke-width="5"/>
+<path d="M66 130L100 160L134 130L126 124L100 146L74 124Z" fill="#F6F4EF" stroke-width="4"/>
+<path d="M90 150H110L116 196L108 190L100 197L92 190L84 196Z" fill="#F6F4EF" stroke-width="4"/><path d="M96 160V184M104 160V184" stroke-width="2" opacity=".5"/>
+<circle cx="80" cy="76" r="15" fill="#FFF" stroke-width="5"/><circle cx="120" cy="76" r="15" fill="#FFF" stroke-width="5"/><path d="M95 74Q100 70 105 74" fill="none" stroke-width="5"/>
+<circle cx="84" cy="77" r="6" fill="#14161A" stroke="none"/><circle cx="116" cy="77" r="6" fill="#14161A" stroke="none"/><circle cx="86" cy="74" r="2" fill="#FFF" stroke="none"/><circle cx="118" cy="74" r="2" fill="#FFF" stroke="none"/>
+<path d="M66 54L88 56M134 50L112 56" fill="none" stroke-width="5"/>
+<ellipse cx="100" cy="99" rx="10" ry="9" fill="url(#n)" stroke-width="4"/><path d="M82 114Q100 128 120 110" fill="none" stroke-width="5"/>
+<g transform="rotate(28 160 150)"><path d="M156 128H164V186H156Z" fill="#8A5A32" stroke-width="4"/><rect x="136" y="104" width="48" height="26" rx="5" fill="#B5713F" stroke-width="5"/><path d="M146 104V130M174 104V130" stroke="#E8B45C" stroke-width="5"/></g>
+<ellipse cx="152" cy="164" rx="12" ry="10" fill="#5E8A3A" stroke-width="4"/></g></svg>

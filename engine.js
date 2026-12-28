@@ -23,15 +23,17 @@
  * @property {boolean} [free] Banc sans ordre : l'absent est remplacé par le meilleur remplaçant du même poste
  * @property {TacticalSub[]} [subs]
  * @property {string} [bonus]   Bonus joué
- * @property {string} [bp]      Joueur ciblé par Euro Step ou Wilt Chamberlain
+ * @property {string} [bp]      Joueur ciblé par Euro Step, Wilt Chamberlain ou Orange
  * @property {boolean} [auto]   Compo générée automatiquement
  * @typedef {Object} Effects    Effets de bonus subis ou obtenus par une équipe
  * @property {string|null} euro @property {string|null} wilt @property {boolean} paul @property {boolean} donkey @property {boolean} thibs
+ * @property {string|null} orange @property {boolean} pluie @property {boolean} boite @property {boolean} avocat
  * @typedef {Object} Line       Ligne d'une équipe dans le résultat
  * @property {string} p Joueur @property {'tit'|'auto'|'tact'|'euro'|'abs'} r Rôle @property {number} s Score retenu
  * @property {string} [from] Joueur remplacé @property {string} [why] @property {boolean} [wilt] @property {number} [paul] Score annulé
+ * @property {number} [orange] @property {number} [pluie] @property {number} [boite] @property {number} [avocat] Points ajoutés ou retirés par ces bonus
  * @typedef {Object} TeamResult
- * @property {Line[]} lines @property {number} total @property {string[]} notes @property {number} benchBest @property {string} bonus @property {boolean} auto
+ * @property {Line[]} lines @property {number} total @property {string[]} notes @property {number} benchBest @property {string} bonus @property {boolean} auto @property {boolean} [avocat] Malus annulés, luxury tax comprise
  * @typedef {(id: string) => string} CatsOf  Postes possibles d'un joueur, ex. 'GF'
  */
 
@@ -108,7 +110,7 @@ function createEngine(C) {
     return rec(0) ? res : null;
   }
 
-  /** @returns {Effects} */ const noEffects = () => ({ euro: null, wilt: null, paul: false, donkey: false, thibs: false });
+  /** @returns {Effects} */ const noEffects = () => ({ euro: null, wilt: null, paul: false, donkey: false, thibs: false, orange: null, pluie: false, boite: false, avocat: false });
 
   /** Effets des bonus des deux équipes, No no no compris. @param {Compo} A @param {Compo} B */
   function resolveBonuses(A, B) {
@@ -120,6 +122,10 @@ function createEngine(C) {
       else if (x === 'Paul') e[opp].paul = true;
       else if (x === 'Donkey') e[opp].donkey = true;
       else if (x === 'Coach Thibs') e[opp].thibs = true;
+      else if (x === 'Orange') e[own].orange = pick || 'auto';
+      else if (x === 'Pluie') e[own].pluie = true;
+      else if (x === 'Boite') e[opp].boite = true;
+      else if (x === 'Avocat') e[own].avocat = true;
     };
     const a = A.bonus || '', b = B.bonus || '';
     if (a === 'No no no' && b === 'No no no') notes.push("Double " + bn('No no no') + " : les effets s'annulent.");
@@ -177,12 +183,20 @@ function createEngine(C) {
       if (!l) l = [...lines].sort((x, y) => y.s - x.s)[0];
       if (l) { l.s *= 2; l.wilt = true; }
     }
+    const on = lines.filter((x) => x.r !== 'abs'); const top = () => [...on].sort((x, y) => y.s - x.s)[0];
+    if (eff.avocat) {
+      for (const l of on) { const m = -breakdown(stats[l.p]).reduce((s, x) => s + Math.min(0, x[1]), 0); if (m) { l.s += m; l.avocat = m; } }
+      notes.push(bn('Avocat') + ' : malus annulés.');
+    }
+    if (eff.orange) { const l = on.find((x) => x.p === eff.orange) || top(); if (l) { l.s += C.orangePts; l.orange = C.orangePts; } }
+    if (eff.pluie) for (const l of on) { const tp = num((stats[l.p] || {}).tp); if (tp) { l.s += tp; l.pluie = tp; } }
+    if (eff.boite && !eff.avocat) { const l = top(); if (l) { l.s -= C.boiteMalus; l.boite = C.boiteMalus; } }
     if (eff.paul) { const l = [...lines].filter((x) => x.r !== 'abs').sort((x, y) => y.s - x.s)[0]; if (l) { l.paul = l.s; l.s = Math.floor(l.s / 2); } }
     let total = lines.reduce((s, l) => s + l.s, 0);
-    if (eff.donkey) { total -= C.donkeyMalus; notes.push(bn('Donkey') + ' adverse : −' + C.donkeyMalus + '.'); }
+    if (eff.donkey && !eff.avocat) { total -= C.donkeyMalus; notes.push(bn('Donkey') + ' adverse : −' + C.donkeyMalus + '.'); }
     const benchScores = roster.filter((id) => !used.has(id)).map(sc).filter((v) => v != null);
     const benchBest = Math.max(0, .../** @type {number[]} */ (benchScores));
-    return { lines, total, notes, benchBest, bonus: c.bonus || '', auto: !!c.auto };
+    return { lines, total, notes, benchBest, bonus: c.bonus || '', auto: !!c.auto, ...(eff.avocat ? { avocat: true } : {}) };
   }
 
   /**
@@ -202,10 +216,34 @@ function createEngine(C) {
     return { a: ra, b: rb };
   }
 
+  /**
+   * Bonus d'une ligue, calculés une seule fois à son lancement et identiques pour tous ses managers.
+   * 1) nombre total : part des matchs avec un bonus (60 %, arrondi à l'inférieur) ;
+   * 2) répartition entre les forces (40 % forts, 30 % moyens, 30 % légers) au plus fort reste, le total tombe toujours juste ;
+   * 3) tirage au sort dans chaque force : un bonus ne revient une 2e fois que si tous ceux de sa force sont déjà sortis.
+   * @param {number} matches Matchs par manager dans la saison @param {() => number} [rnd] Hasard (Math.random par défaut)
+   * @returns {Record<string, number>} Bonus → nombre de fois jouable
+   */
+  function bonusHand(matches, rnd = Math.random) {
+    const total = Math.max(1, Math.floor(matches * C.bonusShare + 1e-9));
+    const parts = C.bonusTiers.map((/** @type {any} */ t, /** @type {number} */ i) => { const x = total * t.part, k = Math.floor(x + 1e-9); return { t, i, k, rest: x - k }; });
+    let left = total - parts.reduce((/** @type {number} */ s, /** @type {any} */ p) => s + p.k, 0);
+    for (const p of [...parts].sort((a, b) => (Math.abs(b.rest - a.rest) > 1e-9 ? b.rest - a.rest : a.i - b.i))) { if (left <= 0) break; p.k++; left--; }
+    /** @type {Record<string, number>} */ const hand = {};
+    for (const p of parts) {
+      /** @type {string[]} */ let bag = [];
+      for (let k = 0; k < p.k; k++) {
+        if (!bag.length) bag = [...p.t.bonus];
+        const b = bag.splice(Math.floor(rnd() * bag.length), 1)[0]; hand[b] = (hand[b] || 0) + 1;
+      }
+    }
+    return hand;
+  }
+
   /** Affiches d'une journée (indices d'équipes) : aller puis retour inversé. @param {number} j */
   const fixtures = (j) => C.rounds[(j - 1) % C.rounds.length].map(([x, y]) => (j > C.rounds.length ? [y, x] : [x, y]));
 
-  return { tier, score, breakdown, coteFrom, rookieCote, weeksOut, effCote, assignSlots, resolveBonuses, lineup, match, fixtures };
+  return { tier, score, breakdown, coteFrom, rookieCote, weeksOut, effCote, assignSlots, resolveBonuses, lineup, match, bonusHand, fixtures };
 }
 
 if (typeof window !== 'undefined') /** @type {any} */ (window).ParquetEngine = createEngine(/** @type {any} */ (window).PARQUET_CONFIG);

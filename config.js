@@ -13,6 +13,9 @@
  * @property {number} minRoster           Nombre minimum de joueurs par effectif
  * @property {number} maxRoster           Nombre maximum de joueurs par effectif
  * @property {number} bonusShare          Part des matchs avec un bonus par manager (0.6 = 60 %, arrondi à l'inférieur)
+ * @property {{ cle: string, nom: string, part: number, bonus: string[] }[]} bonusTiers  Forces de bonus : part des bonus de chaque manager et bonus tirés au sort dedans
+ * @property {number} orangePts           Effet du bonus Orange
+ * @property {number} boiteMalus          Effet du bonus Boîte à un
  * @property {number} journees            Nombre de journées (aller-retour, ligue de 6)
  * @property {number} starters            Nombre de titulaires qui marquent
  * @property {number} maxTacticalSubs     Remplacements tactiques autorisés
@@ -60,6 +63,14 @@ const PARQUET_CONFIG = Object.freeze({
   shooting: { minAttempts: 12, maxPct: 0.35, malus: 5 },
   ejectionMalus: 10,
   donkeyMalus: 10,
+  orangePts: 5,
+  boiteMalus: 5,
+  // Répartition des bonus d'une ligue, tirée au sort à son lancement (voir bonusHand dans engine.js)
+  bonusTiers: [
+    { cle: 'fort', nom: 'Fort', part: 0.4, bonus: ['Wilt Chamberlain', 'Paul', 'Euro Step', 'No no no'] },
+    { cle: 'moyen', nom: 'Moyen', part: 0.3, bonus: ['Donkey', 'Pluie'] },
+    { cle: 'faible', nom: 'Léger', part: 0.3, bonus: ['Orange', 'Boite', 'Avocat', 'Coach Thibs'] },
+  ],
   tieBreakBonus: 1,
   // Échanges : la masse salariale donnée et reçue doit être équivalente, écart max 10 % du plus gros des deux côtés
   tradeTolerance: 0.2,
@@ -70,6 +81,7 @@ const PARQUET_CONFIG = Object.freeze({
     // Rookies : cote selon le rang à la draft (choix 1 à 4 : 12 M$, etc.) ; au-delà du dernier seuil : min
     rookie: [[4, 12], [10, 7], [20, 4], [30, 2]],
   },
+  // Les 6 bonus d'origine : ligues lancées avant le tirage au sort (une fois chacun)
   bonus: ['Paul', 'Euro Step', 'Wilt Chamberlain', 'Donkey', 'Coach Thibs', 'No no no'],
   bonusText: {
     'Paul': 'Le score du meilleur joueur adverse est divisé par 2.',
@@ -78,9 +90,13 @@ const PARQUET_CONFIG = Object.freeze({
     'Donkey': "−10 points sur le score final de l'adversaire.",
     'Coach Thibs': "Annule les remplacements tactiques de l'adversaire.",
     'No no no': "Le bonus de l'adversaire se retourne contre lui.",
+    'Pluie': '+1 point par panier à 3 points de tes titulaires.',
+    'Orange': '+5 points pour un titulaire choisi.',
+    'Boite': '−5 points pour le meilleur joueur adverse.',
+    'Avocat': 'Annule tous les malus de ton équipe : pertes de balle, adresse, exclusions, Rachid, Boîte à un et luxury tax.',
   },
   // Nom affiché (les clés internes restent inchangées pour ne pas casser les compos déjà enregistrées)
-  bonusName: { 'Paul': 'Pas comme eux', 'No no no': 'Finger wag', 'Donkey': 'Rachid', 'Wilt Chamberlain': 'Wilt', 'Coach Thibs': 'Coach Pingouin' },
+  bonusName: { 'Paul': 'Pas comme eux', 'No no no': 'Finger wag', 'Donkey': 'Rachid', 'Wilt Chamberlain': 'Wilt', 'Coach Thibs': 'Coach Pingouin', 'Pluie': 'Pluie de trois', 'Orange': 'Orange de la mi-temps', 'Boite': 'Boîte à un', 'Avocat': "L'avocat" },
   bonusFlavor: {
     'Paul': 'Un joueur « différent » vient renforcer ta défense (92 dans la maison).',
     'Euro Step': "Ton 6e homme réussit ses appuis décalés et s'ajoute à ton 5.",
@@ -88,6 +104,10 @@ const PARQUET_CONFIG = Object.freeze({
     'Donkey': "Rachid a encore fait des siennes… C'est la faute technique de trop. Exclusion !",
     'Coach Thibs': "Le coach d'en face se transforme en pingouin et n'a pas compris qu'il pouvait utiliser plus de 5 joueurs.",
     'No no no': "55 ! C'est le nombre de fois que ton pivot a prononcé ces mots : « Not in my house ! »",
+    'Pluie': 'Sortez les parapluies : ça tombe de partout, même depuis le parking.',
+    'Orange': 'Comme chez les poussins : un quartier d\'orange et ça repart.',
+    'Boite': 'Un défenseur collé au maillot, du vestiaire jusqu\'au parking.',
+    'Avocat': 'Objection ! Ton équipe plaide non coupable.',
   },
   subStats: [['pts', 'points'], ['reb', 'rebonds'], ['ast', 'passes'], ['blk', 'contres'], ['stl', 'interceptions'], ['tp', 'paniers à 3 pts']],
   rounds: [

@@ -89,7 +89,7 @@
     const r2 = E.resolveBonuses({ st: [], bonus: 'No no no' }, { st: [], bonus: 'Wilt Chamberlain' });
     eq('No no no contre Wilt : le doublement profite au joueur du No no no', [r2.e.a.wilt, r2.e.b.wilt], ['auto', null]);
     const r3 = E.resolveBonuses({ st: [], bonus: 'No no no' }, { st: [], bonus: 'No no no' });
-    eq('Double No no no : aucun effet', JSON.stringify(r3.e.a) + JSON.stringify(r3.e.b), JSON.stringify({ euro: null, wilt: null, paul: false, donkey: false, thibs: false }).repeat(2));
+    eq('Double No no no : aucun effet', [...Object.values(r3.e.a), ...Object.values(r3.e.b)].some(Boolean), false);
   }
   {
     // Match vérifié ensemble : Ari 102 – 100 Dit l'âne (Wilt ×2, remplacement tactique, absent remplacé, malus tir, exclusion, Donkey)
@@ -112,6 +112,42 @@
     eq('Paul divise par 2 le meilleur joueur adverse (100 → 90)', m2.b.total, 90);
     const m3 = E.match({ ...A, compo: { ...A.compo, bonus: 'Euro Step', bp: 'x6' } }, B, stats, all);
     eq('Euro Step : le remplaçant choisi compte en plus (100 + 15)', m3.a.total, 115);
+  }
+
+  // ---------- Nouveaux bonus ----------
+  {
+    const side = (/** @type {string} */ x, /** @type {string} */ bonus, bp = '') => ({ roster: [1, 2, 3, 4, 5].map((i) => x + i), compo: { st: [1, 2, 3, 4, 5].map((i) => x + i), bench: [], bonus, bp } });
+    /** @type {Record<string, any>} */ const stats = {};
+    for (const x of ['x', 'y']) for (const i of [1, 2, 3, 4, 5]) stats[x + i] = { played: true, pts: 20 + i, tp: 1 };
+    stats.x1 = { played: true, pts: 21, tp: 1, tov: 5, ex: true };
+    const t = (/** @type {string} */ a, /** @type {string} */ b, bp = '') => { const m = E.match(side('x', a, bp), side('y', b), stats, all); return [m.a.total, m.b.total]; };
+    eq('Sans bonus : 102 – 115', t('', ''), [102, 115]);
+    eq('Orange : +5 au titulaire choisi', E.match(side('x', 'Orange', 'x2'), side('y', ''), stats, all).a.lines[1].s, 27);
+    eq('Orange : +5 au total', t('Orange', ''), [107, 115]);
+    eq('Pluie de trois : +1 par panier à 3 points', t('Pluie', ''), [107, 115]);
+    eq('Boîte à un : −5 au meilleur adverse', t('Boite', ''), [102, 110]);
+    eq('Avocat : malus de stats annulés', t('Avocat', ''), [115, 115]);
+    eq('Avocat contre Rachid et Boîte à un', [t('Avocat', 'Donkey')[0], t('Avocat', 'Boite')[0]], [115, 115]);
+    eq('Finger wag contre Orange, Pluie, Boîte à un', [t('No no no', 'Orange'), t('No no no', 'Pluie'), t('No no no', 'Boite')], [[107, 115], [107, 115], [102, 110]]);
+    eq('Pas comme eux passe malgré l\'avocat', t('Avocat', 'Paul')[0], 102);
+  }
+
+  // ---------- Tirage des bonus d'une ligue ----------
+  {
+    const by = (/** @type {number} */ m) => { const hd = E.bonusHand(m); return C.bonusTiers.map((/** @type {any} */ x) => x.bonus.reduce((/** @type {number} */ s, /** @type {string} */ b) => s + (hd[b] || 0), 0)); };
+    eq('6 matchs : 3 bonus = 1 fort, 1 moyen, 1 léger', by(6), [1, 1, 1]);
+    eq('10 matchs : 6 bonus = 2, 2, 2', by(10), [2, 2, 2]);
+    eq('18 matchs : 10 bonus = 4, 3, 3', by(18), [4, 3, 3]);
+    eq('38 matchs : 22 bonus = 9, 7, 6', by(38), [9, 7, 6]);
+    let ok = true, spread = true; const seen = new Set();
+    for (let m = 1; m <= 82; m++) for (let r = 0; r < 40; r++) {
+      const hd = E.bonusHand(m); const sum = Object.values(hd).reduce((s, v) => s + v, 0); if (sum !== Math.max(1, Math.floor(m * C.bonusShare + 1e-9))) ok = false;
+      for (const x of C.bonusTiers) { const v = x.bonus.map((/** @type {string} */ b) => hd[b] || 0); if (Math.max(...v) - Math.min(...v) > 1) spread = false; }
+      Object.keys(hd).forEach((b) => seen.add(b));
+    }
+    eq('1 à 82 matchs : le total tombe toujours juste', ok, true);
+    eq('Aucun bonus répété avant que les autres de sa force soient sortis', spread, true);
+    eq('Les 10 bonus peuvent sortir', seen.size, 10);
   }
 
   // ---------- Calendrier ----------
