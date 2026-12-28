@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Bonus Tradition : un alien boulanger qui serre contre lui une baguette tradition aux bouts pointus">
+<defs><radialGradient id="g" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#3A3E46"/><stop offset="1" stop-color="#1C1E22"/></radialGradient><radialGradient id="k" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#C3CAD2"/><stop offset="1" stop-color="#8E98A3"/></radialGradient>
+<linearGradient id="t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A4A18"/><stop offset=".35" stop-color="#D08A3A"/><stop offset=".65" stop-color="#C0742A"/><stop offset="1" stop-color="#7A3E12"/></linearGradient></defs>
+<rect width="200" height="200" fill="url(#g)"/>
+<g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+<path d="M10 204Q14 160 52 150H112Q150 160 154 204Z" fill="#E8853D" stroke-width="5"/>
+<path d="M54 152L58 204H106L110 152Q82 168 54 152Z" fill="#F6F4EF" stroke-width="4"/>
+<path d="M72 130L70 154H94L92 130Z" fill="#9EA7B1" stroke-width="4"/>
+<g transform="translate(6 40) scale(.76)"><path d="M100 14C144 14 166 40 164 70C162 98 132 120 100 130C68 120 38 98 36 70C34 40 56 14 100 14Z" fill="url(#k)" stroke-width="6"/>
+<path d="M54 76Q68 58 84 76M116 76Q132 58 146 76" fill="none" stroke-width="7"/><path d="M80 100Q100 118 120 100" fill="none" stroke-width="6"/>
+<ellipse cx="54" cy="92" rx="9" ry="5" fill="#E8853D" opacity=".5" stroke="none"/><ellipse cx="146" cy="92" rx="9" ry="5" fill="#E8853D" opacity=".5" stroke="none"/></g>
+<path d="M44 62C22 58 20 30 44 28C50 10 76 8 84 18C98 6 122 14 122 30C144 32 142 58 120 62V72Q82 62 44 72Z" fill="#F6F4EF" stroke-width="5"/><path d="M62 40V54M82 34V52M102 40V54" fill="none" stroke-width="3" opacity=".45"/>
+<g transform="rotate(24 142 112)"><path d="M142 4C150 16 161 34 163 62C166 92 165 136 162 162C160 184 150 206 142 216C134 206 124 184 122 162C119 136 118 92 121 62C123 34 134 16 142 4Z" fill="url(#t)" stroke-width="5"/>
+<path d="M131 60Q140 34 152 38Q150 58 135 68ZM128 100Q138 72 157 76Q155 98 132 110ZM128 142Q138 114 157 118Q155 140 132 152ZM131 182Q138 156 154 160Q152 178 136 190Z" fill="#F3D9A4" stroke="#6E3A10" stroke-width="3.5"/>
+<path d="M136 56Q142 46 148 44M134 98Q142 86 151 83M134 140Q142 128 151 125M137 180Q142 170 149 166" fill="none" stroke="#FFF" stroke-width="3" opacity=".6"/>
+<g fill="#FFF" stroke="none" opacity=".55"><circle cx="127" cy="84" r="1.8"/><circle cx="159" cy="108" r="1.8"/><circle cx="126" cy="126" r="1.8"/><circle cx="157" cy="150" r="1.8"/><circle cx="142" cy="24" r="1.6"/><circle cx="146" cy="200" r="1.6"/></g></g>
+<path d="M146 188C132 192 112 184 110 170C109 160 118 156 126 160L148 168C158 172 158 184 146 188Z" fill="#9EA7B1" stroke-width="4"/><path d="M128 164L124 172M137 167L134 176" fill="none" stroke-width="2.5" opacity=".6"/>
+</g></svg>

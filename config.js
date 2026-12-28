@@ -13,9 +13,8 @@
  * @property {number} minRoster           Nombre minimum de joueurs par effectif
  * @property {number} maxRoster           Nombre maximum de joueurs par effectif
  * @property {number} bonusShare          Part des matchs avec un bonus par manager (0.6 = 60 %, arrondi à l'inférieur)
- * @property {{ cle: string, nom: string, part: number, bonus: string[] }[]} bonusTiers  Forces de bonus : part des bonus de chaque manager et bonus tirés au sort dedans
- * @property {number} orangePts           Effet du bonus Orange
- * @property {number} boiteMalus          Effet du bonus Boîte à un
+ * @property {{ cle: string, part: number, bonus: string[] }[]} bonusTiers  Forces de bonus : part des bonus de chaque manager et bonus tirés au sort dedans
+ * @property {number} cannePts            Effet du bonus Canne à pêche
  * @property {number} journees            Nombre de journées (aller-retour, ligue de 6)
  * @property {number} starters            Nombre de titulaires qui marquent
  * @property {number} maxTacticalSubs     Remplacements tactiques autorisés
@@ -63,13 +62,12 @@ const PARQUET_CONFIG = Object.freeze({
   shooting: { minAttempts: 12, maxPct: 0.35, malus: 5 },
   ejectionMalus: 10,
   donkeyMalus: 10,
-  orangePts: 5,
-  boiteMalus: 5,
-  // Répartition des bonus d'une ligue, tirée au sort à son lancement (voir bonusHand dans engine.js)
+  cannePts: 5,
+  // Répartition des bonus d'une ligue, tirée au sort à son lancement (voir bonusHand dans engine.js). La force n'est jamais montrée aux joueurs.
   bonusTiers: [
-    { cle: 'fort', nom: 'Fort', part: 0.4, bonus: ['Wilt Chamberlain', 'Paul', 'Euro Step', 'No no no'] },
-    { cle: 'moyen', nom: 'Moyen', part: 0.3, bonus: ['Donkey', 'Pluie'] },
-    { cle: 'faible', nom: 'Léger', part: 0.3, bonus: ['Orange', 'Boite', 'Avocat', 'Coach Thibs'] },
+    { cle: 'fort', part: 0.4, bonus: ['Wilt Chamberlain', 'Paul', 'Euro Step', 'No no no'] },
+    { cle: 'moyen', part: 0.3, bonus: ['Donkey', 'Pluie', 'Tradition'] },
+    { cle: 'faible', part: 0.3, bonus: ['Canne', 'Avocat', 'Coach Thibs'] },
   ],
   tieBreakBonus: 1,
   // Échanges : la masse salariale donnée et reçue doit être équivalente, écart max 10 % du plus gros des deux côtés
@@ -91,12 +89,12 @@ const PARQUET_CONFIG = Object.freeze({
     'Coach Thibs': "Annule les remplacements tactiques de l'adversaire.",
     'No no no': "Le bonus de l'adversaire se retourne contre lui.",
     'Pluie': '+1 point par panier à 3 points de tes titulaires.',
-    'Orange': '+5 points pour un titulaire choisi.',
-    'Boite': '−5 points pour le meilleur joueur adverse.',
-    'Avocat': 'Annule tous les malus de ton équipe : pertes de balle, adresse, exclusions, Rachid, Boîte à un et luxury tax.',
+    'Canne': '+5 points pour un titulaire choisi.',
+    'Tradition': "Les paliers de l'adversaire (rebonds, passes, contres…) ne comptent plus : il ne garde que ses points marqués, moins ses malus.",
+    'Avocat': 'Annule tous les malus de ton équipe : pertes de balle, adresse, exclusions, Rachid et luxury tax.',
   },
   // Nom affiché (les clés internes restent inchangées pour ne pas casser les compos déjà enregistrées)
-  bonusName: { 'Paul': 'Pas comme eux', 'No no no': 'Finger wag', 'Donkey': 'Rachid', 'Wilt Chamberlain': 'Wilt', 'Coach Thibs': 'Coach Pingouin', 'Pluie': 'Pluie de trois', 'Orange': 'Orange de la mi-temps', 'Boite': 'Boîte à un', 'Avocat': "L'avocat" },
+  bonusName: { 'Paul': 'Pas comme eux', 'No no no': 'Finger wag', 'Donkey': 'Rachid', 'Wilt Chamberlain': 'Wilt', 'Coach Thibs': 'Coach Pingouin', 'Pluie': 'Pluie de trois', 'Canne': 'Canne à pêche', 'Tradition': 'Tradition', 'Avocat': "L'avocat" },
   bonusFlavor: {
     'Paul': 'Un joueur « différent » vient renforcer ta défense (92 dans la maison).',
     'Euro Step': "Ton 6e homme réussit ses appuis décalés et s'ajoute à ton 5.",
@@ -105,9 +103,9 @@ const PARQUET_CONFIG = Object.freeze({
     'Coach Thibs': "Le coach d'en face se transforme en pingouin et n'a pas compris qu'il pouvait utiliser plus de 5 joueurs.",
     'No no no': "55 ! C'est le nombre de fois que ton pivot a prononcé ces mots : « Not in my house ! »",
     'Pluie': 'Sortez les parapluies : ça tombe de partout, même depuis le parking.',
-    'Orange': 'Comme chez les poussins : un quartier d\'orange et ça repart.',
-    'Boite': 'Un défenseur collé au maillot, du vestiaire jusqu\'au parking.',
-    'Avocat': 'Objection ! Ton équipe plaide non coupable.',
+    'Canne': 'Il lance sa ligne, il attend… et ça mord. La prise finit toujours dans le panier.',
+    'Tradition': 'Une tradition, pas trop cuite ! La recette à l\'ancienne : des points, et rien d\'autre dans la pâte.',
+    'Avocat': 'Objection, votre honneur ! Toujours mûr au bon moment, il fait acquitter toute ton équipe.',
   },
   subStats: [['pts', 'points'], ['reb', 'rebonds'], ['ast', 'passes'], ['blk', 'contres'], ['stl', 'interceptions'], ['tp', 'paniers à 3 pts']],
   rounds: [

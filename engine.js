@@ -23,15 +23,15 @@
  * @property {boolean} [free] Banc sans ordre : l'absent est remplacé par le meilleur remplaçant du même poste
  * @property {TacticalSub[]} [subs]
  * @property {string} [bonus]   Bonus joué
- * @property {string} [bp]      Joueur ciblé par Euro Step, Wilt Chamberlain ou Orange
+ * @property {string} [bp]      Joueur ciblé par Euro Step, Wilt Chamberlain ou Canne
  * @property {boolean} [auto]   Compo générée automatiquement
  * @typedef {Object} Effects    Effets de bonus subis ou obtenus par une équipe
  * @property {string|null} euro @property {string|null} wilt @property {boolean} paul @property {boolean} donkey @property {boolean} thibs
- * @property {string|null} orange @property {boolean} pluie @property {boolean} boite @property {boolean} avocat
+ * @property {string|null} canne @property {boolean} pluie @property {boolean} tradition @property {boolean} avocat
  * @typedef {Object} Line       Ligne d'une équipe dans le résultat
  * @property {string} p Joueur @property {'tit'|'auto'|'tact'|'euro'|'abs'} r Rôle @property {number} s Score retenu
  * @property {string} [from] Joueur remplacé @property {string} [why] @property {boolean} [wilt] @property {number} [paul] Score annulé
- * @property {number} [orange] @property {number} [pluie] @property {number} [boite] @property {number} [avocat] Points ajoutés ou retirés par ces bonus
+ * @property {number} [canne] @property {number} [pluie] @property {number} [tradition] @property {number} [avocat] Points ajoutés ou retirés par ces bonus
  * @typedef {Object} TeamResult
  * @property {Line[]} lines @property {number} total @property {string[]} notes @property {number} benchBest @property {string} bonus @property {boolean} auto @property {boolean} [avocat] Malus annulés, luxury tax comprise
  * @typedef {(id: string) => string} CatsOf  Postes possibles d'un joueur, ex. 'GF'
@@ -110,7 +110,7 @@ function createEngine(C) {
     return rec(0) ? res : null;
   }
 
-  /** @returns {Effects} */ const noEffects = () => ({ euro: null, wilt: null, paul: false, donkey: false, thibs: false, orange: null, pluie: false, boite: false, avocat: false });
+  /** @returns {Effects} */ const noEffects = () => ({ euro: null, wilt: null, paul: false, donkey: false, thibs: false, canne: null, pluie: false, tradition: false, avocat: false });
 
   /** Effets des bonus des deux équipes, No no no compris. @param {Compo} A @param {Compo} B */
   function resolveBonuses(A, B) {
@@ -122,9 +122,9 @@ function createEngine(C) {
       else if (x === 'Paul') e[opp].paul = true;
       else if (x === 'Donkey') e[opp].donkey = true;
       else if (x === 'Coach Thibs') e[opp].thibs = true;
-      else if (x === 'Orange') e[own].orange = pick || 'auto';
+      else if (x === 'Canne') e[own].canne = pick || 'auto';
       else if (x === 'Pluie') e[own].pluie = true;
-      else if (x === 'Boite') e[opp].boite = true;
+      else if (x === 'Tradition') e[opp].tradition = true;
       else if (x === 'Avocat') e[own].avocat = true;
     };
     const a = A.bonus || '', b = B.bonus || '';
@@ -178,6 +178,12 @@ function createEngine(C) {
       if (!id) id = benchOrder.filter((b) => !used.has(b) && sc(b) != null).sort((x, y) => num(sc(y)) - num(sc(x)))[0] || null;
       if (id) { used.add(id); lines.push({ p: id, r: 'euro', s: /** @type {number} */ (sc(id)) }); } else notes.push("Euro Step : aucun remplaçant n'a joué.");
     }
+    /* Tradition adverse : seuls les points marqués restent ; les paliers, le triple-double et le clutch sautent, les malus sont gardés */
+    if (eff.tradition) for (const l of lines) {
+      if (l.r === 'abs') continue;
+      const plus = breakdown(stats[l.p]).reduce((s, x) => s + Math.max(0, x[1]), 0) - num((stats[l.p] || {}).pts);
+      if (plus > 0) { l.s -= plus; l.tradition = plus; }
+    }
     if (eff.wilt) {
       let l = eff.wilt !== 'auto' ? lines.find((x) => x.p === eff.wilt && x.r !== 'abs') : undefined;
       if (!l) l = [...lines].sort((x, y) => y.s - x.s)[0];
@@ -188,9 +194,8 @@ function createEngine(C) {
       for (const l of on) { const m = -breakdown(stats[l.p]).reduce((s, x) => s + Math.min(0, x[1]), 0); if (m) { l.s += m; l.avocat = m; } }
       notes.push(bn('Avocat') + ' : malus annulés.');
     }
-    if (eff.orange) { const l = on.find((x) => x.p === eff.orange) || top(); if (l) { l.s += C.orangePts; l.orange = C.orangePts; } }
+    if (eff.canne) { const l = on.find((x) => x.p === eff.canne) || top(); if (l) { l.s += C.cannePts; l.canne = C.cannePts; } }
     if (eff.pluie) for (const l of on) { const tp = num((stats[l.p] || {}).tp); if (tp) { l.s += tp; l.pluie = tp; } }
-    if (eff.boite && !eff.avocat) { const l = top(); if (l) { l.s -= C.boiteMalus; l.boite = C.boiteMalus; } }
     if (eff.paul) { const l = [...lines].filter((x) => x.r !== 'abs').sort((x, y) => y.s - x.s)[0]; if (l) { l.paul = l.s; l.s = Math.floor(l.s / 2); } }
     let total = lines.reduce((s, l) => s + l.s, 0);
     if (eff.donkey && !eff.avocat) { total -= C.donkeyMalus; notes.push(bn('Donkey') + ' adverse : −' + C.donkeyMalus + '.'); }

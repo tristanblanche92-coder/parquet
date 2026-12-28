@@ -122,13 +122,24 @@
     stats.x1 = { played: true, pts: 21, tp: 1, tov: 5, ex: true };
     const t = (/** @type {string} */ a, /** @type {string} */ b, bp = '') => { const m = E.match(side('x', a, bp), side('y', b), stats, all); return [m.a.total, m.b.total]; };
     eq('Sans bonus : 102 – 115', t('', ''), [102, 115]);
-    eq('Orange : +5 au titulaire choisi', E.match(side('x', 'Orange', 'x2'), side('y', ''), stats, all).a.lines[1].s, 27);
-    eq('Orange : +5 au total', t('Orange', ''), [107, 115]);
+    eq('Canne à pêche : +5 au titulaire choisi', E.match(side('x', 'Canne', 'x2'), side('y', ''), stats, all).a.lines[1].s, 27);
+    eq('Canne à pêche : +5 au total', t('Canne', ''), [107, 115]);
     eq('Pluie de trois : +1 par panier à 3 points', t('Pluie', ''), [107, 115]);
-    eq('Boîte à un : −5 au meilleur adverse', t('Boite', ''), [102, 110]);
+    {
+      const s2 = { ...stats, y1: { played: true, pts: 20, reb: 12, ast: 11, blk: 10, tp: 5, tov: 6 }, y2: { played: true, pts: 0, reb: 15, cl: true, ex: true } };
+      const g = (/** @type {string} */ a, /** @type {string} */ b) => E.match(side('x', a), side('y', b), s2, all);
+      const m = g('Tradition', '');
+      eq('Tradition : 20 pts + paliers − 3 (6 pertes) = 17', m.b.lines[0].s, 17);
+      eq('Tradition : 0 pt, clutch et rebonds effacés, exclusion gardée = −10', m.b.lines[1].s, -10);
+      eq('Tradition : score sans bonus − points effacés', m.b.lines.map((l) => l.s + (l.tradition || 0)), g('', '').b.lines.map((l) => l.s));
+      eq('Tradition ne touche pas celui qui la joue', m.a.total, 102);
+      eq('Finger wag contre Tradition : elle frappe celui qui l\'a posée', g('No no no', 'Tradition').b.total, m.b.total);
+      eq('Tradition contre Wilt : le double porte sur les points seuls', E.match(side('x', 'Tradition'), side('y', 'Wilt Chamberlain', 'y1'), s2, all).b.lines[0].s, 34);
+      eq('Tradition contre L\'avocat : ni paliers ni malus, il reste les points', g('Tradition', 'Avocat').b.lines.slice(0, 2).map((l) => l.s), [20, 0]);
+    }
     eq('Avocat : malus de stats annulés', t('Avocat', ''), [115, 115]);
-    eq('Avocat contre Rachid et Boîte à un', [t('Avocat', 'Donkey')[0], t('Avocat', 'Boite')[0]], [115, 115]);
-    eq('Finger wag contre Orange, Pluie, Boîte à un', [t('No no no', 'Orange'), t('No no no', 'Pluie'), t('No no no', 'Boite')], [[107, 115], [107, 115], [102, 110]]);
+    eq('Avocat contre Rachid', t('Avocat', 'Donkey')[0], 115);
+    eq('Finger wag contre Canne à pêche et Pluie de trois', [t('No no no', 'Canne'), t('No no no', 'Pluie')], [[107, 115], [107, 115]]);
     eq('Pas comme eux passe malgré l\'avocat', t('Avocat', 'Paul')[0], 102);
   }
 

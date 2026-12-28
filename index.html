@@ -55,9 +55,8 @@ th{font-size:12px;color:var(--mut)}th:first-child,td:first-child{text-align:left
 .scroll{overflow-x:auto}
 .bico{display:inline-block;flex:none;color:var(--ink);vertical-align:middle}.bico svg{width:100%;height:100%;display:block}
 .board .bico{color:#F2F1EC;--soft:#2A2D33;--card:#14161A}
-/* Force d'un bonus et fois restantes */
+/* Fois restantes d'un bonus */
 .bcard strong .bleft{display:inline-block;margin-left:7px;padding:1px 8px;border-radius:999px;background:var(--ink);color:var(--card);font:700 11px/1.5 Inter,sans-serif;vertical-align:1px}
-.btier{display:inline-flex;align-items:center;gap:5px;margin:2px 0;font:700 11px/1.4 Inter,sans-serif;letter-spacing:0;text-transform:none}.btier::before{content:'';width:22px;height:5px;border-radius:3px;background:linear-gradient(90deg,currentColor var(--f),color-mix(in srgb,currentColor 25%,transparent) var(--f))}.btier.fort{--f:100%}.btier.moyen{--f:62%}.btier.faible{--f:30%}
 .br-mine{padding:10px 14px;border-radius:12px;border:1px solid var(--accline);background:var(--acc2)}
 .bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .bcard{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
@@ -1593,9 +1592,9 @@ dialog.fn-ask{border:0;border-radius:24px;padding:0;max-width:380px;width:calc(1
   /* Repositionne la pastille orange du menu à gauche, mesurée quand le menu était caché */
   const ind=document.querySelector('.sidenav .sn-ind'),a=document.querySelector('.sidenav .sn-item.on');if(ind&&a&&a.offsetWidth&&(was!==now||!ind.offsetWidth)){ind.hidden=false;ind.style.transition='none';Object.assign(ind.style,{top:a.offsetTop+'px',left:a.offsetLeft+'px',width:a.offsetWidth+'px',height:a.offsetHeight+'px'});void ind.offsetWidth;ind.style.transition=''}};
   f();addEventListener('resize',f)})();</script>
-<script src="config.js?v=20261228"></script>
+<script src="config.js?v=20261228b"></script>
 <script src="firebase-config.js"></script>
-<script src="engine.js?v=20261228"></script>
+<script src="engine.js?v=20261228b"></script>
 <script>
 {
 /* ================= Règles du jeu : tout vient de config.js, le calcul de engine.js ================= */
@@ -1606,14 +1605,14 @@ const BUDGET=C.budget, MIN_ROSTER=C.minRoster, MAX_ROSTER=C.maxRoster||17, NB_J0
 /* Bonus par manager : 60 % des matchs de la ligue, arrondi à l'inférieur (6 matchs → 3, 10 matchs → 6) */
 /* Au lancement d'une ligue, ses bonus sont tirés au sort (E.bonusHand) et gardés dans sa config (hand : bonus → nombre de fois), les mêmes pour tous.
    Une ligue lancée avant ce tirage garde les 6 bonus d'origine, une fois chacun. */
-const handOf=()=>S.cfg?.hand||null;const TIERS=C.bonusTiers||[];const tierOf=b=>TIERS.find(t=>t.bonus.includes(b));
-const bonusList=()=>{const hd=handOf();return hd?TIERS.flatMap(t=>t.bonus).filter(b=>n(hd[b])>0):BONUS};
+const handOf=()=>S.cfg?.hand||null;/* Les 10 bonus, sans ordre de force : elle n'est jamais montrée aux joueurs */
+const BONUS_ALL=[...new Set([...C.bonus,...(C.bonusTiers||[]).flatMap(t=>t.bonus)])];
+const bonusList=()=>{const hd=handOf();return hd?BONUS_ALL.filter(b=>n(hd[b])>0):BONUS};
 const bonusMax=b=>{const hd=handOf();return hd?n(hd[b]):1};
 const bonusN=()=>{const hd=handOf();return hd?Object.values(hd).reduce((s,v)=>s+n(v),0):Math.max(1,Math.floor(NB_J*(C.bonusShare||.6)))};
 const drawHand=cfg=>E.bonusHand(nbJFor(cfg));
-const tierTag=b=>{const t=tierOf(b);return t?h('span',{class:'btier '+t.cle},t.nom):null};
 /* Bonus qui visent un joueur : [libellé du choix, liste proposée] */
-const BONUS_AIM={'Euro Step':['Remplaçant qui compte en plus','bench'],'Wilt Chamberlain':['Joueur dont le score est doublé','st'],'Orange':['Titulaire qui gagne +'+(C.orangePts||5),'st']};
+const BONUS_AIM={'Euro Step':['Remplaçant qui compte en plus','bench'],'Wilt Chamberlain':['Joueur dont le score est doublé','st'],'Canne':['Titulaire qui gagne +'+(C.cannePts||5),'st']};
 const BONUS=C.bonus, BONUS_TXT=C.bonusText, BONUS_FLAV=C.bonusFlavor||{};const BN=b=>(C.bonusName&&C.bonusName[b])||b;
 /* Illustrations maison des bonus (SVG originaux, couleurs du thème) */
 const SV=b=>'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+b+'</svg>';
@@ -1625,7 +1624,7 @@ const BONUS_ICON={
  'Coach Thibs':SV('<rect x="9" y="7" width="26" height="36" rx="3" fill="var(--soft)"/><path d="M17 7V4.5h10V7"/><path d="M15 19h13l-3-3M29 28H16l3 3"/><path d="M6 42L42 8" stroke="var(--acc)" stroke-width="3.2"/><circle cx="39" cy="37" r="4" fill="currentColor" stroke="none"/><path d="M35 37h-4"/>'),
  'No no no':SV('<path d="M19 44h11c3 0 5-2.5 5-5.5V28c0-1.7-1.3-3-3-3s-3 1.3-3 3v-1.5c0-1.7-1.3-3-3-3s-3 1.3-3 3V8.5C23 6.6 21.7 5 20 5s-3 1.6-3 3.5V30l-2.5-3c-1.2-1.4-3.2-1.5-4.4-.3-1.1 1.1-1.1 2.9-.1 4.1L17 40c.6 2.4 1.4 4 2 4z" fill="var(--soft)"/><path d="M8.5 11c-2.6 2.6-2.6 7.4 0 10M4 8c-4.4 4.4-4.4 11.6 0 16M31.5 11c2.6 2.6 2.6 7.4 0 10M36 8c4.4 4.4 4.4 11.6 0 16" stroke="var(--acc)"/>')};
 /* Illustrations : seulement des personnages inventés (les portraits ressemblant à de vrais joueurs ont été retirés) */
-const BONUS_IMG={'Paul':'bonus/pas-comme-eux.svg?v=1','Euro Step':'bonus/euro-step.svg?v=1','Wilt Chamberlain':'bonus/wilt.svg?v=1','Donkey':'bonus/rachid.svg?v=1','Coach Thibs':'bonus/coach-pingouin.svg?v=1','No no no':'bonus/finger-wag.svg?v=1','Pluie':'bonus/pluie-de-trois.svg?v=1','Orange':'bonus/orange-mi-temps.svg?v=1','Boite':'bonus/boite-a-un.svg?v=1','Avocat':'bonus/avocat.svg?v=1'},BONUS_POS={};
+const BONUS_IMG={'Paul':'bonus/pas-comme-eux.svg?v=1','Euro Step':'bonus/euro-step.svg?v=1','Wilt Chamberlain':'bonus/wilt.svg?v=1','Donkey':'bonus/rachid.svg?v=1','Coach Thibs':'bonus/coach-pingouin.svg?v=1','No no no':'bonus/finger-wag.svg?v=1','Pluie':'bonus/pluie-de-trois.svg?v=1','Canne':'bonus/canne-a-peche.svg?v=1','Tradition':'bonus/tradition.svg?v=1','Avocat':'bonus/avocat.svg?v=1'},BONUS_POS={};
 function bonusIcon(b,size){const z=size||28;
   if(BONUS_IMG[b])return h('img',{class:'bimg',src:BONUS_IMG[b],alt:'',loading:'lazy',style:'width:'+z+'px;height:'+z+'px;border-radius:'+Math.max(6,Math.round(z/5))+'px'+(BONUS_POS[b]?';object-position:'+BONUS_POS[b]:'')});
   const s=h('span',{class:'bico',style:'width:'+z+'px;height:'+z+'px'});s.innerHTML=BONUS_ICON[b]||'';return s}
@@ -2781,7 +2780,7 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
   bo.addEventListener('change',drawBonusPick);st.forEach(s=>s.addEventListener('change',drawBench));
   bo.hidden=true;const grid=h('div',{class:'bgrid',role:'group','aria-label':'Choix du bonus'});
   const drawCards=()=>grid.replaceChildren(...['',...bList].map(b=>h('button',{type:'button',class:'bcard'+(bGone(b)?' used':''),'aria-pressed':String(bo.value===b),disabled:lk||(b&&usedB>=bonusN()&&c.bonus!==b)||bGone(b),title:bGone(b)?'Déjà joué : '+usedJ(b):null,onclick:()=>{bo.value=b;bo.dispatchEvent(new Event('change'));drawCards()}},
-    b?bonusIcon(b,40):h('span',{class:'bico',style:'width:40px;height:40px;display:grid;place-items:center;font:700 20px Space Grotesk,sans-serif;color:var(--mut)'},'–'),h('span',{},h('strong',{},b?BN(b):'Aucun bonus',b&&handOf()&&!bGone(b)&&bonusMax(b)>1?h('span',{class:'bleft'},'× '+bLeft(b)):null),b&&handOf()?tierTag(b):'',b&&BONUS_FLAV[b]?h('em',{class:'bflav'},BONUS_FLAV[b]):'',h('small',{},b?BONUS_TXT[b]:'Garde tes bonus pour plus tard.')),bGone(b)?h('b',{class:'bused'},'Utilisé · '+usedJ(b)):null)));
+    b?bonusIcon(b,40):h('span',{class:'bico',style:'width:40px;height:40px;display:grid;place-items:center;font:700 20px Space Grotesk,sans-serif;color:var(--mut)'},'–'),h('span',{},h('strong',{},b?BN(b):'Aucun bonus',b&&handOf()&&!bGone(b)&&bonusMax(b)>1?h('span',{class:'bleft'},'× '+bLeft(b)):null),b&&BONUS_FLAV[b]?h('em',{class:'bflav'},BONUS_FLAV[b]):'',h('small',{},b?BONUS_TXT[b]:'Garde tes bonus pour plus tard.')),bGone(b)?h('b',{class:'bused'},'Utilisé · '+usedJ(b)):null)));
   drawCards();
   cpR.append(h('h2',{},preDraw?'Bonus':'Bonus ('+(bonusN()-usedB)+' restants)'),h('div',{class:'card'},preDraw?h('p',{class:'muted',style:'margin:0'},'Les bonus de la ligue seront tirés au sort à son lancement.'):[bo,grid,bpWrap]));
   /* Validation : compare ce qui est à l'écran avec ce qui est enregistré */
@@ -2883,7 +2882,7 @@ function resLine(j,l,mvp){const st=S.jr[j]?.stats?.[l.p]||{},p=pl(l.p);const g=p
   const chips=[...parts.map(([t,v],i)=>h('span',{class:'rc-chip'+(v<0?' neg':'')},h('b',{},SGN(v)),i===0&&/^[0-9]+ pts$/.test(t)?' pts':' ('+t+')')),
     ...(l.wilt?[h('span',{class:'rc-chip bon'},h('b',{},'×2'),' '+BN('Wilt Chamberlain')+' ('+SGN(l.paul!=null?l.paul/2:l.s/2)+')')]:[]),
     ...(l.paul!=null?[h('span',{class:'rc-chip neg'},h('b',{},SGN(-(l.paul-l.s))),' '+BN('Paul')+(l.s?' (÷ 2)':''))]:[]),
-    ...[['avocat','Avocat',1],['orange','Orange',1],['pluie','Pluie',1],['boite','Boite',-1]].filter(([k])=>l[k]).map(([k,b,s])=>h('span',{class:'rc-chip '+(s>0?'bon':'neg')},h('b',{},SGN(s*l[k])),' '+BN(b)))];
+    ...[['avocat','Avocat',1],['canne','Canne',1],['pluie','Pluie',1],['tradition','Tradition',-1]].filter(([k])=>l[k]).map(([k,b,s])=>h('span',{class:'rc-chip '+(s>0?'bon':'neg')},h('b',{},SGN(s*l[k])),' '+BN(b)))];
   const role=l.r==='tit'?null:h('span',{class:'tagx'+(l.r==='abs'?' bad':'')},ROLE[l.r]+(l.from?' · pour '+pname(l.from):''));
   const sub=[g?dLabel(g.d)+' · '+(g.home?'vs ':'@ ')+ab(g.opp):st.played===false||l.r==='abs'?'n\'a pas joué':'',l.why?'condition : '+l.why:''].filter(Boolean).join(' · ');
   const val=l.s;
@@ -2940,7 +2939,7 @@ function showMatchRecap(j){document.querySelector('dialog.reveal')?.remove();con
   body.append(h('div',{class:'mr-score'},sideEl(b,B,scB),h('span',{class:'mr-vs'},'–'),sideEl(a,A,scA)));
   const col=(k,R)=>{const box=h('div',{class:'mr-col'},h('div',{class:'rv-sec'},tname(k)));
     box.append(An(h('div',{class:'mr-bonus'+(R.bonus?' on':'')},R.bonus?[bonusIcon(R.bonus,20),h('span',{},'Bonus : '+BN(R.bonus))]:h('span',{class:'muted'},'Aucun bonus utilisé')),.25));
-    for(const l of R.lines){const v=l.s;box.append(An(h('div',{class:'mr-pl'+(l.r==='abs'?' abs':'')},h('span',{},l.r==='abs'?absIco(true):null,pname(l.p).split(' ').slice(-1)[0],l.r!=='tit'?h('small',{},' '+(l.r==='abs'?'absent':l.r==='euro'?'Euro Step':'remplaçant')):null,l.wilt?h('small',{},' ×2'):null,...[['orange',1],['pluie',1],['avocat',1],['boite',-1]].filter(([k])=>l[k]).map(([k,s])=>h('small',{},' '+SGN(s*l[k]))),l.p===mvp?h('span',{class:'mvp-tag'},'MVP'):null,isCl(j,l.p)?h('span',{class:'clutch-tag'},'CLUTCH'):null),h('b',{class:'num'},String(v))),.22))}
+    for(const l of R.lines){const v=l.s;box.append(An(h('div',{class:'mr-pl'+(l.r==='abs'?' abs':'')},h('span',{},l.r==='abs'?absIco(true):null,pname(l.p).split(' ').slice(-1)[0],l.r!=='tit'?h('small',{},' '+(l.r==='abs'?'absent':l.r==='euro'?'Euro Step':'remplaçant')):null,l.wilt?h('small',{},' ×2'):null,...[['canne',1],['pluie',1],['avocat',1],['tradition',-1]].filter(([k])=>l[k]).map(([k,s])=>h('small',{},' '+SGN(s*l[k]))),l.p===mvp?h('span',{class:'mvp-tag'},'MVP'):null,isCl(j,l.p)?h('span',{class:'clutch-tag'},'CLUTCH'):null),h('b',{class:'num'},String(v))),.22))}
     return box};
   const t0=d;const cols=h('div',{class:'mr-cols'});body.append(cols);
   /* Les deux colonnes apparaissent ligne par ligne, en alternance */
@@ -3314,10 +3313,10 @@ function vRules(){const T=(head,rows)=>h('div',{class:'scroll'},h('table',{},h('
     T(['Malus','Points'],[['5 pertes de balle ou plus','−3'],['8 pertes de balle ou plus','−10'],['Moins de 35 % au tir (12 tirs ou plus)','−5'],['Exclu','−10']]),
     h('p',{class:'small muted'},'Exemple : 28 points, 12 rebonds, 6 pertes = 28 + 2 − 3 = 27.'),
     h('p',{},h('span',{class:'clutch-tag'},'CLUTCH'),' Le joueur qui marque les points de la victoire gagne +10 : le panier ou le lancer franc qui donne à son équipe une avance qu\x27elle ne perd plus, s\x27il arrive dans la dernière minute du match (ou de la dernière prolongation). Exemple : à 108-108 et 10 secondes de la fin, il marque à 2 points et son équipe gagne 110-108. Si un coéquipier ajoute ensuite des lancers francs, le bonus reste à celui qui a donné l\x27avance.'),
-    h('h2',{},'Bonus de match'),h('p',{},'Chaque manager a des bonus pour 60 % des matchs de sa ligue, arrondi à l\x27inférieur, et un seul par match. Au lancement, ils sont tirés au sort parmi les 10 : 40 % de forts, 30 % de moyens et 30 % de légers. Toute la ligue reçoit les mêmes. Dans une ligue courte, certains bonus ne sortent pas ; dans une ligue longue, certains se jouent plusieurs fois. Exemples : 6 matchs donnent 3 bonus (1 fort, 1 moyen, 1 léger), 10 matchs en donnent 6 (2, 2, 2).'),
+    h('h2',{},'Bonus de match'),h('p',{},'Chaque manager a des bonus pour 60 % des matchs de sa ligue, arrondi à l\x27inférieur, et un seul par match. Au lancement, ils sont tirés au sort parmi les 10, et toute la ligue reçoit les mêmes. Dans une ligue courte, certains bonus ne sortent pas ; dans une ligue longue, certains se jouent plusieurs fois. Exemples : 6 matchs donnent 3 bonus, 10 matchs en donnent 6.'),
     myTeam()?h('p',{class:'br-mine'},h('strong',{},'Dans ta ligue : '),handOf()?bonusList().map(b=>BN(b)+(bonusMax(b)>1?' × '+bonusMax(b):'')).join(', ')+'.':S.cfg.open?'le tirage aura lieu au lancement.':'elle a été lancée avant le tirage au sort et garde les 6 bonus d\x27origine, une fois chacun.'):null,
-    h('div',{class:'bgrid'},TIERS.flatMap(t=>t.bonus).map(b=>h('div',{class:'bcard',style:'cursor:default'},bonusIcon(b,44),h('span',{},h('strong',{},BN(b)),tierTag(b),BONUS_FLAV[b]?h('em',{class:'bflav'},BONUS_FLAV[b]):'',h('small',{},BONUS_TXT[b]))))),
-    h('p',{class:'small muted'},'Finger wag : les bonus qui aident une équipe (Wilt, Euro Step, Pluie de trois, Orange de la mi-temps, L\x27avocat) profitent à celui qui joue le Finger wag ; ceux qui attaquent l\x27adversaire (Pas comme eux, Rachid, Boîte à un, Coach Pingouin) frappent celui qui les a posés. Deux Finger wag s\x27annulent. L\x27avocat ne protège pas de Pas comme eux ni de Coach Pingouin.'),
+    h('div',{class:'bgrid'},BONUS_ALL.map(b=>h('div',{class:'bcard',style:'cursor:default'},bonusIcon(b,44),h('span',{},h('strong',{},BN(b)),BONUS_FLAV[b]?h('em',{class:'bflav'},BONUS_FLAV[b]):'',h('small',{},BONUS_TXT[b]))))),
+    h('p',{class:'small muted'},'Finger wag : les bonus qui aident une équipe (Wilt, Euro Step, Pluie de trois, Canne à pêche, L\x27avocat) profitent à celui qui joue le Finger wag ; ceux qui attaquent l\x27adversaire (Pas comme eux, Rachid, Tradition, Coach Pingouin) frappent celui qui les a posés. Deux Finger wag s\x27annulent. Tradition efface les paliers, le triple-double et le clutch, mais pas les malus. L\x27avocat ne protège pas de Pas comme eux, de Tradition ni de Coach Pingouin.'),
     h('h2',{},'Victoire et classement'),h('ul',{},h('li',{},'Le plus gros total gagne.'),h('li',{},'Égalité : prolongation au banc, le meilleur remplaçant départage (+1).'),h('li',{},'Classement au nombre de victoires, puis à la différence de points.'),h('li',{},'Une ligue se joue de 4 à 20 managers.'),h('li',{},'Aller-retour : chacun affronte les autres deux fois. Par exemple, 4 managers jouent 6 matchs (3 × 2) et 6 managers en jouent 10.'),h('li',{},'Jusqu\x27à la fin : les matchs s\x27enchaînent jusqu\x27à la fin de la saison régulière.')));
   /* L'essentiel en un coup d'oeil : les chiffres clés du règlement, juste sous le titre */
   const KEY=[[BUDGET+' M$','de salaires max'],[MIN_ROSTER+' à '+MAX_ROSTER,'joueurs par équipe'],['5','titulaires qui marquent'],['2','matchs par semaine'],['4 à 20','managers par ligue'],['60 %','des matchs avec un bonus']];

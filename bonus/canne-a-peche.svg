@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Bonus Canne à pêche : un alien avec un bob qui remonte un ballon de basket au bout de sa ligne">
+<defs><radialGradient id="g" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#3A3E46"/><stop offset="1" stop-color="#1C1E22"/></radialGradient><radialGradient id="k" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#C3CAD2"/><stop offset="1" stop-color="#8E98A3"/></radialGradient>
+<linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4F8FC7"/><stop offset="1" stop-color="#1F4F7C"/></linearGradient></defs>
+<rect width="200" height="200" fill="url(#g)"/>
+<g stroke="#14161A" stroke-linejoin="round" stroke-linecap="round">
+<path d="M2 204Q6 154 40 144H100Q132 154 136 204Z" fill="#E8853D" stroke-width="5"/><path d="M58 145L70 158L82 145" fill="none" stroke-width="4"/>
+<path d="M60 124L58 147H82L80 124Z" fill="#9EA7B1" stroke-width="4"/>
+<g transform="translate(-6 34) scale(.76)"><path d="M100 14C144 14 166 40 164 70C162 98 132 120 100 130C68 120 38 98 36 70C34 40 56 14 100 14Z" fill="url(#k)" stroke-width="6"/>
+<ellipse cx="74" cy="78" rx="16" ry="20" transform="rotate(-24 74 78)" fill="#14161A" stroke-width="3"/><ellipse cx="128" cy="78" rx="16" ry="20" transform="rotate(24 128 78)" fill="#14161A" stroke-width="3"/>
+<circle cx="81" cy="72" r="6" fill="#FFF" stroke="none"/><circle cx="135" cy="72" r="6" fill="#FFF" stroke="none"/><path d="M84 106Q104 122 122 102" fill="none" stroke-width="6"/></g>
+<path d="M36 58C38 26 52 16 70 16C88 16 102 26 104 58Z" fill="#6F7F4F" stroke-width="5"/><path d="M36 46Q70 56 104 46L104 58H36Z" fill="#4E5B36" stroke-width="3"/><path d="M14 72Q22 54 40 54H100Q118 54 126 72Q70 58 14 72Z" fill="#6F7F4F" stroke-width="5"/>
+<path d="M88 34Q98 28 102 18M92 38Q104 38 110 30" fill="none" stroke="#E8853D" stroke-width="4"/>
+<path d="M118 204V188Q130 178 142 188Q154 198 166 188Q178 178 202 188V204Z" fill="url(#w)" stroke-width="4"/>
+<path d="M92 184Q128 96 176 20" fill="none" stroke-width="10"/><path d="M92 184Q128 96 176 20" fill="none" stroke="#B5713F" stroke-width="5"/>
+<circle cx="112" cy="152" r="10" fill="#C9CED6" stroke-width="4"/><path d="M112 152L124 158" stroke-width="4"/><circle cx="125" cy="159" r="3.5" fill="#E8853D" stroke-width="2.5"/>
+<path d="M176 20Q180 60 166 98" fill="none" stroke="#F6F4EF" stroke-width="2.5"/>
+<g transform="translate(163 128)"><circle r="27" fill="#E8853D" stroke-width="5"/><path d="M-27 0H27M0 -27V27M-19 -19Q-5 0 -19 19M19 -19Q5 0 19 19" fill="none" stroke-width="3.5"/><path d="M3 -30V-20Q3 -10 -6 -12Q-12 -14 -9 -21" fill="none" stroke="#14161A" stroke-width="7"/><path d="M3 -30V-20Q3 -10 -6 -12Q-12 -14 -9 -21" fill="none" stroke="#D3D8DE" stroke-width="3.5"/></g>
+<path d="M148 166Q146 174 149 178Q153 174 148 166ZM166 164Q164 174 167 179Q172 174 166 164ZM182 160Q180 168 183 172Q187 168 182 160Z" fill="#7FB2E5" stroke-width="2"/>
+<ellipse cx="99" cy="172" rx="13" ry="11" transform="rotate(-20 99 172)" fill="#9EA7B1" stroke-width="4"/><path d="M93 168L97 176M101 166L105 173" stroke-width="2.5" opacity=".6"/>
+</g></svg>
