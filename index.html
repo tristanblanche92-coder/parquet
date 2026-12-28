@@ -1538,19 +1538,29 @@ dialog.fn-ask{border:0;border-radius:24px;padding:0;max-width:380px;width:calc(1
 .fx-n{position:absolute;top:10px;right:10px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;display:grid;place-items:center;background:var(--bad);color:#fff;font:700 12px/1 Inter,sans-serif}
 .fx-back{margin:-6px 0 10px}
 .fx-intro{margin:0 0 14px;font-size:14px;line-height:1.5;color:var(--mut)}
-.fx-list{list-style:none;margin:0;padding:0 14px}
-.fx-list>li{display:flex;gap:12px;padding:13px 0}.fx-list>li+li{border-top:1px solid var(--line)}
-.fx-ico{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--acc2);border:1px solid var(--accline);color:var(--acc)}.fx-ico svg{width:18px;height:18px}
-.fx-ico.cut{background:color-mix(in srgb,var(--bad) 12%,transparent);border-color:color-mix(in srgb,var(--bad) 40%,transparent);color:var(--bad)}
-.fx-ico.tr{background:color-mix(in srgb,var(--good) 12%,transparent);border-color:color-mix(in srgb,var(--good) 40%,transparent);color:var(--good)}
-.fx-b{flex:1;min-width:0}.fx-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.fx-h time{flex:none;font-size:12px;color:var(--mut)}
-.fx-b p{margin:3px 0 0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}.fx-b p b{font-weight:700}
-.fx-b summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--acc);margin-top:4px}
+/* Fil des transactions : jours, maillots et vignettes de joueurs */
+.tx-day+.tx-day{margin-top:20px}.tx .tx-d{margin:0 0 8px 2px;font:600 13px/1.3 Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--mut)}
+.tx-card{display:flex;gap:12px;align-items:flex-start;padding:14px;margin:0 0 8px}.tx-c{flex:1;min-width:0}
+.tx-t{font-weight:700;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.tx-g{margin-top:8px}.tx-l{display:inline-block;font-size:12px;font-weight:600;color:var(--mut)}
+.tx-l::before{content:'';display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--good);vertical-align:1px}.tx-l.out::before{background:var(--bad)}
+.tx-pls{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tx-pl{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:5px 14px 5px 6px;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);text-align:left;cursor:pointer}
+.tx-pl:hover{background:color-mix(in srgb,var(--ink) 11%,transparent)}.tx-pl.out .sil{opacity:.55;filter:grayscale(1)}
+.tx-pl b{display:block;font-size:13px;font-weight:600;line-height:1.25}.tx-pl small{display:block;font-size:11.5px;line-height:1.25;color:var(--mut)}
+.tx .sil{flex:none;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--ink) 12%,var(--card))}
+.tx-stack{display:flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer}.tx-stack .tx-l{font-size:13px}
+.tx-faces{display:flex}.tx-faces .sil{box-shadow:0 0 0 2px var(--card)}.tx-faces .sil+.sil{margin-left:-9px}
+.tx-chev{width:8px;height:8px;margin-top:-3px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}.tx-stack[aria-expanded=true] .tx-chev{transform:translateY(3px) rotate(225deg)}
+.tx-trade{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+.tx-sh{display:flex;align-items:center;gap:8px}.tx-sh small{display:block;font-size:12px;color:var(--mut)}
+.tx-x{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--acc2);color:var(--acc)}.tx-x svg{width:18px;height:18px}
+@media(max-width:560px){.tx-trade{grid-template-columns:1fr;gap:10px}.tx-x{margin-left:3px;transform:rotate(90deg)}}
 .unw-tag{display:flex;width:fit-content;align-items:center;gap:4px;margin:0 0 2px;padding:1px 7px;border-radius:999px;background:#B91C1C;color:#fff;font:700 10px/1.5 Inter,sans-serif;letter-spacing:.02em;white-space:nowrap}
 .unw-tag::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
 .fx-unw{display:flex;align-items:center;gap:10px;padding:8px 0}.fx-unw+.fx-unw{border-top:1px solid var(--line)}.fx-unw>.pbtn{flex:1;min-width:0}
 .fx-sub{margin-bottom:14px}
-@media(max-width:560px){.fx-acts{gap:7px}.fx-act{padding:11px 10px;border-radius:15px}.fx-act strong{font-size:13px}.fx-act small{font-size:11px}.fx-act svg{width:22px;height:22px;margin-bottom:4px}.fx-list{padding:0 2px}}
+@media(max-width:560px){.fx-acts{gap:7px}.fx-act{padding:11px 10px;border-radius:15px}.fx-act strong{font-size:13px}.fx-act small{font-size:11px}.fx-act svg{width:22px;height:22px;margin-bottom:4px}}
 </style>
 </head>
 <body>
@@ -2477,24 +2487,35 @@ function vMercato(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.o
   if(A)box.append(h('button',{type:'button',class:'link fx-back',onclick:()=>pick(A)},'← Transactions de la ligue'),A==='trade'?vTrades():A==='indesirables'?vUnwanted():vContrats());
   else{if(preReg)box.append(h('p',{class:'fx-intro'},'La ligue n\x27est pas encore lancée : prépare tes pré-offres dans « Couper / offrir un contrat ».'));box.append(h('h2',{},'Transactions'),txFeed())}
   return box}
-/* Récap : tours de free agency, trades et joueurs coupés, du plus récent au plus ancien */
-function txEvents(){const ev=[];
-  for(const r of S.rounds){const by=Object.entries(r.res||{}).filter(([,x])=>(x.won||[]).length);const nb=by.reduce((s,[,x])=>s+x.won.length,0);if(!nb)continue;
-    ev.push({at:n(r.at),k:'contrats',t:(r.season?'Agents libres':'Free agency')+' · tour '+r.n,nb,rows:by.map(([k,x])=>[h('b',{},tname(k)),' signe '+x.won.map(o=>pname(o.p)+' ('+n(o.a)+' M$)').join(', ')])})}
-  const cuts={};for(const t of teams())for(const s of salesOf(t.k)){const at=n(s.at),key=t.k+'|'+new Date(at).toDateString();const e=cuts[key]||(cuts[key]={at,k:'cut',t:'Contrat coupé',team:t.k,l:[]});e.at=Math.max(e.at,at);e.l.push(pname(s.p)+' ('+n(s.c??s.s)+' M$ récupérés)')}
-  for(const e of Object.values(cuts))ev.push({...e,t:e.l.length>1?'Contrats coupés':e.t,nb:e.l.length,rows:[[h('b',{},tname(e.team)),' coupe '+e.l.join(', ')]]});
+/* Récap : un bloc par jour, une rangée par équipe (maillot, puis joueurs en vignettes : arrivées et départs), les trades en face à face */
+function txDays(){const days={};const day=at=>{const d=new Date(at),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return days[k]||(days[k]={at,teams:{},trades:[]})};
+  const add=(at,k,f,x)=>{const D=day(at);D.at=Math.max(D.at,at);const t=D.teams[k]||(D.teams[k]={k,at,in:[],out:[]});t.at=Math.max(t.at,at);t[f].push(x)};
+  for(const r of S.rounds)for(const[k,x]of Object.entries(r.res||{}))for(const o of x.won||[])add(n(r.at),k,'in',{p:o.p,m:n(o.a)});
+  for(const t of teams())for(const s of salesOf(t.k))add(n(s.at),t.k,'out',{p:s.p,m:n(s.c??s.s)});
   /* Trades : ceux inscrits par le serveur (mercato/t…), plus ceux acceptés il y a moins d'une heure et pas encore inscrits */
   const seen=new Set((S.txLog||[]).map(x=>x.x));
-  for(const x of [...(S.txLog||[]),...ackedTrades().filter(x=>!seen.has(x.id)).map(x=>({...x,at:n(x.t)}))])
-    ev.push({at:n(x.at),k:'trade',t:'Trade',nb:1,rows:[[h('b',{},tname(x.to)),' reçoit '+x.give.map(pname).join(', ')],[h('b',{},tname(x.from)),' reçoit '+x.get.map(pname).join(', ')]]});
-  return ev.sort((a,b)=>b.at-a.at)}
-function txFeed(){const ev=txEvents();if(!ev.length)return h('div',{class:'card'},h('p',{class:'muted',style:'margin:0'},'Aucune transaction pour l\x27instant. Les signatures, les trades et les joueurs coupés s\x27afficheront ici.'));
-  const ul=h('ol',{class:'fx-list'}),card=h('div',{class:'card'},ul);S.txN=S.txN||8;
-  const row=e=>{const ps=e.rows.map(r=>h('p',{},...r));return h('li',{},h('span',{class:'fx-ico '+(e.k==='cut'?'cut':e.k==='trade'?'tr':''),innerHTML:fxSvg(e.k)}),
-    h('div',{class:'fx-b'},h('div',{class:'fx-h'},h('strong',{},e.t),e.at?h('time',{datetime:new Date(e.at).toISOString()},new Date(e.at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})):null),
-      e.nb>6?h('details',{},h('summary',{},e.nb+(e.k==='cut'?' joueurs coupés':' joueurs signés')+' le '+new Date(e.at).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})),...ps):ps))};
-  const more=h('button',{type:'button',class:'sec',style:'width:100%;margin-top:6px',onclick:()=>{S.txN+=10;draw()}},'Voir les transactions plus anciennes');
-  const draw=()=>{ul.replaceChildren(...ev.slice(0,S.txN).map(row));more.remove();if(ev.length>S.txN)card.append(more)};draw();return card}
+  for(const x of [...(S.txLog||[]),...ackedTrades().filter(x=>!seen.has(x.id)).map(x=>({...x,at:n(x.t)}))])day(n(x.at)).trades.push(x);
+  return Object.entries(days).sort((a,b)=>a[0]<b[0]?1:-1).map(([,d])=>d)}
+const txDayName=at=>{const d=new Date(at),t=new Date();const diff=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+  if(diff===0)return'Aujourd\x27hui';if(diff===1)return'Hier';const s=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});return s[0].toUpperCase()+s.slice(1)};
+/* Vignette d'un joueur : portrait, nom et montant ; un appui ouvre sa fiche */
+const txPl=(x,kind)=>{const p=pl(x.p);return h('button',{type:'button',class:'tx-pl '+kind,onclick:()=>p&&openPlayer(p.id),'aria-label':(kind==='in'?'Arrivée : ':kind==='out'?'Départ : ':'')+pname(x.p)+(x.m!=null?', '+x.m+' M$':'')},p?silhouette(p,30):null,h('span',{},h('b',{},pname(x.p)),x.m!=null?h('small',{},x.m+' M$'):null))};
+/* Beaucoup de joueurs d'un coup (premiers tours) : portraits empilés, dépliés d'un appui */
+function txGroup(list,kind){const lbl=kind==='in'?(list.length>1?'arrivées':'arrivée'):(list.length>1?'départs':'départ');const wrap=h('div',{class:'tx-g'});
+  const full=()=>h('div',{class:'tx-pls'},list.map(x=>txPl(x,kind)));
+  if(list.length<=4){wrap.append(h('span',{class:'tx-l '+kind},kind==='in'?'Arrivée'+(list.length>1?'s':''):'Départ'+(list.length>1?'s':'')),full());return wrap}
+  const b=h('button',{type:'button',class:'tx-stack','aria-expanded':'false',onclick:()=>{const o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(o));if(o)wrap.append(full());else wrap.querySelector('.tx-pls')?.remove()}},
+    h('span',{class:'tx-faces','aria-hidden':'true'},list.slice(0,5).map(x=>pl(x.p)?silhouette(pl(x.p),30):null)),h('span',{class:'tx-l '+kind},list.length+' '+lbl),h('span',{class:'tx-chev','aria-hidden':'true'}));
+  wrap.append(b);return wrap}
+const txTeam=k=>userTap(h('span',{class:'tx-t'},tname(k)),k);
+function txFeed(){const days=txDays();if(!days.length)return h('div',{class:'card'},h('p',{class:'muted',style:'margin:0'},'Aucune transaction pour l\x27instant. Les arrivées, les départs et les trades de la ligue s\x27afficheront ici.'));
+  const box=h('div',{class:'tx'});S.txN=S.txN||5;
+  const side=(k,ids)=>h('div',{class:'tx-side'},h('div',{class:'tx-sh'},teamAv(k,'pod-av sm'),h('span',{},txTeam(k),h('small',{},'reçoit'))),h('div',{class:'tx-pls'},ids.map(id=>txPl({p:id},'tr'))));
+  const block=d=>h('section',{class:'tx-day'},h('h3',{class:'tx-d'},txDayName(d.at)),
+    ...d.trades.map(x=>h('div',{class:'card tx-card tx-trade'},side(x.to,x.give),h('span',{class:'tx-x',innerHTML:fxSvg('trade')}),side(x.from,x.get))),
+    ...Object.values(d.teams).sort((a,b)=>b.at-a.at).map(t=>h('div',{class:'card tx-card'},teamAv(t.k,'pod-av sm'),h('div',{class:'tx-c'},txTeam(t.k),t.in.length?txGroup(t.in,'in'):null,t.out.length?txGroup(t.out,'out'):null))));
+  const more=h('button',{type:'button',class:'sec',style:'width:100%;margin-top:6px',onclick:()=>{const a=S.txN;S.txN+=6;more.before(...days.slice(a,S.txN).map(block));if(days.length<=S.txN)more.remove()}},'Voir plus ancien');
+  box.append(...days.slice(0,S.txN).map(block));if(days.length>S.txN)box.append(more);return box}
 /* Indésirables : signaler les siens, voir ceux des autres et leur proposer un trade */
 function vUnwanted(){const me=myTeam(),ro=roster(me);const line=(p,btn)=>h('div',{class:'fx-unw'},pbtn(p,h('span',{class:'small muted',style:'display:block'},posLabel(p)+' · '+n(p.salary)+' M$'+(p.avg!=null?' · moy. '+p.avg:''))),btn);
   const box=h('div',{},h('p',{class:'fx-intro'},'Signale les joueurs dont tu veux te séparer : une pastille « Indésirable » apparaît au-dessus de leur nom pour toute la ligue. Ils restent dans ton effectif et continuent de jouer.'));
