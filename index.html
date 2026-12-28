@@ -1680,7 +1680,11 @@ const teamJersey=(k,size)=>{const c=clubOf(k);return c?jerseySvg(c.j,c.c,c.ab,si
 const stadeOf=k=>clubOf(k)?.st||'';
 function teamAv(k,cls){const s=h('span',{class:cls||'pod-av'});const js=teamJersey(k,40);if(js){s.classList.add('has-j');s.append(js);return s}const ph=teamPhoto(k);if(ph)s.append(h('img',{src:ph,alt:''}));else s.append(initials(tname(k)));return s}
 /* Formulaire « Crée ton équipe » : obligatoire à la première visite, modifiable ensuite depuis Mon profil */
-function clubForm(gate){const me=myTeam(),mine=S.claims[S.uid];if(!me||!mine)return null;const c0=mine.club||{};
+/* Saisie en cours : gardée au fur et à mesure (et dans l'onglet du navigateur), pour qu'un rafraîchissement de la page ne l'efface jamais */
+const clubDraftKey=()=>'parquet-equipe-'+(S.lid||'parquet')+'-'+S.uid;
+const clubDraftGet=()=>{try{const d=JSON.parse(sessionStorage.getItem(clubDraftKey())||'null');return d&&d.team===myTeam()?d.club:null}catch(e){return null}};
+const clubDraftSet=c=>{try{if(c)sessionStorage.setItem(clubDraftKey(),JSON.stringify({team:myTeam(),club:c}));else sessionStorage.removeItem(clubDraftKey())}catch(e){}};
+function clubForm(gate){const me=myTeam(),mine=S.claims[S.uid];if(!me||!mine)return null;const c0=clubDraftGet()||mine.club||{};let ready=false;
   const st={j:c0.j||JERSEYS[0][0],c:c0.c||KITS[Math.max(0,teams().findIndex(t=>t.k===me))%KITS.length][0]};
   const fn=h('input',{value:c0.n||'',maxLength:28,placeholder:'Ex. : Les Castors de Bercy',required:true});
   const fa=h('input',{value:c0.ab||'',maxLength:3,placeholder:'CDB',required:true,style:'text-transform:uppercase;letter-spacing:.12em;font-weight:700',autocomplete:'off'});
@@ -1699,7 +1703,8 @@ function clubForm(gate){const me=myTeam(),mine=S.claims[S.uid];if(!me||!mine)ret
   const lfile=h('input',{type:'file',accept:'image/*',style:'display:none'});
   lfile.addEventListener('change',async()=>{const f0=lfile.files?.[0];if(!f0)return;try{ct.l=await resizeLogo(f0);drawCt()}catch(e){toast('Image illisible, essaie un PNG ou un JPG')}lfile.value=''});
   cw.addEventListener('input',()=>{ct.w=cw.value;drawCt()});cpt.addEventListener('input',()=>{ct.p=cpt.value;drawCt()});
-  const drawCt=()=>{ctPv.setAttribute('style',courtStyle(ct));ctPv.replaceChildren(h('div',{class:'mu-lines','aria-hidden':'true',innerHTML:courtSvgFull(false)}),...[ctLogoEl(ct.l,'big')].filter(Boolean));
+  const keep=()=>{if(ready)clubDraftSet({n:fn.value,ab:fa.value,st:fs.value,j:st.j,c:st.c,ct:{...ct}})};
+  const drawCt=()=>{keep();ctPv.setAttribute('style',courtStyle(ct));ctPv.replaceChildren(h('div',{class:'mu-lines','aria-hidden':'true',innerHTML:courtSvgFull(false)}),...[ctLogoEl(ct.l,'big')].filter(Boolean));
     const up=/^data:/.test(ct.l||'');
     lr.replaceChildren(h('button',{type:'button',role:'radio','aria-checked':String(!ct.l),class:'ct-opt',onclick:()=>{delete ct.l;drawCt()}},h('span',{class:'ct-none'},'–'),h('span',{},'Aucun')),
       ...CT_LOGOS.map(([k,l])=>h('button',{type:'button',role:'radio','aria-checked':String(ct.l===k),class:'ct-opt',onclick:()=>{ct.l=k;drawCt()}},ctLogoEl(k),h('span',{},l))),
@@ -1709,22 +1714,22 @@ function clubForm(gate){const me=myTeam(),mine=S.claims[S.uid];if(!me||!mine)ret
     h('div',{class:'col-row',style:'margin-top:10px'},h('label',{class:'col-pick'},cw,h('span',{},'Couleur du parquet')),h('label',{class:'col-pick'},cpt,h('span',{},'Couleur de la raquette'))),
     h('button',{type:'button',class:'link',style:'margin-top:6px',onclick:()=>{delete ct.w;delete ct.p;cw.value='#e8c9a1';cpt.value='#c2410c';drawCt()}},'Couleurs par défaut'));
   const ab=()=>fa.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,3);
-  const draw=()=>{if(fa.value!==ab())fa.value=ab();pv.replaceChildren(jerseySvg(st.j,st.c,ab()||'???',120,'Aperçu de ton maillot'),h('div',{},h('strong',{class:'club-pv-n'},fn.value.trim()||'Nom de ton équipe'),h('div',{class:'small muted'},(ab()||'???')+' · '+(fs.value.trim()||'ton stade'))));
+  const draw=()=>{if(fa.value!==ab())fa.value=ab();keep();pv.replaceChildren(jerseySvg(st.j,st.c,ab()||'???',120,'Aperçu de ton maillot'),h('div',{},h('strong',{class:'club-pv-n'},fn.value.trim()||'Nom de ton équipe'),h('div',{class:'small muted'},(ab()||'???')+' · '+(fs.value.trim()||'ton stade'))));
     jr.replaceChildren(...JERSEYS.map(([k,l])=>h('button',{type:'button',role:'radio','aria-checked':String(st.j===k),class:'jopt',onclick:()=>{st.j=k;draw()}},jerseySvg(k,st.c,ab(),54,''),h('span',{},l))));
     kr.replaceChildren(...KITS.map(([k,l,p,s])=>h('button',{type:'button',role:'radio','aria-checked':String(st.c===k),class:'kopt',title:l,'aria-label':l,style:`--p:${p};--s:${s}`,onclick:()=>{st.c=k;syncCol();draw()}})),
       h('button',{type:'button',role:'radio','aria-checked':String(isCu()),class:'kopt cu',title:'Mes couleurs','aria-label':'Mes couleurs',style:`--p:${cp.value};--s:${cs.value}`,onclick:()=>{st.c=cp.value+'/'+cs.value;draw()}}))};
-  for(const i of[fn,fa,fs])i.addEventListener('input',draw);draw();
+  for(const i of[fn,fa,fs])i.addEventListener('input',draw);draw();ready=true;
   const submit=async()=>{err.textContent='';const n=fn.value.trim().slice(0,28),a=ab(),s=fs.value.trim().slice(0,40);
     if(n.length<2)return err.textContent='Donne un nom à ton équipe (2 caractères minimum).',fn.focus();
     if(a.length!==3)return err.textContent="L'abréviation doit faire exactement 3 lettres.",fa.focus();
     const dup=Object.values(S.claims).find(c=>c.team&&c.team!==me&&!c.migrated&&!isDemo(c)&&c.club?.ab===a);if(dup)return err.textContent=a+' est déjà prise par '+tname(dup.team)+'.',fa.focus();
     if(s.length<2)return err.textContent='Donne un nom à ton stade.',fs.focus();
-    const{id:_,...rest}=mine;if(await save(db.doc('claims/'+S.uid),{...rest,club:{n,ab:a,st:s,j:st.j,c:st.c,...(ct.l||ct.w||ct.p?{ct:{...(ct.l?{l:ct.l}:{}),...(ct.w?{w:ct.w}:{}),...(ct.p?{p:ct.p}:{})}}:{}),at:Date.now()}},gate?'Bienvenue, '+n+' !':'Équipe mise à jour'))render()};
+    const{id:_,...rest}=S.claims[S.uid]||mine;if(await save(db.doc('claims/'+S.uid),{...rest,club:{n,ab:a,st:s,j:st.j,c:st.c,...(ct.l||ct.w||ct.p?{ct:{...(ct.l?{l:ct.l}:{}),...(ct.w?{w:ct.w}:{}),...(ct.p?{p:ct.p}:{})}}:{}),at:Date.now()}},gate?'Bienvenue, '+n+' !':'Équipe mise à jour')){clubDraftSet(null);render()}};
   const body=h('div',{class:'club-form'},pv,
     h('label',{},"Nom de l'équipe",fn),h('div',{class:'grid2'},h('label',{},'Abréviation (3 lettres)',fa),h('label',{},'Nom du stade',fs)),
     h('div',{class:'lbl'},'Maillot'),jr,h('div',{class:'lbl'},'Coloris'),kr,h('div',{class:'small muted',style:'margin:10px 0 6px'},'Ou choisis tes propres couleurs :'),colRow,h('div',{class:'lbl',style:'margin-top:16px'},'Mon parquet'),ctBox,err,
     h('button',{type:'button',class:'pri',style:'margin-top:12px',onclick:submit},gate?'Créer mon équipe':'Enregistrer mon équipe'));
-  if(gate)return h('div',{},h('h1',{},'Crée ton équipe'),h('p',{class:'muted'},"Avant d'entrer dans la ligue, donne une identité à ta franchise : un nom, une abréviation, un stade et un maillot. Tu pourras tout changer plus tard depuis Mon profil."),h('div',{class:'card'},body));
+  if(gate)return h('div',{class:'club-gate'},h('h1',{},'Crée ton équipe'),h('p',{class:'muted'},"Avant d'entrer dans la ligue, donne une identité à ta franchise : un nom, une abréviation, un stade et un maillot. Tu pourras tout changer plus tard depuis Mon profil."),h('div',{class:'card'},body));
   /* Carte mise en avant : la mascotte sur son échelle invite à personnaliser l'équipe */
   const d=h('details',{class:'card club-cta',id:'club'},h('summary',{},h('img',{class:'cc-art',src:'mascotte/echelle.svg?v=4',alt:''}),h('span',{class:'cc-txt'},h('small',{},'Mon équipe'),h('strong',{},'Personnalise ton équipe'),h('span',{class:'muted'},'Nom, stade, maillot, couleurs et parquet')),h('span',{class:'cc-go','aria-hidden':'true'},'Personnaliser')),h('div',{style:'margin-top:14px'},body));
   d.addEventListener('toggle',()=>{const g=d.querySelector('.cc-go');if(g)g.textContent=d.open?'Fermer':'Personnaliser'});return d}
@@ -3785,7 +3790,10 @@ async function start(){let user=null;
   if(S.demo){S.uid='demo-local';S.owner=true}else if(!S.fb){S.uid=user?await user.id():null;S.owner=user?((await user.isOwner())??false):false;if(!S.uid){db=null;render();return}}
   const timer=setTimeout(()=>{if(!S.ok){S.ok=true;render();toast('La ligue met du temps à répondre…')}},10000);
   let pend=7;const ready=()=>{if(--pend<=0&&!S.ok){S.ok=true;clearTimeout(timer);loadProfile()}rerender()};
-  let rt;const rerender=()=>{clearTimeout(rt);rt=setTimeout(()=>{const a=document.activeElement;if(a&&['INPUT','TEXTAREA','SELECT'].includes(a.tagName)&&!['accueil','recap','classement','resultats','regles'].includes(S.tab))return;
+  let rt;const rerender=()=>{clearTimeout(rt);rt=setTimeout(()=>{const a=document.activeElement;
+    /* création de l'équipe en cours : on ne reconstruit pas la page sous les doigts */
+    if(document.querySelector('#app .club-gate')&&S.claims[S.uid]&&!clubOf(myTeam()))return;
+    if(a&&['INPUT','TEXTAREA','SELECT'].includes(a.tagName)&&!['accueil','recap','classement','resultats','regles'].includes(S.tab))return;
     const y=window.scrollY;const openD=[...document.querySelectorAll('details[open] summary')].map(s=>s.textContent);render();document.querySelectorAll('details summary').forEach(s=>{if(openD.includes(s.textContent))s.parentElement.open=true});window.scrollTo(0,y)},150)};
   const once=f=>{let d=false;return s=>{f(s);if(!d){d=true;ready()}else rerender()}};
   const err=e=>{if(e?.code==='permission-denied')S.denied=true;if(!S.ok){S.ok=true;clearTimeout(timer);render()}};
