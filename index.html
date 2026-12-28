@@ -1561,7 +1561,7 @@ dialog.fn-ask{border:0;border-radius:24px;padding:0;max-width:380px;width:calc(1
 .fx-unw{display:flex;align-items:center;gap:10px;padding:8px 0}.fx-unw+.fx-unw{border-top:1px solid var(--line)}.fx-unw>.pbtn{flex:1;min-width:0}
 .fx-tip{display:flex;gap:12px;align-items:flex-start;margin:0 0 18px;padding:14px 16px;border-radius:16px;border:1px solid var(--accline);background:var(--acc2);color:var(--ink)}
 .fx-tip-i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--acc);color:var(--accink,#fff)}.fx-tip-i svg{width:20px;height:20px}
-.fx-tip strong{display:block;font-size:17px;line-height:1.3}.fx-tip p{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--ink)}.fx-tip .fx-lead{font-weight:700}
+.fx-tip strong{display:block;font-size:17px;line-height:1.3}.fx-tip p{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--ink)}
 .fx-sub{margin-bottom:14px}
 @media(max-width:560px){.fx-acts{gap:7px}.fx-act{padding:11px 10px;border-radius:15px}.fx-act strong{font-size:13px}.fx-act small{font-size:11px}.fx-act svg{width:22px;height:22px;margin-bottom:4px}}
 </style>
@@ -2474,7 +2474,7 @@ const FX_ICO={contrats:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h4"/>',tra
 const fxSvg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+FX_ICO[k]+'</svg>';
 const tradesForMe=me=>S.trades.flatMap(t=>(t.list||[]).filter(x=>x.to===me&&t.team!==me)).filter(x=>!isAcked(x.id));
 /* Texte explicatif d'une action, bien visible en haut du panneau */
-const fxTip=(k,title,lead,...txt)=>h('div',{class:'fx-tip',role:'note'},h('span',{class:'fx-tip-i',innerHTML:fxSvg(k)}),h('div',{},h('strong',{},title),lead?h('p',{class:'fx-lead'},lead):null,...txt.map(x=>h('p',{},x))));
+const fxTip=(k,title,...txt)=>h('div',{class:'fx-tip',role:'note'},h('span',{class:'fx-tip-i',innerHTML:fxSvg(k)}),h('div',{},h('strong',{},title),...txt.map(x=>h('p',{},x))));
 function vMercato(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.offers||[],off=offers.reduce((s,o)=>s+n(o.a),0);
   const sb=seasonBids(),open=!!S.cfg.mercatoOpen||sb,preReg=!!S.cfg.open&&!sb;const A=S.faAct;
   const toDo=!sb&&open&&!faDone(me)&&((offers.length&&!bd?.validated)||(bd?.pre||[]).length);
@@ -2523,7 +2523,7 @@ function txFeed(){const days=txDays();if(!days.length)return h('div',{class:'car
   box.append(...days.slice(0,S.txN).map(block));if(days.length>S.txN)box.append(more);return box}
 /* Indésirables : signaler les siens, voir ceux des autres et leur proposer un trade */
 function vUnwanted(){const me=myTeam(),ro=roster(me);const line=(p,btn)=>h('div',{class:'fx-unw'},pbtn(p,h('span',{class:'small muted',style:'display:block'},posLabel(p)+' · '+n(p.salary)+' M$'+(p.avg!=null?' · moy. '+p.avg:''))),btn);
-  const box=h('div',{},fxTip('indesirables','Open to work','Il est temps pour cet employé de quitter la société.','Comme sur LinkedIn, le badge « Open to work » s\x27affiche au-dessus du nom du joueur dont tu veux te séparer, et toute la ligue le voit. En attendant un nouvel employeur, il reste dans ton effectif et continue de jouer.'));
+  const box=h('div',{},fxTip('indesirables','Open to work','Il est temps pour cet employé de quitter la société. Signale-le : toute la ligue verra qu\x27il est disponible pour un trade, et il continue de jouer pour toi en attendant.'));
   box.append(h('h2',{},'Mes joueurs'),h('div',{class:'card'},ro.length?ro.map(p=>{const on=isUnw(p);return line(p,h('button',{type:'button',class:on?'sec':'link','aria-pressed':String(on),onclick:async e=>{e.currentTarget.disabled=true;await setUnw(me,p,!on);render()}},on?'Retirer':'Signaler'))}):h('p',{class:'muted',style:'margin:0'},'Tu n\x27as pas encore de joueurs.')));
   const oth=teams().filter(t=>t.k!==me).map(t=>[t.k,roster(t.k).filter(isUnw)]).filter(([,l])=>l.length);
   box.append(h('h2',{},'Chez les autres'),oth.length?h('div',{},oth.map(([k,l])=>h('div',{class:'card'},userTap(h('strong',{},tname(k)),k),l.map(p=>line(p,h('button',{type:'button',class:'link',onclick:()=>{S.trTo=k;S.trSel={to:k,give:[],get:[p.id]};S.faAct='trade';render();document.querySelector('.tr-build')?.scrollIntoView({block:'start'})}},'Proposer un trade')))))):h('p',{class:'muted'},'Personne n\x27a signalé de joueur pour l\x27instant.'));
@@ -2543,7 +2543,7 @@ function vContrats(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.
   const box=h('div',{},top);
   if(S.faSub==='couper'){
   const sellBtn=p=>{const b=h('button',{type:'button',class:'link small',style:'min-height:32px',onclick:()=>{b.replaceWith(h('span',{class:'row small',style:'gap:6px;justify-content:flex-end'},h('span',{},'Couper '+p.name+' ? Tu récupères sa cote actuelle, '+n(p.cote)+' M$'+(n(p.cote)!==n(p.salary)?' (acheté '+n(p.salary)+' M$)':'')),h('button',{type:'button',class:'pri',style:'min-height:32px;padding:0 10px;font-size:13px',onclick:()=>sellPlayer(me,p)},'Oui, couper'),h('button',{type:'button',class:'link small',onclick:render},'Annuler')))}},'Couper');return b};
-  if(!ro.length)box.append(h('p',{class:'muted'},'Tu n\x27as pas encore de joueurs.'));else box.append(fxTip('cut','Couper un joueur',null,'Couper te rend tout de suite la cote actuelle du joueur, et non le salaire auquel tu l\'as acheté. Un joueur coupé ne revient pas.'),
+  if(!ro.length)box.append(h('p',{class:'muted'},'Tu n\x27as pas encore de joueurs.'));else box.append(fxTip('cut','Couper un joueur','Couper te rend tout de suite la cote actuelle du joueur, et non le salaire auquel tu l\'as acheté. Un joueur coupé ne revient pas.'),
     h('div',{class:'card'},ro.map(p=>h('div',{class:'line',style:'align-items:center'},h('span',{},pbtn(p,h('span',{class:'small muted',style:'display:block'},posLabel(p)+(p.avg!=null?' · score moyen '+p.avg:''))),p.inj?h('div',{class:'small bad'},injLabel(p)):null),h('span',{style:'display:flex;flex-direction:column;align-items:flex-end'},h('span',{class:'num'},p.salary+' M$'),sellBtn(p))))));
   const sold=salesOf(me);if(sold.length)box.append(h('p',{class:'small muted'},'Joueurs coupés : '+sold.map(s=>pname(s.p)+' ('+(s.c==null?s.s:s.c)+' M$ récupérés'+(s.done?'':', remis sur le marché sous peu')+')').join(', ')+'.'));
   return box}
@@ -2814,7 +2814,7 @@ function tradeIssue(x){const rf=roster(x.from).map(p=>p.id),rt=roster(x.to).map(
   return ''}
 const luxNote=x=>{const sal=salOf;return[[x.from,x.give,x.get],[x.to,x.get,x.give]].map(([k,out,inn])=>[k,payroll(k)-sal(out)+sal(inn)]).filter(([,a])=>a>BUDGET).map(([k,a])=>tname(k)+' passerait en luxury tax ('+a+' M$) : −'+LUX_MALUS+' pts à chaque match.').join(' ')};
 function vTrades(){const me=myTeam();
-  const box=h('div',{class:'tr-page'},fxTip('trade','Trade deadline',null,'Les salaires échangés doivent se valoir à ±'+TOL_PCT+' %, et chaque équipe garde entre '+MIN_ROSTER+' et '+MAX_ROSTER+' joueurs. Un trade peut te faire monter jusqu\x27à '+TRADE_CAP+' M$, mais au-delà de '+BUDGET+' M$ tu paies la luxury tax (−'+LUX_MALUS+' pts par match). Il est conclu dès que l\x27autre manager accepte.'));
+  const box=h('div',{class:'tr-page'},fxTip('trade','Trade deadline','Les salaires échangés doivent se valoir à ±'+TOL_PCT+' %, et chaque équipe garde entre '+MIN_ROSTER+' et '+MAX_ROSTER+' joueurs. Un trade peut te faire monter jusqu\x27à '+TRADE_CAP+' M$, mais au-delà de '+BUDGET+' M$ tu paies la luxury tax (−'+LUX_MALUS+' pts par match). Il est conclu dès que l\x27autre manager accepte.'));
   if(inLux(me))box.append(h('div',{class:'card tr-lux'},luxTag(),h('span',{class:'small'},'Ta masse salariale ('+payroll(me)+' M$) dépasse le salary cap de '+BUDGET+' M$.')));
   const all=S.trades.flatMap(t=>(t.list||[]).map(x=>({...x,doc:t.id,from:t.team})));
   const mine=all.filter(x=>x.from===me),forMe=all.filter(x=>x.to===me);
