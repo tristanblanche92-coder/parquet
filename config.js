@@ -103,7 +103,7 @@ const PARQUET_CONFIG = Object.freeze({
     'Coach Thibs': "Le coach d'en face se transforme en pingouin et n'a pas compris qu'il pouvait utiliser plus de 5 joueurs.",
     'No no no': "55 ! C'est le nombre de fois que ton pivot a prononcé ces mots : « Not in my house ! »",
     'Pluie': 'Sortez les parapluies : ça tombe de partout, même depuis le parking.',
-    'Canne': 'Il lance sa ligne, il attend… et ça mord. La prise finit toujours dans le panier.',
+    'Canne': "L'équipe adverse mord à l'hameçon de toutes les feintes de ton joueur. Une belle soirée sur la ligne des lancers francs.",
     'Tradition': 'Une tradition, pas trop cuite ! La recette à l\'ancienne : des points, et rien d\'autre dans la pâte.',
     'Avocat': 'Objection, votre honneur ! Toujours mûr au bon moment, il fait acquitter toute ton équipe.',
   },
