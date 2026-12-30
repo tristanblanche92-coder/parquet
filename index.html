@@ -761,6 +761,13 @@ dialog.mu-sheet{width:min(900px,96vw)}
 .fa-steps{display:grid;gap:8px;margin-bottom:14px}
 .fa-step{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}.fa-step b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--acc2);border:1px solid var(--accline);color:var(--acc);font:700 13px 'Space Grotesk',sans-serif}.fa-step strong{display:block;font-size:14px}.fa-step small{color:var(--mut);font-size:12.5px}
 .fa-step+.fa-step{position:relative}
+/* Première free agency : l'équipe à construire, une case par joueur */
+.fa-step.on{border-color:var(--acc);background:var(--acc2)}.fa-step.ok b{background:var(--good);border-color:var(--good);color:var(--card)}
+.ff-slots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;max-width:560px;margin:14px 0 4px}
+.ff-slot{appearance:none;aspect-ratio:1;min-height:0;padding:0;border-radius:50%;border:2px dashed var(--accline);background:transparent;display:grid;place-items:center;overflow:hidden;color:var(--mut);font:600 14px Inter,sans-serif;box-shadow:none}
+.ff-slot.in{border:2px solid var(--acc);background:var(--card);cursor:pointer}.ff-slot svg,.ff-slot img{width:100%;height:100%}
+.ff-page .fa-steps{grid-template-columns:repeat(3,minmax(0,1fr))}.ff-page .fa-step{align-items:flex-start}
+@media(max-width:640px){.ff-page .fa-steps{grid-template-columns:minmax(0,1fr);gap:6px}.ff-page .fa-step{align-items:center;padding:8px 12px}.ff-page .fa-step:not(.on) small{display:none}.ff-slots{grid-template-columns:repeat(5,minmax(0,1fr));max-width:300px;gap:8px}}
 .fa-main-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}.fa-main-h h2{margin:0}
 .fa-num{display:inline-flex;align-items:center;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);overflow:hidden}
 .fa-num input{width:44px;height:100%;min-height:0;padding:0;border:none;background:none;text-align:center;font:700 16px 'Space Grotesk',sans-serif;color:var(--ink);-moz-appearance:textfield;box-shadow:none}.fa-num input::-webkit-inner-spin-button,.fa-num input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -2350,7 +2357,7 @@ function vRecap(){const me=myTeam(),j=cur(),m=sched(j).find(x=>x.includes(me));c
   const todo=[];const lr=S.rounds[0];if(lr?.res?.[me]&&Date.now()-n(lr.at)<3*864e5)todo.push(['Résultat du tour '+lr.n+' : '+lr.res[me].won.length+' obtenu(s), '+lr.res[me].lost.length+' manqué(s)','mercato:contrats']);if(ro.length<MIN_ROSTER)todo.push(['Compléter ton effectif ('+ro.length+'/'+MIN_ROSTER+' joueurs)','mercato:contrats']);
   const bd0=myBidDoc();if((bd0?.offers||[]).length&&!bd0.validated)todo.push(['Valider tes offres ('+bd0.offers.length+')','mercato:contrats']);
   if(S.cfg.mercatoOpen&&ro.length>=MIN_ROSTER&&!faDone(me))todo.push(['Terminer ta free agency (ou continuer à enchérir)','mercato:contrats']);{const tj=tacJ();if(!jStarted(tj)&&!cd?.j?.[tj])todo.push(['Enregistrer ta tactique de la journée '+tj,'compo'])}
-  const pend=S.trades.flatMap(t=>(t.list||[]).filter(x=>x.to===me).map(x=>x)).filter(x=>!isAcked(x.id));if(pend.length)todo.push([pend.length+' proposition(s) d\'échange à regarder','mercato:trade']);
+  const pend=S.trades.flatMap(t=>(t.list||[]).filter(x=>x.to===me).map(x=>x)).filter(x=>!isAcked(x.id));if(pend.length&&!firstFA())todo.push([pend.length+' proposition(s) d\'échange à regarder','mercato:trade']);
   /* Étapes de la journée : d'après 21st.dev « Task Steps » (ddoemonn) — fait / en cours / à venir, avec barre de progression */
   const nDraft=(cd?.drafts?.[j]?.st||[]).filter(Boolean).length;
   const pre=!!S.cfg.open,nO=(bd0?.offers||[]).length;
@@ -2501,7 +2508,24 @@ const fxSvg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const tradesForMe=me=>S.trades.flatMap(t=>(t.list||[]).filter(x=>x.to===me&&t.team!==me)).filter(x=>!isAcked(x.id));
 /* Texte explicatif d'une action, bien visible en haut du panneau */
 const fxTip=(k,title,...txt)=>h('div',{class:'fx-tip',role:'note'},h('span',{class:'fx-tip-i',innerHTML:fxSvg(k)}),h('div',{},h('strong',{},title),...txt.map(x=>h('p',{},x))));
-function vMercato(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.offers||[],off=offers.reduce((s,o)=>s+n(o.a),0);
+/* Première free agency (ouverture de la ligue) : tant que toutes les équipes ne sont pas faites, on ne fait que constituer la sienne.
+   Couper, trades et « Open to work » n'apparaissent qu'ensuite. */
+const firstFA=()=>!!S.cfg&&!seasonBids()&&(!!S.cfg.mercatoOpen||!!S.cfg.open);
+/* Garde-fou : plus assez d'argent pour atteindre l'effectif minimum. Sans pouvoir couper, l'équipe (et donc la ligue) serait bloquée. */
+const faStuck=k=>{const r=roster(k).length;return r>0&&r<MIN_ROSTER&&BUDGET-payroll(k)<(MIN_ROSTER-r)*(C.cote?.min??1)};
+function vFirstFA(){const me=myTeam(),ro=roster(me),pay=payroll(me),bd=myBidDoc(),offers=bd?.offers||[],off=offers.reduce((s,o)=>s+n(o.a),0),fin=faDone(me),miss=Math.max(0,MIN_ROSTER-ro.length),pre=!!S.cfg.open;
+  const step=fin?4:!offers.length?1:!bd?.validated?2:3;
+  const slots=Array.from({length:Math.max(MIN_ROSTER,ro.length)},(_,i)=>{const p=ro[i];return p?h('button',{type:'button',class:'ff-slot in','aria-label':p.name+', voir sa fiche',onclick:()=>openPlayer(p.id)},silhouette(p,40)):h('span',{class:'ff-slot','aria-hidden':'true'},String(i+1))});
+  const box=h('div',{class:'fx-page ff-page'},h('section',{class:'fa-hero fx-hero'},h('span',{class:'ph-eye'},h('i'),'Première free agency'),h('h1',{},fin&&!miss?'Ton équipe est prête':'Construis ton équipe'),
+    h('p',{class:'small',style:'margin:4px 0 0'},fin&&!miss?'On attend que les autres managers finissent la leur.':'Recrute '+MIN_ROSTER+' à '+MAX_ROSTER+' joueurs avec '+BUDGET+' M$.'+(ro.length&&miss?' Encore '+miss+' au minimum.':'')),
+    h('div',{class:'ff-slots'},slots),
+    h('div',{class:'fa-cap'},h('div',{class:'fa-cap-row'},h('span',{class:'fa-cap-l'},'Salary cap'),h('span',{},h('b',{class:'num'},String(pay+off)),' / '+BUDGET+' M$')),
+      h('div',{class:'fa-meter',role:'img','aria-label':pay+' M$ de salaires et '+off+' M$ d\x27offres sur '+BUDGET+' M$'},h('i',{style:'width:'+Math.min(100,pay/BUDGET*100)+'%'}),off?h('i',{class:'off',style:'width:'+Math.max(0,Math.min(100-pay/BUDGET*100,off/BUDGET*100))+'%'}):null))),
+    fin?null:h('div',{class:'fa-steps',role:'list','aria-label':'Comment faire ton équipe'},[['Choisis tes joueurs','Fais une offre secrète, au moins à leur cote.'],['Valide tes offres','Sans validation, elles ne comptent pas.'],['Découvre qui tu as obtenu',pre?'Le premier tour se joue au lancement de la ligue.':'Le tour se joue quand tout le monde a validé. On recommence jusqu\x27à ce que ton équipe soit complète.']].map(([t,d],i)=>h('div',{class:'fa-step'+(step===i+1?' on':step>i+1?' ok':''),role:'listitem','aria-current':step===i+1?'step':null},h('b',{},step>i+1?'✓':String(i+1)),h('span',{},h('strong',{},t),h('small',{},d))))),
+    vContrats(),
+    S.rounds.length?h('details',{class:'card'},h('summary',{style:'cursor:pointer;font-weight:600'},'Qui a recruté qui ?'),h('div',{style:'margin-top:10px'},txFeed())):null);
+  return box}
+function vMercato(){if(firstFA())return vFirstFA();const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.offers||[],off=offers.reduce((s,o)=>s+n(o.a),0);
   const sb=seasonBids(),open=!!S.cfg.mercatoOpen||sb,preReg=!!S.cfg.open&&!sb;const A=S.faAct;
   const toDo=!sb&&open&&!faDone(me)&&((offers.length&&!bd?.validated)||(bd?.pre||[]).length);
   const nT=tradesForMe(me).length,nU=roster(me).filter(isUnw).length,pick=k=>{S.faAct=S.faAct===k?null:k;render()};
@@ -2573,10 +2597,11 @@ function vContrats(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.
   const D=offerDraft('fa');if(val)D.v={};const amounts=()=>E.offerAmounts(offers,D.v,BUDGET-pay,offerMin);let left=amounts().left;const bar=offerBar();
   /* En-tête : budget en jauge (salaires + offres en cours), chiffres clés, prochaine attribution */
   const kpi=(v,l,cls)=>h('div',{class:'fa-kpi'+(cls?' '+cls:'')},h('b',{class:'num'},String(v)),h('span',{},l));
-  if(!['offrir','couper'].includes(S.faSub))S.faSub='offrir';
-  const kLeft=kpi(left+' M$','disponibles',left<0?'bad':'acc'),top=h('div',{},h('div',{class:'fx-sub'},seg([['offrir','Offrir un contrat'],['couper','Couper un joueur']],S.faSub,v=>{S.faSub=v;render()},'Contrats')),
-    h('div',{class:'fa-kpis',style:'margin:0 0 14px'},kLeft,kpi(ro.length+' / '+MAX_ROSTER,'joueurs',ro.length<MIN_ROSTER?'bad':''),kpi(offers.length,offers.length>1?'offres en cours':'offre en cours')),
-    ro.length<MIN_ROSTER?h('p',{class:'fa-warn',style:'margin:0 0 12px'},'Il te faut au moins '+MIN_ROSTER+' joueurs.'):null);
+  const first=firstFA(),stuck=first&&faStuck(me);if(!['offrir','couper'].includes(S.faSub)||(first&&!stuck))S.faSub='offrir';
+  const kLeft=kpi(left+' M$','disponibles',left<0?'bad':'acc'),top=h('div',{},first?(S.faSub==='couper'?h('button',{type:'button',class:'link fx-back',onclick:()=>{S.faSub='offrir';render()}},'← Retour aux offres'):null):h('div',{class:'fx-sub'},seg([['offrir','Offrir un contrat'],['couper','Couper un joueur']],S.faSub,v=>{S.faSub=v;render()},'Contrats')),
+    first?null:h('div',{class:'fa-kpis',style:'margin:0 0 14px'},kLeft,kpi(ro.length+' / '+MAX_ROSTER,'joueurs',ro.length<MIN_ROSTER?'bad':''),kpi(offers.length,offers.length>1?'offres en cours':'offre en cours')),
+    stuck&&S.faSub!=='couper'?h('div',{class:'card warn',style:'margin-bottom:12px'},h('strong',{},'Il ne te reste pas assez d\x27argent pour arriver à '+MIN_ROSTER+' joueurs'),h('p',{class:'small',style:'margin:6px 0 10px'},'Coupe un joueur : tu récupères sa cote actuelle et tu peux recruter à nouveau.'),h('button',{type:'button',class:'pri',onclick:()=>{S.faSub='couper';render()}},'Couper un joueur'))
+      :ro.length<MIN_ROSTER&&!first?h('p',{class:'fa-warn',style:'margin:0 0 12px'},'Il te faut au moins '+MIN_ROSTER+' joueurs.'):null);
   const box=h('div',{},top);
   if(S.faSub==='couper'){
   const sellBtn=p=>{const b=h('button',{type:'button',class:'link small',style:'min-height:32px',onclick:()=>{b.replaceWith(h('span',{class:'row small',style:'gap:6px;justify-content:flex-end'},h('span',{},'Couper '+p.name+' ? Tu récupères sa cote actuelle, '+n(p.cote)+' M$'+(n(p.cote)!==n(p.salary)?' (acheté '+n(p.salary)+' M$)':'')),h('button',{type:'button',class:'pri',style:'min-height:32px;padding:0 10px;font-size:13px',onclick:()=>sellPlayer(me,p)},'Oui, couper'),h('button',{type:'button',class:'link small',onclick:render},'Annuler')))}},'Couper');return b};
@@ -2600,13 +2625,13 @@ function vContrats(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.
         h('button',{type:'button',class:'link',onclick:()=>{if(confirm('Effacer tes pré-offres ?'))save(db.doc('bids/'+myKey()),{...clean(),team:me,offers,validated:!!bd?.validated,at:Date.now()},'Pré-offres effacées')}},'Les effacer'))))}
   /* Terminer sa free agency : possible dès 10 joueurs ; l'argent restant sert aux agents libres pendant la saison */
   const broke=BUDGET-pay<(C.cote?.min??1);
-  if(done)box.append(h('div',{class:'card',style:'border-color:var(--accline)'},h('strong',{},'Free agency terminée'),h('p',{class:'small',style:'margin:6px 0 0'},broke?'Budget épuisé : ta free agency a été terminée automatiquement. Vends un joueur pour retrouver du budget et la reprendre.':(BUDGET-pay)+' M$ gardés pour recruter des agents libres pendant la saison.'),
+  if(done)box.append(h('div',{class:'card',style:'border-color:var(--accline)'},h('strong',{},'Free agency terminée'),h('p',{class:'small',style:'margin:6px 0 0'},broke?'Budget épuisé : ta free agency a été terminée automatiquement.'+(first&&!stuck?'':' Coupe un joueur pour retrouver du budget et la reprendre.'):(BUDGET-pay)+' M$ gardés pour recruter des agents libres pendant la saison.'),
     compoOpen()||broke?null:h('button',{type:'button',class:'link',onclick:()=>setFaDone(me,false)},'Reprendre ma free agency')));
   else if(open&&!sb&&ro.length>=MIN_ROSTER)box.append(h('div',{class:'card'},h('strong',{},'Ton effectif est complet'),h('p',{class:'small',style:'margin:6px 0 10px'},'Tu peux continuer à enchérir ou terminer ta free agency : les '+(BUDGET-pay)+' M$ restants te serviront à faire des offres pendant la saison.'+(offers.length?' Tes offres en cours seront retirées.':'')),
     h('button',{type:'button',class:'sec',onclick:async()=>{if(offers.length&&!await setOffers([]))return;setFaDone(me,true)}},'Terminer ma free agency')));
   /* Pendant la saison : le fonctionnement en 3 étapes (inspiré des « Steps » de 21st.dev) */
   box.append(sb?h('div',{class:'fa-steps',role:'list','aria-label':'Comment ça marche'},[['1','Offre secrète','Au moins la cote du joueur.'],['2','Attribution à 8 h','Le lendemain matin, heure de Paris.'],['3','La plus haute gagne','À égalité, la première envoyée.']].map(([k,t,d])=>h('div',{class:'fa-step',role:'listitem'},h('b',{},k),h('span',{},h('strong',{},t),h('small',{},d)))))
-    :bidsBoard(me,open));
+    :first?'':bidsBoard(me,open));
   /* Pendant la saison (sb), les offres sont validées d'office : elles partent toutes à l'attribution de 8 h */
   function setOffers(o){setBidsOk(me,sb);return save(db.doc('bids/'+myKey()),{team:me,offers:o,validated:sb,at:Date.now(),...(bd?.pre?.length?{pre:bd.pre}:{})},o.length?(sb?'Offre enregistrée, réponse '+dueLabel(dueAt(o[o.length-1].t||Date.now())):'Offre enregistrée, pense à valider'):'Offres retirées')}
   /* Enregistre tous les montants affichés (et valide les offres, hors saison) */
@@ -2627,6 +2652,7 @@ function vContrats(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.
     sb?null:val?h('div',{class:'row',style:'margin-top:10px;padding-top:10px;border-top:1px solid var(--line)'},h('strong',{class:'good small'},'✓ '+(open?'Offres validées':'Demandes validées')+', en attente du tour'),h('button',{type:'button',class:'link',onclick:()=>{const{id:_,...rest}=bd;setBidsOk(me,false);save(db.doc('bids/'+myKey()),{...rest,validated:false},'Tu peux modifier tes offres')}},'Modifier'))
       :h('button',{type:'button',class:'pri',style:'width:100%;margin-top:10px',onclick:submit},okLabel),
     sb||val?null:h('p',{class:'small muted',style:'margin:8px 0 0'},'Change les montants ici, puis valide : tout est enregistré d\x27un coup. Tes offres ne comptent pour le tour que si tu les valides.')));
+  if(first)box.append(bidsBoard(me,open));
   if(S.rounds.length)box.append(bidHistory(me));
   const lastR=S.rounds.find(r=>r.res?.[me]);if(lastR)box.append(h('div',{class:'row'},h('h2',{},'Résultat du dernier tour'),S.rounds[0]?h('button',{type:'button',class:'link',onclick:()=>showReveal(S.rounds[0])},'Revoir l\'animation'):null),roundRecap(lastR,me));
   const q=h('input',{type:'search',placeholder:'Chercher un joueur ou une équipe (ex. LAL)…','aria-label':'Chercher un joueur'}),list=h('div',{}),cnt=h('p',{class:'fa-count small muted'});

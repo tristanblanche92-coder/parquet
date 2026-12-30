@@ -128,7 +128,44 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je m'attends à** : chaque équipe rencontre toutes les autres deux fois
 - **Test** : moteur · `Calendrier : 15 affiches, chacune jouée 2 fois (aller-retour)`
 
-## 4. Offres (free agency)
+## 4. Première free agency (ouverture de la ligue)
+
+### OUV-01 · Je ne fais que construire mon équipe
+- **Je suis** un manager dont la ligue vient de s'ouvrir
+- **Je vais sur** Free agency
+- **Je fais** : j'ouvre la page
+- **Je m'attends à** : elle me dit de construire mon équipe et me donne les étapes ; couper, « Trade deadline » et « Open to work » n'y sont pas
+- **Test** : écran
+
+### OUV-02 · Les étapes suivent mes actions
+- **Je suis** un manager dont la ligue vient de s'ouvrir
+- **Je vais sur** Free agency
+- **Je fais** : je fais une offre, puis je la valide
+- **Je m'attends à** : l'étape en cours passe de « Choisis » à « Valide », puis à « Découvre »
+- **Test** : écran
+
+### OUV-03 · Les options reviennent quand toutes les équipes sont faites
+- **Je suis** le dernier manager à terminer
+- **Je vais sur** Free agency
+- **Je fais** : « Terminer ma free agency »
+- **Je m'attends à** : couper, « Trade deadline » et « Open to work » apparaissent
+- **Test** : écran
+
+### OUV-04 · Jamais bloqué sans argent
+- **Je suis** un manager qui n'a plus de quoi atteindre 10 joueurs
+- **Je vais sur** Free agency
+- **Je fais** : j'ouvre la page
+- **Je m'attends à** : elle me propose, dans ce cas seulement, de couper un joueur
+- **Test** : écran
+
+### OUV-05 · Avant le lancement, même écran
+- **Je suis** un manager d'une ligue aux inscriptions ouvertes
+- **Je vais sur** Free agency
+- **Je fais** : j'ouvre la page
+- **Je m'attends à** : elle me dit de construire mon équipe, sans les options
+- **Test** : écran
+
+## 5. Offres (free agency)
 
 ### OFF-01 · Faire une offre
 - **Je suis** un manager
@@ -221,7 +258,7 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je m'attends à** : les montants tapés remplacent les anciens, et le reste est juste
 - **Test** : moteur · `Offres : les montants tapés remplacent les anciens` · `Offres : montant sous la cote signalé` · `Offres : budget dépassé donne un reste négatif`
 
-## 5. Pré-offres (avant le lancement)
+## 6. Pré-offres (avant le lancement)
 
 ### PRE-01 · Préparer une pré-offre
 - **Je suis** un manager d'une ligue pas encore lancée
@@ -244,7 +281,7 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je m'attends à** : elles deviennent de vraies offres, à valider
 - **Test** : écran
 
-## 6. Attribution des joueurs
+## 7. Attribution des joueurs
 
 ### ATT-01 · Le tour se joue tout seul
 - **Je suis** un manager
@@ -281,7 +318,7 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je m'attends à** : aucun joueur n'est attribué
 - **Test** : serveur · `inscriptions ouvertes : pré-offres seulement`
 
-## 7. Effectif
+## 8. Effectif
 
 ### EFF-01 · Couper un joueur
 - **Je suis** un manager
@@ -308,7 +345,7 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je suis** un manager avec moins de 10 joueurs
 - **Je vais sur** Free agency → Couper / offrir un contrat
 - **Je fais** : je cherche à terminer ma free agency
-- **Je m'attends à** : ce n'est pas proposé, et un message rappelle le minimum
+- **Je m'attends à** : ce n'est pas proposé, et la page rappelle combien de joueurs il me manque
 - **Test** : écran
 
 ### EFF-05 · Open to work
@@ -318,7 +355,7 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je m'attends à** : il est signalé à toute la ligue, puis ne l'est plus
 - **Test** : écran
 
-## 8. Trades
+## 9. Trades
 
 ### TRD-01 · Proposer un trade
 - **Je suis** un manager
@@ -348,7 +385,7 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je m'attends à** : la proposition disparaît
 - **Test** : écran
 
-## 9. Tactique
+## 10. Tactique
 
 ### TAC-01 · Enregistrer ma tactique
 - **Je suis** un manager
@@ -413,7 +450,7 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je m'attends à** : il faut 2 arrières, 2 ailiers et 1 pivot
 - **Test** : moteur · `5 pivots refusés` · `2 arrières, 2 pivots et 1 seul ailier refusés` · `Double poste : un arrière-ailier peut jouer ailier`
 
-## 10. Calcul des matchs
+## 11. Calcul des matchs
 
 ### CAL-01 · Barème
 - **Je suis** un manager
@@ -471,7 +508,7 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je m'attends à** : mon équipe perd 10 points
 - **Test** : écran
 
-## 11. Classement, règles et données
+## 12. Classement, règles et données
 
 ### CLA-01 · Classement
 - **Je suis** un manager

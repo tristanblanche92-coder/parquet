@@ -25,6 +25,8 @@ function league({ season = false, rosters = season ? ROSTER : {}, sal = 10, clai
 }
 const bids = (offers, validated = false, more = {}) => ({ ['bids/' + ME]: { team: 'A', offers, validated, at: 2, ...more } });
 const FA = 'mercato:contrats', TR = 'mercato:trade', TABS = ['detail', 'compo', 'mercato', FA, TR, 'mercato:indesirables', 'classement', 'resultats', 'scouting', 'saison', 'regles', 'social', 'admin'];
+/** Options de la free agency visibles à l'écran (couper, trade, open to work). */
+const OPTIONS = '[...document.querySelectorAll(".fx-act strong,.fx-sub button,.tr-page h2,.fx-tip strong")].map(x=>x.textContent)';
 const two = () => [offer('G17', 20), offer('F17', 30)];
 
 /* ---------- Les tests, un par spec ---------- */
@@ -33,7 +35,7 @@ const T = {
   async 'NAV-01'(p) { await p.open(league({ season: true }), 'recap', { real: true }); for (const t of ['recap', ...TABS]) { await p.go(t); p.ok(t + ' a un contenu', await p.js('return document.getElementById("app").innerText.length>80')); } },
   async 'NAV-02'(p) { await p.open(league({ season: true })); for (const t of ['recap', ...TABS]) { await p.go(t); await wait(450); /* fin de l'animation d'ouverture */ p.eq(t + ' : dépassement', await p.over(), 0); } },
   async 'NAV-03'(p) {
-    await p.open(league({ season: true })); await p.js('document.getElementById("menu-btn").click()'); await p.until('document.querySelector("dialog.settings")?.open', 'les paramètres'); await wait(700);
+    await p.open(league({ season: true })); await p.js('document.getElementById("menu-btn").click()'); await p.until('document.querySelector("dialog.settings")?.open', 'les paramètres'); await wait(100); await p.until('!document.querySelector("dialog.settings").getAnimations().length', 'la fin de l\'animation');
     p.ok('marges gauche et droite égales', await p.js('const r=document.querySelector("dialog.settings").getBoundingClientRect();return Math.abs(r.left-(document.documentElement.clientWidth-r.right))<=2&&r.left>=0'));
     p.ok('marges haut et bas égales', await p.js('const r=document.querySelector("dialog.settings").getBoundingClientRect();return Math.abs(r.top-(innerHeight-r.bottom))<=2&&r.top>=0'));
   },
@@ -71,6 +73,28 @@ const T = {
     await p.open({}, null); await p.js('go("detail")'); await p.until('document.querySelector(".seg-n")', 'le choix du nombre d\'équipes');
     await p.click('4', '.seg-n'); await p.click('Lancer la ligue'); await p.toast('Ligue lancée'); const c = (await p.db())['league/config'];
     p.eq('équipes et free agency', [c.teams.length, c.mercatoOpen], [4, true]); p.eq('bonus tirés (60 % de 6 matchs)', Object.values(c.hand).reduce((a, b) => a + b, 0), 3);
+  },
+
+  async 'OUV-01'(p) {
+    await p.open(league({ rosters: { A: ROSTER.A.slice(0, 3) } }), 'mercato'); p.ok('titre', await p.has('Construis ton équipe')); p.eq('étapes', await p.js('return document.querySelectorAll(".fa-step").length'), 3); p.ok('liste des joueurs libres', await p.has('Joueurs libres'));
+    for (const t of ['mercato', TR, 'mercato:indesirables']) { await p.go(t); p.eq('options absentes (' + t + ')', await p.js('return' + OPTIONS), []); }
+    await wait(450); p.eq('dépassement', await p.over(), 0);
+  },
+  async 'OUV-02'(p) {
+    const step = () => p.js('return document.querySelector(".fa-step.on strong").textContent'); await p.open(league(), 'mercato'); p.eq('au début', await step(), 'Choisis tes joueurs');
+    await p.offer('Arrière Num20'); await p.until('document.querySelectorAll(".fa-offer").length===1', 'mon offre'); p.eq('après une offre', await step(), 'Valide tes offres');
+    await p.click('Valider mes offres'); await p.until(p.btn('Modifier'), 'les offres validées'); p.eq('après la validation', await step(), 'Découvre qui tu as obtenu');
+  },
+  async 'OUV-03'(p) {
+    const fin = { faDone: true }; await p.open(league({ rosters: ROSTER, claims: { B: fin, C: fin, D: fin } }), 'mercato'); p.eq('avant', await p.js('return' + OPTIONS), []);
+    await p.click('Terminer ma free agency'); await p.until(OPTIONS + '.length===3', 'les trois options'); p.eq('après', await p.js('return' + OPTIONS), ['Couper / offrir un contrat', 'Trade deadline', 'Open to work']);
+  },
+  async 'OUV-04'(p) {
+    const l = league({ rosters: { A: ROSTER.A.slice(0, 8) }, sal: 20.5 }); await p.open(l, 'mercato'); await p.click('Couper un joueur'); await p.cut('Arrière Num04'); await p.click('Oui, couper');
+    await p.untilDb((d) => d['claims/' + ME].sales?.length === 1, 'la coupe'); await p.until('document.querySelectorAll(".fa-pl").length>0', 'le retour aux offres'); p.eq('couper n\'est plus proposé', await p.js('return ' + p.btn('Couper un joueur')), false);
+  },
+  async 'OUV-05'(p) {
+    const l = league({ rosters: {} }); l['league/config'].open = true; await p.open(l, 'mercato'); p.ok('titre', await p.has('Construis ton équipe')); p.eq('options absentes', await p.js('return' + OPTIONS), []); p.ok('pré-offres', await p.js('return ' + p.btn('Pré-offre')));
   },
 
   async 'OFF-01'(p) {
@@ -139,7 +163,7 @@ const T = {
     await p.open(league({ rosters: ROSTER }), FA); await p.click('Terminer ma free agency'); await p.untilDb((d) => d['claims/' + ME].faDone, 'la fin de ma free agency');
     await p.until(p.btn('Reprendre ma free agency'), 'le bouton pour la reprendre'); await p.click('Reprendre ma free agency'); await p.untilDb((d) => !d['claims/' + ME].faDone, 'la reprise');
   },
-  async 'EFF-04'(p) { await p.open(league({ rosters: { A: ROSTER.A.slice(0, 9) } }), FA); p.ok('message', await p.has('Il te faut au moins 10 joueurs')); p.eq('bouton absent', await p.js('return ' + p.btn('Terminer ma free agency')), false); },
+  async 'EFF-04'(p) { await p.open(league({ rosters: { A: ROSTER.A.slice(0, 9) } }), FA); p.ok('message', await p.has('Encore 1 au minimum')); p.eq('bouton absent', await p.js('return ' + p.btn('Terminer ma free agency')), false); },
   async 'EFF-05'(p) {
     await p.open(league({ season: true }), 'mercato:indesirables'); await p.click('Signaler'); await p.untilDb((d) => d['claims/' + ME].unw?.length === 1, 'le signalement'); await p.until(p.btn('Retirer'), 'le bouton « Retirer »');
     await p.click('Retirer'); await p.untilDb((d) => d['claims/' + ME].unw?.length === 0, 'le retrait');
