@@ -1,0 +1,502 @@
+# Cahier des specs de Parquet
+
+Ce que le site doit faire, écrit du point de vue de l'utilisateur. Chaque spec est vérifiée par un test.
+
+## Comment s'en servir
+
+1. **Nouvelle fonctionnalité ou bug corrigé** : ajouter une spec ici, au même format.
+2. **Ajouter son test** dans `specs.test.js`, sous le même numéro. Une spec « écran » sans test, ou un test sans spec, est rouge.
+3. **Lancer tous les tests** : `node tests.js`.
+4. **Un test est rouge** : on ne met pas en ligne, on corrige d'abord. `git push` lance les tests et refuse d'envoyer le code s'ils échouent.
+
+La ligne **Test** dit comment la spec est vérifiée :
+
+- **écran** : un navigateur invisible refait les gestes de l'utilisateur, dans une ligue fictive ;
+- **moteur** : test de calcul, dans `engine.test.js` ;
+- **serveur** : test de l'attribution des joueurs, sur le PC du projet ;
+- **données** : contrôle des fichiers du jour ;
+- **à la main** : pas encore automatique (il faut un vrai compte ou plusieurs personnes). À vérifier soi-même quand on y touche.
+
+## 1. Navigation et apparence
+
+### NAV-01 · Toutes les pages s'ouvrent
+- **Je suis** un manager
+- **Je vais sur** chaque onglet du site, avec les vraies données du jour
+- **Je fais** : j'ouvre la page
+- **Je m'attends à** : elle s'affiche, sans erreur
+- **Test** : écran
+
+### NAV-02 · Le site tient sur un téléphone
+- **Je suis** un manager sur téléphone
+- **Je vais sur** chaque onglet du site
+- **Je fais** : je regarde la page
+- **Je m'attends à** : rien ne dépasse sur le côté
+- **Test** : écran
+
+### NAV-03 · Les paramètres sont centrés
+- **Je suis** un manager sur téléphone
+- **Je vais sur** n'importe quelle page
+- **Je fais** : j'ouvre le menu
+- **Je m'attends à** : la fenêtre des paramètres est au milieu de l'écran
+- **Test** : écran
+
+### STY-01 · Cinq styles, en clair et en sombre
+- **Je suis** un manager
+- **Je vais sur** la free agency
+- **Je fais** : je change de style et de thème
+- **Je m'attends à** : la page s'affiche dans les 10 combinaisons, sans erreur ni débordement
+- **Test** : écran
+
+### STY-02 · Le style choisi est gardé
+- **Je suis** un manager
+- **Je vais sur** n'importe quelle page
+- **Je fais** : je choisis un style, puis je recharge
+- **Je m'attends à** : le site garde mon style
+- **Test** : écran
+
+## 2. Compte, profil et équipe
+
+### CPT-01 · Se connecter
+- **Je suis** un visiteur
+- **Je vais sur** la page d'accueil
+- **Je fais** : je me connecte avec Google
+- **Je m'attends à** : mes ligues s'affichent, et je reste connecté la fois suivante
+- **Test** : à la main
+
+### CPT-02 · Visiter en spectateur
+- **Je suis** un visiteur sans compte
+- **Je vais sur** la page d'accueil
+- **Je fais** : je clique sur « Visiter en spectateur »
+- **Je m'attends à** : je vois la ligue mais je ne peux rien modifier
+- **Test** : à la main
+
+### PRO-01 · Modifier mon profil
+- **Je suis** un manager
+- **Je vais sur** Mon profil
+- **Je fais** : je change mon pseudo et mon prénom, puis « Enregistrer »
+- **Je m'attends à** : ils sont gardés après un rechargement
+- **Test** : écran
+
+### PRO-02 · Pseudo obligatoire
+- **Je suis** un manager
+- **Je vais sur** Mon profil
+- **Je fais** : j'efface mon pseudo, puis « Enregistrer »
+- **Je m'attends à** : un message me le demande et rien n'est enregistré
+- **Test** : écran
+
+### EQU-01 · Créer mon équipe
+- **Je suis** un nouveau manager
+- **Je vais sur** la page de création d'équipe
+- **Je fais** : je donne un nom, une abréviation et un stade, puis « Créer mon équipe »
+- **Je m'attends à** : mon équipe est créée et j'entre dans la ligue
+- **Test** : écran
+
+### EQU-02 · Abréviation déjà prise
+- **Je suis** un nouveau manager
+- **Je vais sur** la page de création d'équipe
+- **Je fais** : je choisis l'abréviation d'une autre équipe
+- **Je m'attends à** : un message m'explique le problème et rien n'est enregistré
+- **Test** : écran
+
+## 3. Ligue
+
+### LIG-01 · Lancer une ligue
+- **Je suis** un commissaire
+- **Je vais sur** la page « Lancer la ligue »
+- **Je fais** : je choisis 4 équipes, puis « Lancer la ligue »
+- **Je m'attends à** : la ligue existe avec 4 équipes, free agency ouverte et bonus tirés au sort
+- **Test** : écran
+
+### LIG-02 · Rejoindre une ligue avec un code
+- **Je suis** un manager invité
+- **Je vais sur** Rejoindre une saison
+- **Je fais** : j'entre le code reçu
+- **Je m'attends à** : j'entre dans la ligue et je crée mon équipe
+- **Test** : à la main
+
+### LIG-03 · Démarrer une ligue ouverte
+- **Je suis** le créateur de la ligue
+- **Je vais sur** le bandeau « Inscriptions ouvertes »
+- **Je fais** : je démarre avec au moins 4 équipes, en nombre pair
+- **Je m'attends à** : la ligue est lancée et plus personne ne peut la rejoindre
+- **Test** : à la main
+
+### LIG-04 · Calendrier aller-retour
+- **Je suis** un manager
+- **Je vais sur** Résultats
+- **Je fais** : je parcours les journées
+- **Je m'attends à** : chaque équipe rencontre toutes les autres deux fois
+- **Test** : moteur · `Calendrier : 15 affiches, chacune jouée 2 fois (aller-retour)`
+
+## 4. Offres (free agency)
+
+### OFF-01 · Faire une offre
+- **Je suis** un manager
+- **Je vais sur** Free agency → Couper / offrir un contrat
+- **Je fais** : je choisis un montant et je clique sur « Offrir »
+- **Je m'attends à** : l'offre apparaît dans « Mes offres secrètes », et l'argent restant baisse d'autant
+- **Test** : écran
+
+### OFF-02 · Offre sous la cote
+- **Je suis** un manager
+- **Je vais sur** Free agency → Couper / offrir un contrat
+- **Je fais** : je propose moins que la cote du joueur
+- **Je m'attends à** : un message donne le minimum et l'offre n'est pas enregistrée
+- **Test** : écran
+
+### OFF-03 · Modifier une offre déjà validée
+- **Je suis** un manager qui a validé ses offres
+- **Je vais sur** Free agency → Couper / offrir un contrat
+- **Je fais** : « Modifier », je change un montant, puis « Valider mes offres »
+- **Je m'attends à** : le nouveau montant est enregistré et l'offre est validée (bug du 30/12/2026)
+- **Test** : écran
+
+### OFF-04 · Modifier plusieurs offres d'un coup
+- **Je suis** un manager
+- **Je vais sur** Free agency → Couper / offrir un contrat
+- **Je fais** : je change deux montants, puis « Valider mes offres »
+- **Je m'attends à** : les deux montants sont enregistrés
+- **Test** : écran
+
+### OFF-05 · Argent restant toujours visible
+- **Je suis** un manager sur téléphone
+- **Je vais sur** Free agency → Couper / offrir un contrat
+- **Je fais** : je change un montant, puis je descends tout en bas
+- **Je m'attends à** : l'argent restant est à jour et reste à l'écran
+- **Test** : écran
+
+### OFF-06 · Budget dépassé
+- **Je suis** un manager
+- **Je vais sur** Free agency → Couper / offrir un contrat
+- **Je fais** : je tape des montants au-dessus de mon budget, puis « Valider mes offres »
+- **Je m'attends à** : un message me prévient et rien n'est enregistré
+- **Test** : écran
+
+### OFF-07 · Retirer une offre
+- **Je suis** un manager
+- **Je vais sur** Free agency → Couper / offrir un contrat
+- **Je fais** : je change le montant d'une offre et j'en retire une autre
+- **Je m'attends à** : l'offre est retirée et le montant tapé sur l'autre est gardé
+- **Test** : écran
+
+### OFF-08 · Ajouter une offre pendant que j'en modifie une autre
+- **Je suis** un manager
+- **Je vais sur** Free agency → Couper / offrir un contrat
+- **Je fais** : je change un montant, puis j'offre un contrat à un autre joueur
+- **Je m'attends à** : la nouvelle offre est ajoutée et le montant tapé est gardé
+- **Test** : écran
+
+### OFF-09 · Modifier une offre pendant la saison
+- **Je suis** un manager en cours de saison
+- **Je vais sur** Free agency → Couper / offrir un contrat
+- **Je fais** : je change un montant, puis « Enregistrer »
+- **Je m'attends à** : le nouveau montant est enregistré, sans étape de validation
+- **Test** : écran
+
+### OFF-10 · 17 joueurs maximum
+- **Je suis** un manager avec 17 joueurs et offres au total
+- **Je vais sur** Free agency → Couper / offrir un contrat
+- **Je fais** : je tente une offre de plus
+- **Je m'attends à** : un message rappelle le maximum et rien n'est ajouté
+- **Test** : écran
+
+### OFF-11 · Chercher un joueur libre
+- **Je suis** un manager
+- **Je vais sur** Free agency → Couper / offrir un contrat
+- **Je fais** : je tape un nom, ou je choisis un poste
+- **Je m'attends à** : seuls les joueurs correspondants restent dans la liste
+- **Test** : écran
+
+### OFF-12 · Offres secrètes
+- **Je suis** un manager
+- **Je vais sur** Free agency → Couper / offrir un contrat
+- **Je fais** : je regarde la page pendant que les autres préparent leurs offres
+- **Je m'attends à** : je vois qui a validé, jamais sur quel joueur ni combien
+- **Test** : écran
+
+### OFF-13 · Montants : le calcul
+- **Je suis** un manager
+- **Je vais sur** Free agency → Couper / offrir un contrat
+- **Je fais** : je tape des montants
+- **Je m'attends à** : les montants tapés remplacent les anciens, et le reste est juste
+- **Test** : moteur · `Offres : les montants tapés remplacent les anciens` · `Offres : montant sous la cote signalé` · `Offres : budget dépassé donne un reste négatif`
+
+## 5. Pré-offres (avant le lancement)
+
+### PRE-01 · Préparer une pré-offre
+- **Je suis** un manager d'une ligue pas encore lancée
+- **Je vais sur** Prépare ton équipe
+- **Je fais** : je clique sur « Pré-offre » pour un joueur
+- **Je m'attends à** : elle est gardée dans ma liste
+- **Test** : écran
+
+### PRE-02 · Modifier une pré-offre
+- **Je suis** un manager d'une ligue pas encore lancée
+- **Je vais sur** Prépare ton équipe
+- **Je fais** : je change un montant, puis « Enregistrer »
+- **Je m'attends à** : le nouveau montant est enregistré
+- **Test** : écran
+
+### PRE-03 · Récupérer mes pré-offres
+- **Je suis** un manager dont la ligue vient d'être lancée
+- **Je vais sur** Free agency → Couper / offrir un contrat
+- **Je fais** : « Récupérer mes pré-offres »
+- **Je m'attends à** : elles deviennent de vraies offres, à valider
+- **Test** : écran
+
+## 6. Attribution des joueurs
+
+### ATT-01 · Le tour se joue tout seul
+- **Je suis** un manager
+- **Je vais sur** Free agency → Couper / offrir un contrat
+- **Je fais** : je valide mes offres alors que tous les autres ont validé
+- **Je m'attends à** : le joueur va à la plus haute offre, et les offres sont vidées
+- **Test** : écran
+
+### ATT-02 · La plus haute offre gagne
+- **Je suis** le serveur
+- **Je vais sur** l'attribution
+- **Je fais** : deux équipes veulent le même joueur
+- **Je m'attends à** : la plus haute gagne ; à égalité, la première envoyée
+- **Test** : serveur · `La plus haute gagne ; à égalité la plus ancienne ; offre non validée ignorée`
+
+### ATT-03 · Budget, cote et effectif respectés
+- **Je suis** le serveur
+- **Je vais sur** l'attribution
+- **Je fais** : une offre dépasse le budget, est sous la cote ou l'effectif est plein
+- **Je m'attends à** : l'offre est perdue et la raison est donnée
+- **Test** : serveur · `Budget : a a déjà 150 M$` · `Effectif plein (17)`
+
+### ATT-04 · Attribution à 8 h pendant la saison
+- **Je suis** le serveur
+- **Je vais sur** l'attribution
+- **Je fais** : une offre est faite un jour donné
+- **Je m'attends à** : elle est tranchée le lendemain à 8 h, heure de Paris, été comme hiver
+- **Test** : serveur · `échéance = lendemain 8 h Paris (hiver)` · `échéance en heure d`
+
+### ATT-05 · Pas de tour tant que les inscriptions sont ouvertes
+- **Je suis** le serveur
+- **Je vais sur** l'attribution
+- **Je fais** : la ligue n'est pas encore lancée
+- **Je m'attends à** : aucun joueur n'est attribué
+- **Test** : serveur · `inscriptions ouvertes : pré-offres seulement`
+
+## 7. Effectif
+
+### EFF-01 · Couper un joueur
+- **Je suis** un manager
+- **Je vais sur** Free agency → Couper / offrir un contrat, « Couper un joueur »
+- **Je fais** : « Couper », puis « Oui, couper »
+- **Je m'attends à** : il quitte mon effectif et je récupère sa cote actuelle
+- **Test** : écran
+
+### EFF-02 · Couper demande une confirmation
+- **Je suis** un manager
+- **Je vais sur** Free agency → Couper / offrir un contrat, « Couper un joueur »
+- **Je fais** : je clique sur « Couper » sans confirmer
+- **Je m'attends à** : le joueur reste dans mon effectif
+- **Test** : écran
+
+### EFF-03 · Terminer ma free agency
+- **Je suis** un manager avec au moins 10 joueurs
+- **Je vais sur** Free agency → Couper / offrir un contrat
+- **Je fais** : « Terminer ma free agency »
+- **Je m'attends à** : elle est terminée, et je peux la reprendre
+- **Test** : écran
+
+### EFF-04 · Pas avant 10 joueurs
+- **Je suis** un manager avec moins de 10 joueurs
+- **Je vais sur** Free agency → Couper / offrir un contrat
+- **Je fais** : je cherche à terminer ma free agency
+- **Je m'attends à** : ce n'est pas proposé, et un message rappelle le minimum
+- **Test** : écran
+
+### EFF-05 · Open to work
+- **Je suis** un manager
+- **Je vais sur** Free agency → Open to work
+- **Je fais** : je signale un joueur, puis je le retire
+- **Je m'attends à** : il est signalé à toute la ligue, puis ne l'est plus
+- **Test** : écran
+
+## 8. Trades
+
+### TRD-01 · Proposer un trade
+- **Je suis** un manager
+- **Je vais sur** Free agency → Trade deadline
+- **Je fais** : je choisis deux joueurs de salaires équivalents, puis « Envoyer la proposition »
+- **Je m'attends à** : la proposition est envoyée à l'autre manager
+- **Test** : écran
+
+### TRD-02 · Salaires trop différents
+- **Je suis** un manager
+- **Je vais sur** Free agency → Trade deadline
+- **Je fais** : je choisis des joueurs dont les salaires ne se valent pas
+- **Je m'attends à** : l'envoi est bloqué et la raison est affichée
+- **Test** : écran
+
+### TRD-03 · Accepter un trade
+- **Je suis** un manager qui a reçu une proposition
+- **Je vais sur** Free agency → Trade deadline
+- **Je fais** : « Accepter l'échange »
+- **Je m'attends à** : les joueurs changent d'équipe
+- **Test** : écran
+
+### TRD-04 · Retirer ma proposition
+- **Je suis** un manager
+- **Je vais sur** Free agency → Trade deadline
+- **Je fais** : « Retirer »
+- **Je m'attends à** : la proposition disparaît
+- **Test** : écran
+
+## 9. Tactique
+
+### TAC-01 · Enregistrer ma tactique
+- **Je suis** un manager
+- **Je vais sur** Tactique
+- **Je fais** : je choisis mes 5 titulaires, puis « Enregistrer la tactique »
+- **Je m'attends à** : ils sont enregistrés et toujours là après un rechargement
+- **Test** : écran
+
+### TAC-02 · Tactique incomplète
+- **Je suis** un manager
+- **Je vais sur** Tactique
+- **Je fais** : je choisis 4 titulaires et j'enregistre
+- **Je m'attends à** : un message me le dit et rien n'est enregistré
+- **Test** : écran
+
+### TAC-03 · Modifier une tactique enregistrée
+- **Je suis** un manager
+- **Je vais sur** Tactique
+- **Je fais** : je change un titulaire, puis « Enregistrer » dans la barre du bas
+- **Je m'attends à** : le nouveau titulaire est enregistré
+- **Test** : écran
+
+### TAC-04 · Annuler une modification
+- **Je suis** un manager
+- **Je vais sur** Tactique
+- **Je fais** : je change un titulaire, puis « Annuler »
+- **Je m'attends à** : l'ancien titulaire revient
+- **Test** : écran
+
+### TAC-05 · Jouer un bonus
+- **Je suis** un manager
+- **Je vais sur** Tactique
+- **Je fais** : je choisis un bonus et j'enregistre
+- **Je m'attends à** : il est enregistré pour cette journée
+- **Test** : écran
+
+### TAC-06 · Remplacement tactique à compléter
+- **Je suis** un manager
+- **Je vais sur** Tactique
+- **Je fais** : j'ajoute un remplacement sans choisir le remplaçant, puis j'enregistre
+- **Je m'attends à** : un message me demande de le compléter et rien n'est enregistré
+- **Test** : écran
+
+### TAC-07 · Il faut 10 joueurs
+- **Je suis** un manager avec moins de 10 joueurs
+- **Je vais sur** Tactique
+- **Je fais** : j'ouvre la page
+- **Je m'attends à** : elle m'explique qu'il me manque des joueurs
+- **Test** : écran
+
+### TAC-08 · Une journée commencée est verrouillée
+- **Je suis** un manager
+- **Je vais sur** Tactique
+- **Je fais** : j'ouvre la page alors que la journée 1 a commencé
+- **Je m'attends à** : la page prépare une journée suivante
+- **Test** : écran
+
+### TAC-09 · Un joueur à son poste
+- **Je suis** un manager
+- **Je vais sur** Tactique
+- **Je fais** : je choisis mes titulaires
+- **Je m'attends à** : il faut 2 arrières, 2 ailiers et 1 pivot
+- **Test** : moteur · `5 pivots refusés` · `2 arrières, 2 pivots et 1 seul ailier refusés` · `Double poste : un arrière-ailier peut jouer ailier`
+
+## 10. Calcul des matchs
+
+### CAL-01 · Barème
+- **Je suis** un manager
+- **Je vais sur** Résultats
+- **Je fais** : je compare un score à la feuille de match
+- **Je m'attends à** : le score suit le règlement
+- **Test** : moteur · `Exemple du règlement : 28 pts, 12 reb, 6 pertes = 27` · `Triple-double 10/10/10 = 10 + 2 + 3 + 5 = 20` · `Malus adresse : 12 pts à 3/13 = 12 − 5 = 7` · `Exclusion = −10` · `Clutch = +10`
+
+### CAL-02 · Titulaire absent
+- **Je suis** un manager
+- **Je vais sur** Résultats
+- **Je fais** : un de mes titulaires n'a pas joué
+- **Je m'attends à** : le meilleur remplaçant du même poste entre
+- **Test** : moteur · `Banc sans ordre : le meilleur pivot remplace l'absent`
+
+### CAL-03 · Remplacement tactique
+- **Je suis** un manager
+- **Je vais sur** Résultats
+- **Je fais** : mon titulaire fait moins que le seuil choisi
+- **Je m'attends à** : mon remplaçant entre avec son propre score
+- **Test** : moteur · `Remplacement tactique : 12 pts < 20, le remplaçant entre (65)`
+
+### CAL-04 · Bonus de match
+- **Je suis** un manager
+- **Je vais sur** Résultats
+- **Je fais** : un bonus est joué
+- **Je m'attends à** : il a l'effet écrit dans les règles
+- **Test** : moteur · `Match de référence : Ari 102 – 100 Dit l'âne` · `Euro Step : le remplaçant choisi compte en plus (100 + 15)` · `Canne à pêche : +5 au total` · `Pluie de trois : +1 par panier à 3 points` · `Avocat : malus de stats annulés` · `Double No no no : aucun effet`
+
+### CAL-05 · Égalité
+- **Je suis** un manager
+- **Je vais sur** Résultats
+- **Je fais** : les deux équipes ont le même total
+- **Je m'attends à** : le meilleur banc gagne la prolongation
+- **Test** : moteur · `Égalité 100–100 : le meilleur banc gagne la prolongation (+1)`
+
+### CAL-06 · Cote d'un joueur
+- **Je suis** un manager
+- **Je vais sur** la fiche d'un joueur
+- **Je fais** : je regarde sa cote
+- **Je m'attends à** : elle suit son score moyen, de 1 à 40 M$, et baisse s'il est blessé longtemps
+- **Test** : moteur · `Cote plafonnée à 40 M$ (score moyen 37,2)` · `Cote minimum 1 M$` · `Blessé 3,7 semaines sur 5 : 27 → 7 M$`
+
+### CAL-07 · La journée se calcule toute seule
+- **Je suis** un manager
+- **Je vais sur** Résultats
+- **Je fais** : les stats d'une journée terminée arrivent
+- **Je m'attends à** : le match est calculé et son score s'affiche
+- **Test** : écran
+
+### CAL-08 · Luxury tax
+- **Je suis** un manager au-dessus de 165 M$ de salaires
+- **Je vais sur** Résultats
+- **Je fais** : ma journée est calculée
+- **Je m'attends à** : mon équipe perd 10 points
+- **Test** : écran
+
+## 11. Classement, règles et données
+
+### CLA-01 · Classement
+- **Je suis** un manager
+- **Je vais sur** Classement
+- **Je fais** : une journée a été calculée
+- **Je m'attends à** : les vainqueurs passent devant, avec leur bilan à jour
+- **Test** : écran
+
+### REG-01 · Règles du jeu
+- **Je suis** un manager
+- **Je vais sur** Règles
+- **Je fais** : j'ouvre la page
+- **Je m'attends à** : je vois le budget de 165 M$ et les 10 bonus avec leur logo
+- **Test** : écran
+
+### SOC-01 · Discuter
+- **Je suis** un manager
+- **Je vais sur** Social
+- **Je fais** : j'envoie un message
+- **Je m'attends à** : toute ma ligue le voit
+- **Test** : à la main
+
+### DON-01 · Fichiers de données
+- **Je suis** le site
+- **Je vais sur** les fichiers de joueurs et de calendrier
+- **Je fais** : ils sont chargés
+- **Je m'attends à** : ils sont complets : pas de doublon, chaque joueur a un nom, un poste et une cote de 1 à 40 M$
+- **Test** : données

@@ -1,0 +1,19 @@
+#!/bin/sh
+# Parquet : avant chaque mise en ligne, lance tous les tests ; si un seul est rouge, rien n'est envoyé.
+# Les envois automatiques qui ne touchent que les fichiers de données (stats du jour) passent sans test.
+DATA='^(players|meta|schedule|season|bio)\.json$'
+ZERO=0000000000000000000000000000000000000000
+code=''
+while read -r _ lsha _ rsha; do
+  [ "$lsha" = "$ZERO" ] && continue
+  if [ "$rsha" = "$ZERO" ] || ! git cat-file -e "$rsha" 2>/dev/null; then code=1; continue; fi
+  git diff --name-only "$rsha" "$lsha" | grep -Evq "$DATA" && code=1
+done
+[ -z "$code" ] && exit 0
+if git diff --name-only HEAD | grep -Evq "$DATA"; then
+  echo "Mise en ligne refusée : des fichiers modifiés ne sont pas enregistrés dans git, les tests ne porteraient pas sur la version envoyée." >&2; exit 1
+fi
+NODE=$(command -v node || echo "/c/Program Files/nodejs/node.exe")
+echo "Tests avant mise en ligne…" >&2
+"$NODE" tests.js >&2 && exit 0
+echo "Mise en ligne refusée : corrige les tests rouges d'abord." >&2; exit 1
