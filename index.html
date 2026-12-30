@@ -773,6 +773,9 @@ dialog.mu-sheet{width:min(900px,96vw)}
 .save-float{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:9;width:min(560px,calc(100% - 16px));display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:var(--card);border:1px solid var(--acc);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .save-float[hidden]{display:none}.save-float .sf-btns{display:flex;gap:6px;flex:none}
 @media(max-width:640px){.save-float{bottom:calc(84px + env(safe-area-inset-bottom))}}
+/* Argent restant, toujours à l'écran pendant qu'on fait ou modifie ses offres */
+.offer-bar .ob-t{display:flex;flex-direction:column;line-height:1.2;min-width:0}.offer-bar b{font:700 20px 'Space Grotesk',sans-serif;color:var(--acc)}.offer-bar small{font-size:12px;color:var(--mut)}.offer-bar.bad{border-color:var(--bad)}.offer-bar.bad b{color:var(--bad)}.offer-bar button{flex:none}
+.has-offer-bar{padding-bottom:84px}body:has(.offer-bar) .msg{bottom:calc(90px + env(safe-area-inset-bottom))}@media(max-width:640px){body:has(.offer-bar) .msg{bottom:calc(160px + env(safe-area-inset-bottom))}}
 select.one-game:disabled{opacity:1;color:var(--ink);background:var(--acc2);border-color:var(--accline);font-weight:600;cursor:default}
 .one-note{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:var(--acc2);border:1px solid var(--accline)}.one-note.none{background:color-mix(in srgb,var(--bad) 8%,transparent);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}.one-ico{font-size:18px;line-height:1.2}
 table.hist td,table.hist th{font-size:13px;padding:6px 5px}table.hist td:nth-child(4){text-align:left;white-space:normal}table.hist th:nth-child(4){text-align:left}
@@ -1605,7 +1608,7 @@ dialog.fn-ask{border:0;border-radius:24px;padding:0;max-width:380px;width:calc(1
   f();addEventListener('resize',f)})();</script>
 <script src="config.js?v=20261228c"></script>
 <script src="firebase-config.js"></script>
-<script src="engine.js?v=20261228b"></script>
+<script src="engine.js?v=20261230a"></script>
 <script>
 {
 /* ================= Règles du jeu : tout vient de config.js, le calcul de engine.js ================= */
@@ -2551,17 +2554,28 @@ function vUnwanted(){const me=myTeam(),ro=roster(me);const line=(p,btn)=>h('div'
   const oth=teams().filter(t=>t.k!==me).map(t=>[t.k,roster(t.k).filter(isUnw)]).filter(([,l])=>l.length);
   box.append(h('h2',{},'Chez les autres'),oth.length?h('div',{},oth.map(([k,l])=>h('div',{class:'card'},userTap(h('strong',{},tname(k)),k),l.map(p=>line(p,h('button',{type:'button',class:'link',onclick:()=>{S.trTo=k;S.trSel={to:k,give:[],get:[p.id]};S.faAct='trade';render();document.querySelector('.tr-build')?.scrollIntoView({block:'start'})}},'Proposer un trade')))))):h('p',{class:'muted'},'Personne n\x27a signalé de joueur pour l\x27instant.'));
   return box}
-function vContrats(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.offers||[],off=offers.reduce((s,o)=>s+n(o.a),0),left=BUDGET-pay-off;const ro=roster(me);
+/* Montants tapés mais pas encore enregistrés (par joueur) : gardés quand la page se redessine, envoyés tous ensemble à la validation */
+function offerDraft(scope){const k=scope+'|'+(S.lid||'')+'|'+myKey();if(S.offD?.k!==k)S.offD={k,v:{}};return S.offD}
+/* Le montant minimum d'une offre : la cote au moment où elle a été faite */
+const offerMin=o=>o.c!=null?n(o.c):Math.min(n(o.a),n(pl(o.p)?.cote));
+/* Message si les montants tapés ne peuvent pas être enregistrés, sinon null */
+const offerErr=m=>m.low?pname(m.low.p)+' : minimum '+m.low.min+' M$ (sa cote)':m.left<0?'Budget dépassé de '+(-m.left)+' M$ : baisse ou retire une offre':null;
+/* Barre fixe « argent restant » : draw(calcul, bouton) la met à jour à chaque frappe */
+function offerBar(){const b=h('b',{class:'num'}),t=h('small',{}),act=h('span',{}),el=h('div',{class:'save-float offer-bar',role:'status'},h('span',{class:'ob-t'},b,t),act);
+  return{el,draw:(m,label,onclick)=>{b.textContent=m.left+' M$';t.textContent=(m.left<0?'budget dépassé':'restants')+' · '+m.offers.length+' offre'+(m.offers.length>1?'s':'')+(m.changed?' · non enregistré':'');el.classList.toggle('bad',m.left<0);
+    if(act.dataset.l!==(label||'')){act.dataset.l=label||'';act.replaceChildren(label?h('button',{type:'button',class:'pri',onclick},label):'')}}}}
+function vContrats(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.offers||[];const ro=roster(me);
   /* sb : saison lancée, enchères à l'aveugle sur les agents libres pour tout le monde, tranchées chaque matin à 8 h (heure de Paris) */
   const sb=seasonBids(),open=!!S.cfg.mercatoOpen||sb;
   /* Ligue « à la MPG » dont les inscriptions sont encore ouvertes : les offres sont des pré-offres, aucun tour avant la clôture */
   const preReg=!!S.cfg.open&&!sb;
   const done=!!S.cfg.mercatoOpen&&!sb&&faDone(me),val=!sb&&!!bd?.validated&&offers.length>0;
+  const D=offerDraft('fa');if(val)D.v={};const amounts=()=>E.offerAmounts(offers,D.v,BUDGET-pay,offerMin);let left=amounts().left;const bar=offerBar();
   /* En-tête : budget en jauge (salaires + offres en cours), chiffres clés, prochaine attribution */
   const kpi=(v,l,cls)=>h('div',{class:'fa-kpi'+(cls?' '+cls:'')},h('b',{class:'num'},String(v)),h('span',{},l));
   if(!['offrir','couper'].includes(S.faSub))S.faSub='offrir';
-  const top=h('div',{},h('div',{class:'fx-sub'},seg([['offrir','Offrir un contrat'],['couper','Couper un joueur']],S.faSub,v=>{S.faSub=v;render()},'Contrats')),
-    h('div',{class:'fa-kpis',style:'margin:0 0 14px'},kpi(left+' M$','disponibles',left<0?'bad':'acc'),kpi(ro.length+' / '+MAX_ROSTER,'joueurs',ro.length<MIN_ROSTER?'bad':''),kpi(offers.length,offers.length>1?'offres en cours':'offre en cours')),
+  const kLeft=kpi(left+' M$','disponibles',left<0?'bad':'acc'),top=h('div',{},h('div',{class:'fx-sub'},seg([['offrir','Offrir un contrat'],['couper','Couper un joueur']],S.faSub,v=>{S.faSub=v;render()},'Contrats')),
+    h('div',{class:'fa-kpis',style:'margin:0 0 14px'},kLeft,kpi(ro.length+' / '+MAX_ROSTER,'joueurs',ro.length<MIN_ROSTER?'bad':''),kpi(offers.length,offers.length>1?'offres en cours':'offre en cours')),
     ro.length<MIN_ROSTER?h('p',{class:'fa-warn',style:'margin:0 0 12px'},'Il te faut au moins '+MIN_ROSTER+' joueurs.'):null);
   const box=h('div',{},top);
   if(S.faSub==='couper'){
@@ -2595,19 +2609,24 @@ function vContrats(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.
     :bidsBoard(me,open));
   /* Pendant la saison (sb), les offres sont validées d'office : elles partent toutes à l'attribution de 8 h */
   function setOffers(o){setBidsOk(me,sb);return save(db.doc('bids/'+myKey()),{team:me,offers:o,validated:sb,at:Date.now(),...(bd?.pre?.length?{pre:bd.pre}:{})},o.length?(sb?'Offre enregistrée, réponse '+dueLabel(dueAt(o[o.length-1].t||Date.now())):'Offre enregistrée, pense à valider'):'Offres retirées')}
+  /* Enregistre tous les montants affichés (et valide les offres, hors saison) */
+  const submit=async()=>{const m=amounts(),er=offerErr(m);if(er)return toast(er);const{id:_,...rest}=bd;setBidsOk(me,true);
+    if(await save(db.doc('bids/'+myKey()),{...rest,offers:m.offers,validated:true,at:Date.now()},sb?'Montants enregistrés':open?'Offres validées':'Demandes validées'))D.v={}};
+  const okLabel=preReg?'Valider mes pré-offres':open?'Valider mes offres':'Valider mes demandes';
+  const drawLeft=()=>{const m=amounts();left=m.left;kLeft.querySelector('b').textContent=left+' M$';kLeft.className='fa-kpi '+(left<0?'bad':'acc');
+    bar.draw(m,sb?(m.changed?'Enregistrer':''):!val&&offers.length?'Valider':'',submit)};
   /* Free agency terminée : pas d'offres, mais la liste des joueurs libres reste visible (cote, stats, tri) en lecture seule */
   /* Montant : champ « − valeur + » (inspiré du « Number Field » de 21st.dev) */
   const stepper=(min,val,dis,label)=>{const inp=h('input',{type:'number',min,value:val,disabled:dis,inputmode:'numeric','aria-label':label});
     const b=(d,t)=>h('button',{type:'button',class:'fa-st-b',disabled:dis,'aria-label':t,onclick:()=>{inp.value=Math.max(min,n(inp.value)+d);inp.dispatchEvent(new Event('input',{bubbles:true}))}},d>0?'+':'−');
     return{el:h('div',{class:'fa-num'},b(-1,'Baisser l\x27offre'),inp,h('span',{class:'fa-num-u'},'M$'),b(1,'Monter l\x27offre')),inp}};
-  if(!done&&offers.length)box.append(h('h2',{},preReg?'Mes pré-offres':open?'Mes offres secrètes':'Mes demandes'),h('div',{class:'card fa-offers'},offers.map((o,i)=>{const p=pl(o.p);const sp=stepper(o.c!=null?n(o.c):(p?.cote||1),o.a,!open||val,'Montant pour '+(p?.name||''));const inp=sp.inp;
+  if(!done&&offers.length)box.append(h('h2',{},preReg?'Mes pré-offres':open?'Mes offres secrètes':'Mes demandes'),h('div',{class:'card fa-offers'},offers.map((o,i)=>{const p=pl(o.p);const sp=stepper(o.c!=null?n(o.c):(p?.cote||1),D.v[o.p]??o.a,!open||val,'Montant pour '+(p?.name||''));sp.inp.addEventListener('input',()=>{D.v[o.p]=sp.inp.value;drawLeft()});
     return h('div',{class:'fa-offer'},h('span',{class:'fa-o-p'},p?avatar(p):null,h('span',{},h('strong',{},p?.name||'Joueur retiré'),h('small',{class:'muted'},'Cote '+(o.c??p?.cote??'?')+' M$'+(sb?' · réponse '+dueLabel(dueAt(n(o.t))):'')))),sp.el,
-      open&&!val?h('button',{type:'button',class:'link',onclick:()=>{const v=n(inp.value);const mn=o.c!=null?n(o.c):Math.min(n(o.a),n(p?.cote));if(v<mn)return toast('Minimum : la cote au moment de ton offre ('+mn+' M$)');const c=offers.map(x=>({...x}));c[i].a=v;if(BUDGET-pay-c.reduce((s,x)=>s+n(x.a),0)<0)return toast('Budget dépassé');setOffers(c)}},'Modifier'):null,
-      val?null:h('button',{type:'button',class:'link',onclick:()=>setOffers(offers.filter((_,k)=>k!==i))},'Retirer'))}),
+      val?null:h('button',{type:'button',class:'link',onclick:()=>{delete D.v[o.p];setOffers(offers.filter((_,k)=>k!==i))}},'Retirer'))}),
     /* Valider : les offres partent au commissaire ; seules les offres validées sont traitées au prochain tour */
     sb?null:val?h('div',{class:'row',style:'margin-top:10px;padding-top:10px;border-top:1px solid var(--line)'},h('strong',{class:'good small'},'✓ '+(open?'Offres validées':'Demandes validées')+', en attente du tour'),h('button',{type:'button',class:'link',onclick:()=>{const{id:_,...rest}=bd;setBidsOk(me,false);save(db.doc('bids/'+myKey()),{...rest,validated:false},'Tu peux modifier tes offres')}},'Modifier'))
-      :h('button',{type:'button',class:'pri',style:'width:100%;margin-top:10px',onclick:()=>{const{id:_,...rest}=bd;setBidsOk(me,true);save(db.doc('bids/'+myKey()),{...rest,validated:true,at:Date.now()},open?'Offres validées':'Demandes validées')}},preReg?'Valider mes pré-offres':open?'Valider mes offres':'Valider mes demandes'),
-    sb||val?null:h('p',{class:'small muted',style:'margin:8px 0 0'},'Tes offres ne comptent pour le tour que si tu les valides.')));
+      :h('button',{type:'button',class:'pri',style:'width:100%;margin-top:10px',onclick:submit},okLabel),
+    sb||val?null:h('p',{class:'small muted',style:'margin:8px 0 0'},'Change les montants ici, puis valide : tout est enregistré d\x27un coup. Tes offres ne comptent pour le tour que si tu les valides.')));
   if(S.rounds.length)box.append(bidHistory(me));
   const lastR=S.rounds.find(r=>r.res?.[me]);if(lastR)box.append(h('div',{class:'row'},h('h2',{},'Résultat du dernier tour'),S.rounds[0]?h('button',{type:'button',class:'link',onclick:()=>showReveal(S.rounds[0])},'Revoir l\'animation'):null),roundRecap(lastR,me));
   const q=h('input',{type:'search',placeholder:'Chercher un joueur ou une équipe (ex. LAL)…','aria-label':'Chercher un joueur'}),list=h('div',{}),cnt=h('p',{class:'fa-count small muted'});
@@ -2633,7 +2652,8 @@ function vContrats(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.
   q.addEventListener('input',()=>{S.ml=50;draw()});draw();
   const faMain=h('div',{class:'fa-main'});box.append(h('div',{class:'fa-grid'},h('div',{class:'fa-side'},...[...box.childNodes].slice(1)),faMain));faMain.append(h('div',{class:'fa-main-h'},h('h2',{},'Joueurs libres'),S.meta?.updated?h('span',{class:'ph-chip',title:'Stats, cotes et blessures'},h('i',{class:'ph-live'}),'À jour · '+new Date(S.meta.updated).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):null),h('div',{class:'fa-tools card'},(()=>{const s=h('label',{class:'fa-search'});s.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';s.append(q);return s})(),
       h('div',{class:'fa-row'},posChips),h('div',{class:'fa-row fa-row2'},h('label',{class:'fa-sort'},h('span',{},'Trier par'),sortSel),injBtn)),cnt,h('div',{style:'margin-top:6px'},list),
-    done?h('p',{class:'small muted'},'Reprends ta free agency pour faire une offre.'):sb?null:open?h('p',{class:'small muted'},'Personne ne voit tes offres. La plus haute gagne, à égalité la première envoyée.'):h('p',{class:'small muted'},'Un joueur libre se recrute à sa cote. Valide ta demande, le commissaire l\x27attribue.'));return box}
+    done?h('p',{class:'small muted'},'Reprends ta free agency pour faire une offre.'):sb?null:open?h('p',{class:'small muted'},'Personne ne voit tes offres. La plus haute gagne, à égalité la première envoyée.'):h('p',{class:'small muted'},'Un joueur libre se recrute à sa cote. Valide ta demande, le commissaire l\x27attribue.'));
+  if(open&&!done){drawLeft();box.classList.add('has-offer-bar');box.append(bar.el)}return box}
 
 /* ---------- Compo ---------- */
 /* Calendrier NBA réel : affiches d'un joueur dans la fenêtre d'une journée */
@@ -3785,26 +3805,28 @@ function pendingMembers(){const tk=new Set(teams().map(t=>t.k));const uids=(S.le
 /* Salle d'attente d'une ligue pas encore lancée */
 /* Avant le lancement (comme MPG) : on voit déjà les joueurs et on prépare ses pré-offres, gardées dans son document d'offres secret (champ pre).
    Elles ne comptent pour rien tant que la free agency n'est pas ouverte : à l'ouverture, « Récupérer mes pré-offres » en fait de vraies offres. */
-function vPreFA(){const L=S.league||{},pre=(S.bid?.pre||[]).filter(o=>pl(o.p)),used=pre.reduce((t,o)=>t+n(o.a),0),left=BUDGET-used;
-  const savePre=async(list,msg)=>{try{await db.doc('bids/'+S.uid).set({pre:list,preAt:Date.now()},{merge:true});if(msg)toast(msg)}catch(e){toast('Enregistrement impossible, réessaie.')}};
+function vPreFA(){const L=S.league||{},pre=(S.bid?.pre||[]).filter(o=>pl(o.p)),D=offerDraft('pre'),amounts=()=>E.offerAmounts(pre,D.v,BUDGET,o=>n(pl(o.p)?.cote));let left=amounts().left;const used=BUDGET-left,bar=offerBar();
+  const savePre=async(list,msg)=>{try{await db.doc('bids/'+S.uid).set({pre:list,preAt:Date.now()},{merge:true});if(msg)toast(msg);return true}catch(e){toast('Enregistrement impossible, réessaie.');return false}};
   const stepper=(min,val,label)=>{const inp=h('input',{type:'number',min,value:val,inputmode:'numeric','aria-label':label});
-    const b=(d,t)=>h('button',{type:'button',class:'fa-st-b','aria-label':t,onclick:()=>{inp.value=Math.max(min,n(inp.value)+d)}},d>0?'+':'−');
+    const b=(d,t)=>h('button',{type:'button',class:'fa-st-b','aria-label':t,onclick:()=>{inp.value=Math.max(min,n(inp.value)+d);inp.dispatchEvent(new Event('input',{bubbles:true}))}},d>0?'+':'−');
     return{el:h('div',{class:'fa-num'},b(-1,'Baisser'),inp,h('span',{class:'fa-num-u'},'M$'),b(1,'Monter')),inp}};
   const kpi=(v,l,cls)=>h('div',{class:'fa-kpi'+(cls?' '+cls:'')},h('b',{class:'num'},String(v)),h('span',{},l));
-  const box=h('div',{class:'prefa'});
+  const kLeft=kpi(left+' M$','disponibles',left<0?'bad':'acc');
+  const submit=async()=>{const m=amounts(),er=offerErr(m);if(er)return toast(er);if(await savePre(m.offers,'Pré-offres enregistrées'))D.v={}};
+  const drawLeft=()=>{const m=amounts();left=m.left;kLeft.querySelector('b').textContent=left+' M$';kLeft.className='fa-kpi '+(left<0?'bad':'acc');bar.draw(m,m.changed?'Enregistrer':'',submit)};
+  const box=h('div',{class:'prefa has-offer-bar'});
   box.append(h('button',{type:'button',class:'link',style:'margin:0 0 8px',onclick:()=>go('accueil'===S.tab?'accueil':'lobby')},'← Salle d\x27attente de '+(L.name||'la ligue')),
     h('section',{class:'fa-hero'},h('div',{class:'fa-h-top'},h('div',{},h('span',{class:'ph-eye'},h('i'),'Avant le lancement'),h('h1',{},'Prépare ton équipe'))),
       h('p',{class:'small',style:'margin:4px 0 10px'},'La ligue n\x27est pas encore lancée, mais tu peux déjà repérer tes joueurs et préparer tes offres. Personne ne les voit. À l\x27ouverture de la free agency, tu les récupères en un clic, tu ajustes et tu valides.'),
       h('div',{class:'fa-cap'},h('div',{class:'fa-cap-row'},h('span',{class:'fa-cap-l'},'Salary cap'),h('span',{},h('b',{class:'num'},String(used)),' / '+BUDGET+' M$')),
         h('div',{class:'fa-meter',role:'img','aria-label':used+' M$ de pré-offres sur '+BUDGET+' M$'},h('i',{class:'off',style:'width:'+Math.min(100,used/BUDGET*100)+'%'}))),
-      h('div',{class:'fa-kpis'},kpi(left+' M$','disponibles',left<0?'bad':'acc'),kpi(pre.length+' / '+MAX_ROSTER,'pré-offres',''),kpi(MIN_ROSTER,'joueurs minimum',''))));
+      h('div',{class:'fa-kpis'},kLeft,kpi(pre.length+' / '+MAX_ROSTER,'pré-offres',''),kpi(MIN_ROSTER,'joueurs minimum',''))));
   /* Mes pré-offres, dans l'ordre de priorité (la première est récupérée en premier si le budget manque) */
-  if(pre.length)box.append(h('h2',{},'Mes pré-offres'),h('div',{class:'card fa-offers'},pre.map((o,i)=>{const p=pl(o.p),sp=stepper(n(p.cote),o.a,'Montant pour '+p.name);
+  if(pre.length)box.append(h('h2',{},'Mes pré-offres'),h('div',{class:'card fa-offers'},pre.map((o,i)=>{const p=pl(o.p),sp=stepper(n(p.cote),D.v[o.p]??o.a,'Montant pour '+p.name);sp.inp.addEventListener('input',()=>{D.v[o.p]=sp.inp.value;drawLeft()});
     const mv=d=>{const c=pre.slice();const[x]=c.splice(i,1);c.splice(i+d,0,x);savePre(c)};
     return h('div',{class:'fa-offer'},h('span',{class:'fa-o-p'},avatar(p),h('span',{},h('strong',{},(i+1)+'. '+p.name),h('small',{class:'muted'},[p.nba,posLabel(p),'cote '+p.cote+' M$'].filter(Boolean).join(' · ')))),sp.el,
       h('span',{class:'pf-act'},i?h('button',{type:'button',class:'link','aria-label':'Monter dans la liste',onclick:()=>mv(-1)},'↑'):null,i<pre.length-1?h('button',{type:'button',class:'link','aria-label':'Descendre dans la liste',onclick:()=>mv(1)},'↓'):null,
-        h('button',{type:'button',class:'link',onclick:()=>{const v=n(sp.inp.value);if(v<n(p.cote))return toast('Minimum : la cote ('+p.cote+' M$)');const c=pre.map(x=>({...x}));c[i].a=v;if(c.reduce((t,x)=>t+n(x.a),0)>BUDGET)return toast('Budget dépassé');savePre(c,'Pré-offre modifiée')}},'Modifier'),
-        h('button',{type:'button',class:'link',onclick:()=>savePre(pre.filter((_,k)=>k!==i),'Pré-offre retirée')},'Retirer')))}),
+        h('button',{type:'button',class:'link',onclick:()=>{delete D.v[o.p];savePre(pre.filter((_,k)=>k!==i),'Pré-offre retirée')}},'Retirer')))}),
     h('p',{class:'small muted',style:'margin:8px 0 0'},'Rien n\x27est envoyé pour l\x27instant. Si la cote d\x27un joueur monte d\x27ici le lancement, ta pré-offre sera remontée à sa nouvelle cote.')));
   /* Joueurs disponibles : recherche, poste, tri */
   const q=h('input',{type:'search',placeholder:'Chercher un joueur ou une équipe (ex. LAL)…','aria-label':'Chercher un joueur'}),list=h('div',{}),cnt=h('p',{class:'fa-count small muted'});
@@ -3824,7 +3846,7 @@ function vPreFA(){const L=S.league||{},pre=(S.bid?.pre||[]).filter(o=>pl(o.p)),u
       all.length>shown.length?h('button',{type:'button',class:'sec',style:'width:100%',onclick:()=>{S.pfl=(S.pfl||50)+50;const y=scrollY;draw();scrollTo(0,y)}},'Voir plus de joueurs ('+(all.length-shown.length)+' restants)'):null)};
   q.addEventListener('input',()=>{S.pfl=50;draw()});draw();
   box.append(h('h2',{},'Joueurs disponibles'),h('div',{class:'fa-tools card'},(()=>{const l=h('label',{class:'fa-search'});l.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';l.append(q);return l})(),
-    h('div',{class:'fa-row'},posChips),h('div',{class:'fa-row fa-row2'},h('label',{class:'fa-sort'},h('span',{},'Trier par'),sortSel))),cnt,list);
+    h('div',{class:'fa-row'},posChips),h('div',{class:'fa-row fa-row2'},h('label',{class:'fa-sort'},h('span',{},'Trier par'),sortSel))),cnt,list,bar.el);drawLeft();
   return box}
 function vLobby(){const L=S.league||{},member=(L.members||[]).includes(S.uid),mine=S.claims[S.uid];
   const live=Object.values(S.claims).filter(c=>!isDemo(c)&&!c.migrated&&c.team);

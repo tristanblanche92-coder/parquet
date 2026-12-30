@@ -7,6 +7,7 @@
 | `config.js` | **Tous les réglages du jeu** : budget, barème, bonus, cotes, postes, calendrier. Seul endroit à modifier pour changer une règle. | Oui, tel quel |
 | `engine.js` | **Moteur de calcul**, en fonctions pures : score d'un match, cotes, blessures, postes, remplacements, bonus, prolongation, calendrier. Aucune dépendance à la page ni à la base. | Oui, tel quel (serveur ou appli) |
 | `engine.test.js` + `tests.html` | **Tests automatiques** du moteur (règlement, cas vérifiés ensemble, bonus, postes, calendrier). Ouvrir `tests.html` pour les lancer. | Oui |
+| `offres.test.js` | **Test automatique de l'écran des offres**, dans un vrai navigateur sans fenêtre (mode démo) : montants modifiés, argent restant, budget dépassé. Lancement : `node offres.test.js`. | Cas à reprendre |
 | `index.html` | Interface de la ligue test : affichage, mercato, compo, échanges, commissaire. Branchée sur la base de l'artifact Claude. | À refaire dans la stack finale |
 | `players.json` | Liste des joueurs NBA avec cotes, postes, blessures et stats (instantané). | Remplacé par un fournisseur de données sous licence |
 | `SECURITY.md` | Règles de sécurité de la base et limites connues. | Sert de cahier des charges |

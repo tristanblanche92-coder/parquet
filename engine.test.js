@@ -161,6 +161,16 @@
     eq('Les 10 bonus peuvent sortir', seen.size, 10);
   }
 
+  // ---------- Montants des offres ----------
+  {
+    const offers = [{ p: 'x', a: 20, c: 5 }, { p: 'y', a: 30, c: 8 }], min = (/** @type {any} */ o) => o.c;
+    eq('Offres : les montants tapés remplacent les anciens', E.offerAmounts(offers, { x: '30' }, 165, min), { offers: [{ p: 'x', a: 30, c: 5 }, { p: 'y', a: 30, c: 8 }], left: 105, changed: true, low: null });
+    eq('Offres : sans modification, rien ne change', E.offerAmounts(offers, {}, 165, min), { offers, left: 115, changed: false, low: null });
+    eq('Offres : montant sous la cote signalé', E.offerAmounts(offers, { y: '7' }, 165, min).low, { p: 'y', min: 8 });
+    eq('Offres : champ vide compté 0, donc signalé', E.offerAmounts(offers, { y: '' }, 165, min).low, { p: 'y', min: 8 });
+    eq('Offres : budget dépassé donne un reste négatif', E.offerAmounts(offers, { x: '160' }, 165, min).left, -25);
+  }
+
   // ---------- Calendrier ----------
   {
     /** @type {Record<string, number>} */ const met = {};

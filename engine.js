@@ -245,10 +245,21 @@ function createEngine(C) {
     return hand;
   }
 
+  /**
+   * Offres avec les montants tapés à l'écran : ce qui sera enregistré, l'argent qui reste, et l'offre sous son minimum s'il y en a une.
+   * @param {{p: string, a: number}[]} offers Offres enregistrées @param {Record<string, any>} draft Joueur → montant tapé
+   * @param {number} money Budget hors salaires @param {(o: any) => number} minOf Montant minimum d'une offre
+   */
+  function offerAmounts(offers, draft, money, minOf) {
+    const out = offers.map((o) => (draft[o.p] == null ? o : { ...o, a: Math.floor(Number(draft[o.p])) || 0 }));
+    const bad = out.find((o) => o.a < minOf(offers.find((x) => x.p === o.p)));
+    return { offers: out, left: money - out.reduce((s, o) => s + (Number(o.a) || 0), 0), changed: out.some((o, i) => o.a !== offers[i].a), low: bad ? { p: bad.p, min: minOf(offers.find((x) => x.p === bad.p)) } : null };
+  }
+
   /** Affiches d'une journée (indices d'équipes) : aller puis retour inversé. @param {number} j */
   const fixtures = (j) => C.rounds[(j - 1) % C.rounds.length].map(([x, y]) => (j > C.rounds.length ? [y, x] : [x, y]));
 
-  return { tier, score, breakdown, coteFrom, rookieCote, weeksOut, effCote, assignSlots, resolveBonuses, lineup, match, bonusHand, fixtures };
+  return { tier, score, breakdown, coteFrom, rookieCote, weeksOut, effCote, assignSlots, resolveBonuses, lineup, match, bonusHand, offerAmounts, fixtures };
 }
 
 if (typeof window !== 'undefined') /** @type {any} */ (window).ParquetEngine = createEngine(/** @type {any} */ (window).PARQUET_CONFIG);
