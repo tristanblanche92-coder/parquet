@@ -2802,7 +2802,7 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
   const dShort=d=>new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
   const stEl=h('span',{class:'th-st'});const hero=h('section',{class:'th'});
   /* Échéance en clair, avec le match qui ouvre la journée */
-  const g0=fg0&&(S.season?.[fg0.d]||[]).find(g=>tipMin(g.t)===fg0.m),lockTxt=lockAt?new Date(lockAt).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'',g0Txt=g0?' ('+ab(g0.v)+' @ '+ab(g0.h)+')':'';
+  const g0=fg0&&(S.season?.[fg0.d]||[]).find(g=>tipMin(g.t)===fg0.m),lockTxt=lockAt?new Date(lockAt).toLocaleString('fr-FR',{timeZone:'Europe/Paris',weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+', heure française':'',g0Txt=g0?' ('+ab(g0.v)+' @ '+ab(g0.h)+')':'';
   const cdNote=h('span',{class:'th-cd-t'});
   const setSt=(st,pop)=>{hero.dataset.st=st;cdNote.textContent=st==='ok'?'Ta tactique est enregistrée : tu peux encore la changer jusque-là.':st==='dirty'?'Tu as des modifications à enregistrer avant la fin.':'Enregistre ta tactique avant la fin. Tu pourras encore la changer jusque-là.';stEl.className='th-st '+st+(pop?' pop':'');
     stEl.replaceChildren(...(st==='ok'?[h('span',{class:'th-ck','aria-hidden':'true',innerHTML:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg>'}),'Prête']:st==='dirty'?[h('i',{'aria-hidden':'true'}),'À enregistrer']:st==='lock'?['Verrouillée']:[h('i',{'aria-hidden':'true'}),'À faire']))};
@@ -2959,7 +2959,7 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
   /* Empreinte de la tactique : toute modification à l'écran (même un remplacement à moitié rempli) la change */
   const rowSig=s=>[s.o||'',s.s||'pts',n(s.v),s.i||''];
   const sig=(x,raw)=>x?JSON.stringify([x.st||[],[...(x.bench||[])].sort(),(raw||x.subs||[]).filter(s=>s.o||s.i||n(s.v)>0).map(rowSig),Object.keys(x.choice||{}).sort().map(k=>[k,x.choice[k]]),x.bonus||'',x.bp||'']):'';
-  const fg=firstGame(windowDates(j));const dl=fg?nyToDate(fg.d,fg.m).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
+  const fg=firstGame(windowDates(j));const dl=fg?nyToDate(fg.d,fg.m).toLocaleString('fr-FR',{timeZone:'Europe/Paris',weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
   /* Barre flottante en bas de l'écran dès qu'il y a des modifications non enregistrées, visible où qu'on soit dans la page */
   const floatBar=h('div',{class:'save-float',hidden:true});box.append(floatBar);
   function drawVal(){if(lk){valBox.replaceChildren();valBox.hidden=true;floatBar.hidden=true;return}
@@ -3133,11 +3133,11 @@ function countUpD(el,from,to,delay,dur){const reduce=matchMedia('(prefers-reduce
 const NBA_AB={BRK:'BKN',CHO:'CHA',PHO:'PHX'};const ab=t=>NBA_AB[t]||t;
 const NBA_COL={ATL:['#C8102E','#FDB927'],BOS:['#007A33','#BA9653'],BRK:['#000000','#A1A1A4'],CHO:['#1D1160','#00788C'],CHI:['#CE1141','#000000'],CLE:['#860038','#FDBB30'],DAL:['#00538C','#B8C4CA'],DEN:['#0E2240','#FEC524'],DET:['#C8102E','#1D42BA'],GSW:['#1D428A','#FFC72C'],HOU:['#CE1141','#C4CED4'],IND:['#002D62','#FDBB30'],LAC:['#C8102E','#1D428A'],LAL:['#552583','#FDB927'],MEM:['#5D76A9','#12173F'],MIA:['#98002E','#F9A01B'],MIL:['#00471B','#EEE1C6'],MIN:['#0C2340','#78BE20'],NOP:['#0C2340','#C8102E'],NYK:['#006BB6','#F58426'],OKC:['#007AC1','#EF3B24'],ORL:['#0077C0','#C4CED4'],PHI:['#006BB6','#ED174C'],PHO:['#1D1160','#E56020'],POR:['#E03A3E','#000000'],SAC:['#5A2D81','#63727A'],SAS:['#000000','#C4CED4'],TOR:['#CE1141','#000000'],UTA:['#002B5C','#F9A01B'],WAS:['#002B5C','#E31837']};
 function tBadge(t,sz){const c=NBA_COL[t]||['#5B5F66','#A9ADB4'];const z=sz||40;return h('span',{class:'tbadge','aria-hidden':'true',style:'width:'+z+'px;height:'+z+'px;background:'+c[0]+';box-shadow:inset 0 0 0 3px '+c[1]+';font-size:'+Math.round(z*.3)+'px'},ab(t))}
-/* Heure du match : donnée en heure de New York (ET), affichée à l'heure de l'appareil */
+/* Heure du match : donnée en heure de New York (ET), affichée à l'heure française (ou New York / Los Angeles, au choix dans les paramètres), quel que soit le fuseau du téléphone */
 function tipoff(d,t){const m=/^(\d+):(\d+)([ap])/.exec(t||'');if(!m)return'';let hh=n(m[1])%12+(m[3]==='p'?12:0);const [y,mo,da]=d.split('-').map(Number);
   if(PREFS.tz==='ny')return{time:String(hh).padStart(2,'0')+':'+m[2]+' NY',next:false};
   const guess=Date.UTC(y,mo-1,da,hh+5,n(m[2]));const ny=new Date(new Date(guess).toLocaleString('en-US',{timeZone:'America/New_York'}));const want=new Date(y,mo-1,da,hh,n(m[2]));
-  const real=new Date(guess+(want-ny));if(PREFS.tz==='la'){const o={timeZone:'America/Los_Angeles'};return{time:real.toLocaleTimeString('fr-FR',{...o,hour:'2-digit',minute:'2-digit'})+' LA',next:n(real.toLocaleDateString('en-US',{...o,day:'numeric'}))!==da}}return{time:real.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),next:real.getDate()!==da}}
+  const real=new Date(guess+(want-ny));if(PREFS.tz==='la'){const o={timeZone:'America/Los_Angeles'};return{time:real.toLocaleTimeString('fr-FR',{...o,hour:'2-digit',minute:'2-digit'})+' LA',next:n(real.toLocaleDateString('en-US',{...o,day:'numeric'}))!==da}}const o={timeZone:'Europe/Paris'};return{time:real.toLocaleTimeString('fr-FR',{...o,hour:'2-digit',minute:'2-digit'}),next:n(real.toLocaleDateString('en-US',{...o,day:'numeric'}))!==da}}
 const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const BOX=['id','name','min','pts','reb','ast','stl','blk','fgm','fga','tp','tov','pf'];
 const boxObj=a=>Object.fromEntries(BOX.map((k,i)=>[k,a[i]]));
@@ -3685,7 +3685,7 @@ function openSettings(){document.querySelector('dialog.settings')?.remove();cons
         sw('Vibration au toucher','Petit retour sur téléphone quand tu changes d\'onglet',PREFS.haptic,v=>setPref('haptic',v))),
       sec('Jeu',
         setRow('Page d\'ouverture','Ce qui s\'affiche quand tu ouvres le site',seg([['recap','Mon Parquet'],['saison','Saison'],['regles','Règles']],PREFS.start,v=>setPref('start',v),'Page d\'ouverture')),
-        setRow('Heure des matchs',null,seg([['local','Chez moi'],['ny','New York'],['la','Los Angeles']],PREFS.tz,v=>{setPref('tz',v);render()},'Heure des matchs')),
+        setRow('Heure des matchs',null,seg([['local','France'],['ny','New York'],['la','Los Angeles']],PREFS.tz,v=>{setPref('tz',v);render()},'Heure des matchs')),
         sw('Animation de fin de tour','Le récap animé après chaque tour d\'enchères',PREFS.reveal,v=>setPref('reveal',v))),
       sec('Compte',...acct),
       sec('Données',

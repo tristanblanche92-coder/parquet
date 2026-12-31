@@ -277,13 +277,20 @@ const T = {
 
   async 'TAC-13'(p) {
     await p.open(league({ season: true }), 'compo'); const cd = () => p.js('const e=document.querySelector(".th-cd");return[e.querySelector(".th-cd-l").textContent,e.querySelector(".th-cd-w").textContent,e.querySelectorAll(".th-dg").length]');
-    p.eq('à venir', await cd(), ['La journée 1 commence dans', 'Mardi 6 janvier à 01:00', 4]); const sec = () => p.js('return document.querySelectorAll(".th-dg")[3].textContent'), a = await sec(); await wait(1300); p.ok('il avance', a !== await sec());
+    p.eq('à venir', await cd(), ['La journée 1 commence dans', 'Mardi 6 janvier à 01:00, heure française', 4]); const sec = () => p.js('return document.querySelectorAll(".th-dg")[3].textContent'), a = await sec(); await wait(1300); p.ok('il avance', a !== await sec());
     p.ok('au-dessus de l\'adversaire', await p.js('return document.querySelector(".th-cd").getBoundingClientRect().bottom<=document.querySelector(".th-opp").getBoundingClientRect().top')); p.eq('dépassement', await p.over(), 0);
     const l = league({ season: true }); l['league/config'].start = '2026-01-05'; await p.open(l, 'compo'); const x = await cd(); p.eq('commencée', [x[0], /^La journée a commencé .+ à \d\d:\d\d/.test(x[1]), x[2]], ['Tactique verrouillée', true, 0]);
   },
   async 'TAC-14'(p) {
     await p.open(league({ season: true, ...tactic() }), 'compo');
     for (const g of ['G3', 'G4']) { await p.five([g, 'G2', 'F1', 'F2', 'C1']); await p.until('!document.querySelector(".save-float").hidden', 'la barre du bas'); await p.click('Enregistrer', '.save-float'); await wait(300); p.eq('enregistrée avec ' + g, (await p.compo('st'))[0], g); await p.until('document.querySelector(".th-cd-t").textContent.includes("tu peux encore la changer jusque-là")', 'le message « tu peux encore la changer »'); }
+  },
+
+  async 'TAC-15'(p) {
+    for (const z of ['America/New_York', 'Asia/Tokyo', 'Europe/Paris']) {
+      await p.tz(z); await p.open(league({ season: true }), 'compo'); p.eq('Tactique, téléphone à ' + z, await p.js('return document.querySelector(".th-cd-w").textContent'), 'Mardi 6 janvier à 01:00, heure française');
+      p.eq('matchs, téléphone à ' + z, await p.js('return[tipoff("2026-12-31","1:00p"),tipoff("2026-12-31","8:00p"),tipoff("2027-03-20","7:00p")].map(x=>[x.time,x.next])'), [['19:00', false], ['02:00', true], ['00:00', true]]);
+    }
   },
 
   async 'TAC-10'(p) {
@@ -359,6 +366,7 @@ async function run(filter = [], workers = 4) {
             await c('Page.navigate', { url }); await until('document.readyState==="complete"&&document.getElementById("app")?.innerText.length>40&&!/Chargement de la ligue/.test(document.body.innerText)', 'le site'); await c('Page.removeScriptToEvaluateOnNewDocument', { identifier: s }); await wait(250); if (tab) await p.go(tab);
           },
           go: async (t) => { await js('go(' + Q(t) + ')'); await wait(250); }, // laisse passer un éventuel rafraîchissement
+          tz: (z) => c('Emulation.setTimezoneOverride', { timezoneId: z }),
           reload: async (t) => { await wait(100); await c('Page.reload'); await wait(300); await until('document.getElementById("app")?.innerText.length>40&&!/Chargement de la ligue/.test(document.body.innerText)', 'le site rechargé'); await wait(250); if (t) await p.go(t); },
           db: () => js('return JSON.parse(localStorage.getItem("parquet-demo"))'), bid: async () => (await p.db())['bids/' + ME] ?? null, saved: async () => { const b = await p.bid(); return [b.offers.map((o) => o.a), !!b.validated]; },
           untilDb: async (f, what) => { for (const t = Date.now(); Date.now() - t < 8000;) { if (f(await p.db())) return; await wait(50); } throw new Error('Jamais enregistré : ' + what); },

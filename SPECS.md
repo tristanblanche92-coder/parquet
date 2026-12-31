@@ -562,6 +562,13 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je m'attends à** : je peux enregistrer à nouveau, autant de fois que je veux, jusqu'au premier match
 - **Test** : écran
 
+### TAC-15 · Heure française
+- **Je suis** un manager, même avec un téléphone réglé sur un autre pays
+- **Je vais sur** Tactique, puis Saison
+- **Je fais** : je regarde l'heure d'un match
+- **Je m'attends à** : c'est l'heure française, et Tactique l'écrit en toutes lettres (un match à 13 h à New York s'affiche à 19 h)
+- **Test** : écran
+
 ## 11. Calcul des matchs
 
 ### CAL-01 · Barème
