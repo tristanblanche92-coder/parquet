@@ -99,6 +99,7 @@ const T = {
   async 'OUV-04'(p) {
     const l = league({ rosters: { A: ROSTER.A.slice(0, 8) }, sal: 20.5 }); await p.open(l, 'mercato'); await p.click('Couper un joueur'); await p.cut('Arrière Num04'); await p.click('Oui, couper');
     await p.untilDb((d) => d['claims/' + ME].sales?.length === 1, 'la coupe'); await p.until('document.querySelectorAll(".fa-pl").length>0', 'le retour aux offres'); p.eq('couper n\'est plus proposé', await p.js('return ' + p.btn('Couper un joueur')), false);
+    await p.open(league({ rosters: { A: [...ROSTER.A.filter((x) => x[0] !== 'C'), 'G17', 'F17'] } }), 'mercato'); p.eq('10 joueurs sans pivot : couper est proposé', await p.js('return ' + p.btn('Couper un joueur')), true);
   },
   async 'OUV-05'(p) {
     const l = league({ rosters: {} }); l['league/config'].open = true; await p.open(l, 'mercato'); p.ok('titre', await p.has('Construis ton équipe')); p.eq('options absentes', await p.js('return' + OPTIONS), []); p.ok('pré-offres', await p.js('return ' + p.btn('Pré-offre')));
@@ -112,10 +113,32 @@ const T = {
 
   async 'OUV-07'(p) {
     const five = () => p.js('const e=document.querySelector(".five");return e&&[e.querySelector("strong").textContent,e.querySelector("p").textContent,...[...e.querySelectorAll(".five-p b")].map(b=>b.textContent)]'), T5 = 'Ton 5 de départ : 2 arrières, 2 ailiers et 1 pivot', OK5 = [T5, 'C\'est bon : tu as les joueurs qu\'il faut à chaque poste.', '2 / 2', '2 / 2', '1 / 1'];
-    await p.open(league({ rosters: { A: ['G1', 'G2', 'G3', 'F1'] } }), 'mercato'); p.eq('il manque des postes', await five(), [T5, 'Il te manque encore 1 ailier et 1 pivot.', '2 / 2', '1 / 2', '0 / 1']);
-    p.ok('visible en haut de page, sans défiler', await p.js('return document.querySelector(".five").getBoundingClientRect().bottom<=Math.min(innerHeight-160,document.querySelector(".fa-hero").getBoundingClientRect().top)')); p.eq('dépassement', await p.over(), 0);
     await p.open(league({ season: true }), 'compo'); p.eq('Tactique', await five(), OK5); await p.go(FA); p.eq('en saison, équipe complète : pas de rappel', await five(), null);
     await p.open(league({ season: true, rosters: { ...ROSTER, A: ROSTER.A.filter((x) => x[0] !== 'C') } }), FA); p.eq('en saison, sans pivot', (await five())[1], 'Il te manque encore 1 pivot.');
+  },
+
+  async 'OUV-08'(p) {
+    const card = () => p.js('const e=document.querySelector(".five");return[e.querySelector("strong").textContent,e.querySelector("p").textContent,...[...e.querySelectorAll(".five-p")].map(b=>b.innerText.replace(/\\s+/g," "))]');
+    await p.open(league({ rosters: { A: ['G1', 'G2', 'F1'] }, ...bids([offer('G17', 20), offer('C17', 5)]) }), 'mercato');
+    p.eq('compteurs', await card(), ['Minimum à recruter : 4 arrières, 4 ailiers et 2 pivots', 'Il te manque encore 1 arrière, 3 ailiers et 1 pivot, en comptant tes offres en cours.', '2 / 4 Arrières +1 en offre', '1 / 4 Ailiers', '0 / 2 Pivots +1 en offre']);
+    p.ok('visible en haut de page, sans défiler', await p.js('return document.querySelector(".five").getBoundingClientRect().bottom<=Math.min(innerHeight-160,document.querySelector(".fa-hero").getBoundingClientRect().top)')); await wait(450); /* fin de l'animation d'ouverture */ p.eq('dépassement', await p.over(), 0);
+    await p.go('regles'); p.ok('dans les règles', await p.js('return document.getElementById("app").textContent.includes("Minimum par poste : 4 arrières, 4 ailiers et 2 pivots")'));
+  },
+  async 'OUV-09'(p) {
+    const end = () => p.js('return ' + p.btn('Terminer ma free agency')), NOC = [...ROSTER.A.filter((x) => x[0] !== 'C'), 'G17', 'F17'];
+    await p.open(league({ rosters: { A: NOC } }), 'mercato'); p.eq('10 joueurs sans pivot', await end(), false);
+    await p.open(league({ rosters: { A: ROSTER.A } }), 'mercato'); p.eq('4, 4 et 2', await end(), true);
+    const all = Object.fromEntries(['A', 'B', 'C', 'D'].map((k) => [k, { faDone: true }]));
+    await p.open(league({ rosters: { ...ROSTER, A: NOC }, claims: all }), 'compo'); p.ok('compos fermées', await p.has('Les compos ouvrent quand'));
+    await p.open(league({ rosters: ROSTER, claims: all }), 'compo'); p.eq('compos ouvertes', await p.js('return document.querySelectorAll(".slot-tap").length'), 5);
+  },
+  async 'OUV-10'(p) {
+    const eight = ROSTER.A.filter((x) => x[0] !== 'C'); /* 8 joueurs à 10 M$ : reste 85 M$ ; les deux pivots libres les moins chers coûtent 5 M$ chacun */
+    await p.open(league({ rosters: { A: eight }, ...bids([offer('G17', 80)]) }), 'mercato'); await p.click('Valider mes offres'); await p.toast('Il te manque encore 2 pivots : garde au moins 10 M$ pour les recruter'); p.eq('rien n\'est validé', (await p.bid()).validated, false);
+    await p.amount(0, 75); await p.click('Valider mes offres'); await p.toast('Offres validées'); p.eq('validé', [(await p.bid()).validated, (await p.bid()).offers[0].a], [true, 75]);
+  },
+  async 'OUV-11'(p) {
+    await p.open(league({ rosters: { A: [...ROSTER.A.filter((x) => x[0] !== 'C'), 'G17', 'F17'] }, ...ROUNDS }), 'mercato'); p.eq('terminer et couper possibles', await p.js('return[' + p.btn('Terminer ma free agency') + ',' + p.btn('Couper un joueur') + ']'), [true, true]);
   },
 
   async 'OFF-01'(p) {

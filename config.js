@@ -11,6 +11,7 @@
  * @typedef {Object} ParquetConfig
  * @property {number} budget              Plafond salarial par équipe (M$)
  * @property {number} minRoster           Nombre minimum de joueurs par effectif
+ * @property {Record<'G'|'F'|'C', number>} minPos Minimum par poste pour terminer la première free agency
  * @property {number} maxRoster           Nombre maximum de joueurs par effectif
  * @property {number} bonusShare          Part des matchs avec un bonus par manager (0.6 = 60 %, arrondi à l'inférieur)
  * @property {{ cle: string, part: number, bonus: string[] }[]} bonusTiers  Forces de bonus : part des bonus de chaque manager et bonus tirés au sort dedans
@@ -42,6 +43,8 @@
 const PARQUET_CONFIG = Object.freeze({
   budget: 165,
   minRoster: 10,
+  // Minimum par poste pour terminer la première free agency (le total fait minRoster)
+  minPos: { G: 4, F: 4, C: 2 },
   maxRoster: 17,
   bonusShare: 0.6,
   journees: 10,

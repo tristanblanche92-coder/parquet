@@ -151,8 +151,8 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je m'attends à** : couper, « Trade deadline » et « Open to work » apparaissent
 - **Test** : écran
 
-### OUV-04 · Jamais bloqué sans argent
-- **Je suis** un manager qui n'a plus de quoi atteindre 10 joueurs
+### OUV-04 · Jamais bloqué
+- **Je suis** un manager à qui il manque un poste, sans assez d'argent ou avec déjà 10 joueurs
 - **Je vais sur** Free agency
 - **Je fais** : j'ouvre la page
 - **Je m'attends à** : elle me propose, dans ce cas seulement, de couper un joueur
@@ -173,10 +173,38 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Test** : écran
 
 ### OUV-07 · Rappel du 5 de départ
-- **Je suis** un manager qui construit son équipe
-- **Je vais sur** Free agency, puis Tactique
+- **Je suis** un manager
+- **Je vais sur** Tactique, ou Free agency pendant la saison
 - **Je fais** : j'ouvre la page
-- **Je m'attends à** : un rappel bien visible « 2 arrières, 2 ailiers et 1 pivot », avec ce que j'ai déjà et ce qu'il me manque ; pendant la saison, il ne revient dans Free agency que s'il me manque un poste
+- **Je m'attends à** : un rappel bien visible « 2 arrières, 2 ailiers et 1 pivot », avec ce que j'ai déjà et ce qu'il me manque ; dans Free agency, il ne vient que s'il me manque un poste
+- **Test** : écran
+
+### OUV-08 · Minimum par poste
+- **Je suis** un manager qui construit son équipe
+- **Je vais sur** Free agency
+- **Je fais** : j'ouvre la page
+- **Je m'attends à** : tout en haut, le minimum à recruter (4 arrières, 4 ailiers et 2 pivots), ce que j'ai, ce que j'ai en offre et ce qu'il me manque ; un joueur à double poste ne compte qu'une fois
+- **Test** : écran
+
+### OUV-09 · Pas de fin de free agency sans le minimum
+- **Je suis** un manager avec 10 joueurs ou plus, mais à qui il manque un poste
+- **Je vais sur** Free agency
+- **Je fais** : je veux terminer ma free agency
+- **Je m'attends à** : le bouton n'apparaît qu'avec le minimum à chaque poste, et les compos n'ouvrent pas sans
+- **Test** : écran
+
+### OUV-10 · Garder de quoi recruter les postes manquants
+- **Je suis** un manager qui met tout son budget sans pivot
+- **Je vais sur** Free agency
+- **Je fais** : je valide mes offres
+- **Je m'attends à** : c'est refusé : le site me dit quels postes manquent et combien garder
+- **Test** : écran
+
+### OUV-11 · Les ligues déjà commencées ne sont pas bloquées
+- **Je suis** un manager d'une ligue dont un tour a été joué avant la règle (31 décembre 2026)
+- **Je vais sur** Free agency
+- **Je fais** : je termine avec 10 joueurs sans pivot
+- **Je m'attends à** : c'est accepté, et je peux aussi couper un joueur pour recruter ce qu'il me manque
 - **Test** : écran
 
 ## 5. Offres (free agency)
