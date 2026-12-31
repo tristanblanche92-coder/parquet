@@ -165,6 +165,13 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je m'attends à** : elle me dit de construire mon équipe, sans les options
 - **Test** : écran
 
+### OUV-06 · Voir qui a validé, tout le temps
+- **Je suis** un manager dont la ligue vient de s'ouvrir
+- **Je vais sur** Free agency
+- **Je fais** : j'ouvre la page, avec ou sans offre
+- **Je m'attends à** : je vois chaque équipe et si elle a validé, juste sous les étapes, sans rien déplier
+- **Test** : écran
+
 ## 5. Offres (free agency)
 
 ### OFF-01 · Faire une offre
@@ -449,6 +456,27 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je fais** : je choisis mes titulaires
 - **Je m'attends à** : il faut 2 arrières, 2 ailiers et 1 pivot
 - **Test** : moteur · `5 pivots refusés` · `2 arrières, 2 pivots et 1 seul ailier refusés` · `Double poste : un arrière-ailier peut jouer ailier`
+
+### TAC-10 · Choisir mon cinq dans l'appli
+- **Je suis** un manager sur téléphone
+- **Je vais sur** Tactique
+- **Je fais** : je touche une case vide, puis je choisis un joueur
+- **Je m'attends à** : un panneau de l'appli s'ouvre avec les joueurs du poste ; après chaque choix il passe à la case vide suivante, puis se ferme quand le cinq est complet
+- **Test** : écran
+
+### TAC-11 · Déplacer un joueur déjà placé
+- **Je suis** un manager
+- **Je vais sur** Tactique
+- **Je fais** : je choisis pour une case un joueur déjà placé dans une autre
+- **Je m'attends à** : les deux joueurs échangent leur place, sans doublon
+- **Test** : écran
+
+### TAC-12 · Aucune liste du téléphone
+- **Je suis** un manager sur téléphone
+- **Je vais sur** Tactique
+- **Je fais** : je règle titulaires, remplacements, match compté et bonus
+- **Je m'attends à** : tous les choix s'ouvrent dans l'appli, jamais dans la liste du téléphone
+- **Test** : écran
 
 ## 11. Calcul des matchs
 

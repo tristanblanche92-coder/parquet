@@ -484,6 +484,28 @@ table.box tr.owned td{background:var(--acc2)}
 .v-btn{min-height:30px;padding:0 12px;border-radius:999px;border:none;background:var(--acc);color:var(--accink);font:700 12px Inter,sans-serif;cursor:pointer;flex:none}
 .ok-tag{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;background:light-dark(#DCFCE7,#14361F);color:var(--good);font:700 12px Inter,sans-serif;flex:none;white-space:nowrap}
 .slot.confirmed{border-color:var(--good)}
+/* Choix des joueurs : panneau de l'appli, à la place des listes du téléphone */
+.slot-tap{appearance:none;background:none;border:0;box-shadow:none;color:inherit;font:inherit;padding:0;margin:0;min-height:44px;width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;text-transform:none;letter-spacing:normal}
+.slot-tap::after{content:"";position:absolute;inset:0;border-radius:inherit}.slot-g.multi{position:relative;z-index:1}.slot-tap:disabled{cursor:default;opacity:1}
+.slot-tap:focus-visible{outline:none}.slot:has(.slot-tap:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+button.sg-chip{appearance:none;min-height:26px;border:1px solid var(--accline);box-shadow:none;cursor:pointer;text-transform:none;letter-spacing:normal}
+.pk-btn{appearance:none;width:100%;min-width:0;min-height:40px;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;border:1px solid var(--accline);border-radius:10px;background:var(--card);color:var(--ink);box-shadow:none;font:600 13px Inter,sans-serif;text-align:left;text-transform:none;letter-spacing:normal;cursor:pointer}
+.pk-btn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pk-btn.todo>span{color:var(--mut)}.pk-btn::after{content:"";flex:none;width:7px;height:7px;margin:-4px 3px 0 0;border:solid var(--acc);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ss-cond .pk-btn{flex:1;min-width:120px;width:auto}
+.pk-five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.pk-pos{appearance:none;min-height:0;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--mut);box-shadow:none;font:600 11px Inter,sans-serif;text-transform:none;letter-spacing:normal;cursor:pointer}
+.pk-pos .av{width:38px;height:38px}.pk-pos .slot-empty{display:grid;place-items:center;border:2px dashed var(--accline);border-radius:50%}.pk-pos.on{border-color:var(--acc);background:var(--acc2);color:var(--ink)}
+.pk-list{display:grid;gap:8px}
+.pk-row{appearance:none;width:100%;min-height:60px;padding:9px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);box-shadow:none;font:inherit;text-align:left;text-transform:none;letter-spacing:normal;cursor:pointer}
+.pk-row.txt{grid-template-columns:minmax(0,1fr) auto;min-height:50px}.pk-row .av{width:42px;height:42px}.pk-row strong{display:block;line-height:1.2}.pk-row small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}.pk-row small.bad{color:var(--bad)}
+.pk-row:hover{border-color:var(--accline)}.pk-row.on{border-color:var(--acc);background:var(--acc2)}
+.pk-g{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.pk-g .no{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.pk-v{text-align:center;font:700 19px 'Space Grotesk',sans-serif;color:var(--acc)}.pk-v small{font:500 11px Inter,sans-serif}
+@media(prefers-reduced-motion:no-preference){.pk-row{animation:pkIn .26s cubic-bezier(.2,.9,.3,1) backwards;animation-delay:calc(var(--i,0)*22ms)}@keyframes pkIn{from{opacity:0;transform:translateY(8px)}}}
+/* Qui a validé ? (première free agency) : toujours affiché */
+.who-l2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}.who-t{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:12px;min-width:0}.who-t.ok{border-color:color-mix(in srgb,var(--good) 55%,transparent);background:color-mix(in srgb,var(--good) 9%,transparent)}
+.who-t>span:last-child{min-width:0}.who-t strong{display:block;font-size:13.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who-t small{font-size:12px;color:var(--mut)}.who-t.ok small{color:var(--good);font-weight:600}
+@media(max-width:640px){.who-l2{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .board.clickable{cursor:pointer;transition:transform .15s}.board.clickable:hover{transform:translateY(-2px)}
 .board.is-live{box-shadow:0 0 0 3px var(--bad)}
 .board .live-pill{display:inline-flex;align-items:center;gap:6px;background:var(--accink);color:var(--bad)}
@@ -2490,6 +2512,10 @@ function bidsBoard(me,open){const T=teams();const st=k=>open&&faDone(k)?['Free a
   return h('details',{class:'card',open:true},h('summary',{style:'cursor:pointer;font-weight:600'},'Qui a validé ? '+nOk+' / '+T.length),
     h('div',{style:'margin-top:6px'},T.map(t=>{const[l,c]=st(t.k);return h('div',{class:'row small',style:'padding:3px 0'},userTap(h('span',{},tname(t.k)+(t.k===me?' (toi)':'')),t.k),h('span',{class:c},l))})),
     h('p',{class:'small muted',style:'margin:6px 0 0'},'Les montants restent secrets jusqu\'au tour.'+(S.cfg?.open?' Le premier tour se joue au lancement de la ligue, dès que tout le monde a validé ses offres.':open?' Le tour se joue automatiquement dès que tout le monde a validé ses offres ou terminé sa free agency.':'')))}
+/* Première free agency : qui a validé, toujours affiché sous les étapes (jamais les joueurs ni les montants) */
+function bidsWho(me){const T=teams(),nOk=T.filter(t=>faDone(t.k)||bidsOk(t.k)).length;
+  return h('section',{class:'card who-c'},h('div',{class:'row'},h('strong',{},'Qui a validé ?'),h('span',{class:'num small muted'},nOk+' / '+T.length)),
+    h('div',{class:'who-l2'},T.map(t=>{const d=faDone(t.k),ok=d||bidsOk(t.k);return userTap(h('div',{class:'who-t'+(ok?' ok':'')},teamAv(t.k,'pod-av sm'),h('span',{},h('strong',{},tname(t.k)+(t.k===me?' (toi)':'')),h('small',{},d?'✓ Terminé':ok?'✓ Validé':'Pas encore'))),t.k)})))}
 function pinfo(p){const il=injLabel(p);
   return h('div',{},h('div',{class:'small muted'},[p.nba,posLabel(p)].filter(Boolean).join(' · ')),
     h('div',{class:'small'},p.avg!=null?h('span',{},'Score moyen ',h('b',{class:'num'},String(p.avg)),h('span',{class:'muted'},p.gp?' ('+p.gp+' match'+(p.gp>1?'s':'')+' cette saison)':' (saison passée)')):h('span',{class:'muted'},p.rk?'Rookie, choix n° '+p.rk:'Pas de stats'),' · cote ',h('b',{class:'num'},p.cote+' M$'),p.cote<p.base?h('span',{class:'muted'},' (au lieu de '+p.base+')'):null),
@@ -2522,7 +2548,7 @@ function vFirstFA(){const me=myTeam(),ro=roster(me),pay=payroll(me),bd=myBidDoc(
     h('div',{class:'fa-cap'},h('div',{class:'fa-cap-row'},h('span',{class:'fa-cap-l'},'Salary cap'),h('span',{},h('b',{class:'num'},String(pay+off)),' / '+BUDGET+' M$')),
       h('div',{class:'fa-meter',role:'img','aria-label':pay+' M$ de salaires et '+off+' M$ d\x27offres sur '+BUDGET+' M$'},h('i',{style:'width:'+Math.min(100,pay/BUDGET*100)+'%'}),off?h('i',{class:'off',style:'width:'+Math.max(0,Math.min(100-pay/BUDGET*100,off/BUDGET*100))+'%'}):null))),
     fin?null:h('div',{class:'fa-steps',role:'list','aria-label':'Comment faire ton équipe'},[['Choisis tes joueurs','Fais une offre secrète, au moins à leur cote.'],['Valide tes offres','Sans validation, elles ne comptent pas.'],['Découvre qui tu as obtenu',pre?'Le premier tour se joue au lancement de la ligue.':'Le tour se joue quand tout le monde a validé. On recommence jusqu\x27à ce que ton équipe soit complète.']].map(([t,d],i)=>h('div',{class:'fa-step'+(step===i+1?' on':step>i+1?' ok':''),role:'listitem','aria-current':step===i+1?'step':null},h('b',{},step>i+1?'✓':String(i+1)),h('span',{},h('strong',{},t),h('small',{},d))))),
-    vContrats(),
+    bidsWho(me),vContrats(),
     S.rounds.length?h('details',{class:'card'},h('summary',{style:'cursor:pointer;font-weight:600'},'Qui a recruté qui ?'),h('div',{style:'margin-top:10px'},txFeed())):null);
   return box}
 function vMercato(){if(firstFA())return vFirstFA();const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.offers||[],off=offers.reduce((s,o)=>s+n(o.a),0);
@@ -2652,7 +2678,6 @@ function vContrats(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.
     sb?null:val?h('div',{class:'row',style:'margin-top:10px;padding-top:10px;border-top:1px solid var(--line)'},h('strong',{class:'good small'},'✓ '+(open?'Offres validées':'Demandes validées')+', en attente du tour'),h('button',{type:'button',class:'link',onclick:()=>{const{id:_,...rest}=bd;setBidsOk(me,false);save(db.doc('bids/'+myKey()),{...rest,validated:false},'Tu peux modifier tes offres')}},'Modifier'))
       :h('button',{type:'button',class:'pri',style:'width:100%;margin-top:10px',onclick:submit},okLabel),
     sb||val?null:h('p',{class:'small muted',style:'margin:8px 0 0'},'Change les montants ici, puis valide : tout est enregistré d\x27un coup. Tes offres ne comptent pour le tour que si tu les valides.')));
-  if(first)box.append(bidsBoard(me,open));
   if(S.rounds.length)box.append(bidHistory(me));
   const lastR=S.rounds.find(r=>r.res?.[me]);if(lastR)box.append(h('div',{class:'row'},h('h2',{},'Résultat du dernier tour'),S.rounds[0]?h('button',{type:'button',class:'link',onclick:()=>showReveal(S.rounds[0])},'Revoir l\'animation'):null),roundRecap(lastR,me));
   const q=h('input',{type:'search',placeholder:'Chercher un joueur ou une équipe (ex. LAL)…','aria-label':'Chercher un joueur'}),list=h('div',{}),cnt=h('p',{class:'fa-count small muted'});
@@ -2691,6 +2716,18 @@ const teamReady=k=>roster(k).length>=MIN_ROSTER&&(faDone(k)||!S.cfg?.mercatoOpen
 const readyTeams=()=>teams().filter(t=>teamReady(t.k));
 const compoOpen=()=>!S.cfg?.open&&(!!S.cfg?.compoOpen||readyTeams().length===teams().length||jStarted(1));
 const COURT_SVG='<svg viewBox="0 0 500 470" preserveAspectRatio="none"><g fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="496" height="466" rx="10"/><path d="M190 2a60 60 0 0 0 120 0"/><rect x="170" y="280" width="160" height="188" fill="var(--paint)"/><circle cx="250" cy="280" r="60"/><path d="M30 468V353A230 230 0 0 1 470 353V468"/><path d="M220 446h60" stroke-width="5"/><circle cx="250" cy="430" r="10" stroke="var(--acc)" stroke-width="4"/><path d="M210 430a40 40 0 0 0 80 0"/></g></svg>';
+/* Panneau de choix de l'appli (remplace la liste du téléphone). Le <select> caché garde la valeur ; on le met à jour puis on prévient la page. */
+const pkSet=(sel,v)=>{sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}))};
+function pkRow(p,o){return h('button',{type:'button',class:'pk-row'+(o.on?' on':''),'aria-pressed':String(!!o.on),style:'--i:'+(o.i||0),onclick:o.pick},avatar(p),
+  h('span',{},h('strong',{},p.name),h('small',{},[p.nba,posLabel(p)].filter(Boolean).join(' · ')),p.inj?h('small',{class:'bad'},injLabel(p)):null,o.games||null,o.note?h('small',{},o.note):null),
+  h('span',{class:'pk-v num'},p.avg!=null?fmt(p.avg):'–',h('small',{},'moy.')))}
+const pkText=(t,on,pick,i)=>h('button',{type:'button',class:'pk-row txt'+(on?' on':''),'aria-pressed':String(!!on),style:'--i:'+(i||0),onclick:pick},h('strong',{},t),on?h('span',{class:'pk-v','aria-hidden':'true'},'✓'):null);
+/* Ouvre le panneau pour un <select> : une ligne par choix, avec la fiche du joueur quand c'en est un */
+function pickSheet(title,sel,auto){const d=leagueSheet(title,close=>{const os=[...sel.options].filter(o=>o.value||auto);
+  return h('div',{class:'pk-list'},os.length?os.map((o,i)=>{const p=o.value&&pl(o.value),on=sel.value===o.value,pick=()=>{pkSet(sel,o.value);close()};return p?pkRow(p,{on,pick,i}):pkText(o.dataset.l||o.textContent,on,pick,i)}):h('p',{class:'muted',style:'margin:0'},'Aucun joueur possible à ce poste.'))});d.classList.add('pick');return d}
+/* Bouton affiché à la place d'un <select> */
+function pickBtn(sel,title,auto){sel.hidden=true;const t=h('span',{}),b=h('button',{type:'button',class:'pk-btn',disabled:sel.disabled,onclick:()=>pickSheet(title,sel,auto)},t);
+  const sync=()=>{const o=sel.selectedOptions[0];t.textContent=o&&(o.value||auto)?(pl(o.value)?.name||o.textContent):'Choisir';b.classList.toggle('todo',!sel.value&&!auto);b.setAttribute('aria-label',title+' : '+t.textContent)};sel.addEventListener('change',sync);sync();return{el:b,sync}}
 function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc();const began=jStarted(j),lk=began;const c=clone(cd?.j?.[j])||{st:[],bench:[],subs:[],choice:{},bonus:'',bp:''};
   if(S.cfg?.open)return h('div',{},h('h1',{},'Tactique'),noCalCard('Tu pourras préparer ta tactique une fois la ligue lancée et ton effectif complet. En attendant, prépare tes pré-offres.'),h('button',{type:'button',class:'sec',style:'margin-top:12px',onclick:()=>go('mercato:contrats')},'Mes pré-offres'));
   if(!compoOpen()){const rt=readyTeams();
@@ -2766,19 +2803,32 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
   const gShort=g=>new Date(g.d+'T12:00:00Z').toLocaleDateString('fr-FR',innerWidth<560?{day:'numeric',timeZone:'UTC'}:{weekday:'short',day:'numeric',timeZone:'UTC'})+(g.home?' vs ':' @ ')+ab(g.opp);
   const mEls=[0,1,2,3,4].map(()=>h('div',{class:'slot-g'}));
   function drawMatchLine(i){const p=pl(st[i].value),g=p?gamesFor(p,j):[];const el=mEls[i];el.className='slot-g';
-    for(const o of ch[i].options){const x=g.find(y=>y.d===o.value);if(x)o.textContent=gShort(x)}
+    for(const o of ch[i].options){const x=g.find(y=>y.d===o.value);if(x){o.textContent=gShort(x);o.dataset.l=gameLabel(x)}}
     if(!p){el.replaceChildren();return}
     if(!S.sched){el.replaceChildren(h('span',{class:'sg-chip'},'…'));return}
     if(!g.length){el.classList.add('none');el.replaceChildren(h('span',{class:'sg-chip',title:'Aucun match dans la fenêtre : il ne marquera pas de points'},'Pas de match'));return}
     if(g.length===1){el.replaceChildren(h('span',{class:'sg-chip',title:'Son seul match de la journée, pris en compte automatiquement'},gShort(g[0])));return}
-    el.classList.add('multi');ch[i].hidden=false;el.replaceChildren(ch[i])}
+    el.classList.add('multi');ch[i].hidden=true;const g1=g.find(x=>x.d===ch[i].value)||g[0];
+    el.replaceChildren(ch[i],h('button',{type:'button',class:'sg-chip',disabled:lk,'aria-label':'Match pris en compte : '+gameLabel(g1)+'. Changer',onclick:()=>pickSheet('Quel match compte ?',ch[i])},gShort(g1)+' ▾'))}
   const need=SLOTS.filter(s=>!ro.some(p=>canPlay(p.id,s)));
   /* Demi-terrain : 2 arrières devant, 2 ailiers sur les côtés, le pivot dans la raquette */
-  const POS=[[25,15],[75,15],[15,50],[85,50],[50,76]];
+  const POS=[[25,18],[75,18],[15,52],[85,52],[50,80]];
   const slotCards=st.map((s,i)=>{const card=h('div',{class:'slot',style:'left:'+POS[i][0]+'%;top:'+POS[i][1]+'%'});return card});
   const drawSlot=i=>{const p=pl(st[i].value);slotCards[i].classList.toggle('empty',!p);
-    slotCards[i].replaceChildren(h('span',{class:'slot-pos'},slotName(i)),p?avatar(p):h('span',{class:'av slot-empty','aria-hidden':'true'},'+'),h('strong',{class:'slot-name'},p?p.name.split(' ').slice(-1)[0]:'À choisir'),
-      ...(p&&p.inj?[h('span',{class:'slot-inj'},p.inj.s==='Out'?'Absent':'Incertain')]:[]),st[i],mEls[i])};
+    st[i].hidden=true;slotCards[i].replaceChildren(h('button',{type:'button',class:'slot-tap',disabled:lk,'aria-label':slotName(i)+' : '+(p?p.name+'. Changer':'choisir un joueur'),onclick:()=>openFive(i)},h('span',{class:'slot-pos'},slotName(i)),p?avatar(p):h('span',{class:'av slot-empty','aria-hidden':'true'},'+'),h('strong',{class:'slot-name'},p?p.name.split(' ').slice(-1)[0]:'À choisir'),
+      ...(p&&p.inj?[h('span',{class:'slot-inj'},p.inj.s==='Out'?'Absent':'Incertain')]:[])),st[i],mEls[i])};
+  /* Un joueur déjà placé ailleurs change de case : les deux joueurs s'échangent si leurs postes le permettent, sinon l'autre case se vide */
+  const place=(i,id)=>{const k=id?st.findIndex((s,x)=>x!==i&&s.value===id):-1,old=st[i].value;if(k>=0)pkSet(st[k],old&&canPlay(old,SLOTS[k])?old:'');pkSet(st[i],id)};
+  /* Panneau du cinq majeur : les 5 cases en haut, les joueurs du poste en dessous ; après un choix, on passe à la prochaine case vide */
+  function openFive(i0){let i=i0;const d=leagueSheet('Ton cinq majeur',close=>{const top=h('div',{class:'pk-five',role:'group','aria-label':'Les 5 cases'}),head=h('h3',{style:'margin:0 0 10px'}),list=h('div',{class:'pk-list'});
+      const draw=()=>{top.replaceChildren(...st.map((s,x)=>{const p=pl(s.value);return h('button',{type:'button',class:'pk-pos'+(x===i?' on':''),'aria-pressed':String(x===i),'aria-label':slotName(x)+' : '+(p?p.name:'vide'),onclick:()=>{i=x;draw()}},p?avatar(p):h('span',{class:'av slot-empty','aria-hidden':'true'},'+'),h('span',{},slotName(x)))}));
+        head.textContent=st[i].value?'Changer : '+slotName(i).toLowerCase():'Choisis ton '+slotName(i).toLowerCase();
+        const cand=ro.filter(p=>canPlay(p.id,SLOTS[i])).map(p=>({p,g:gamesFor(p,j)})),rank=x=>(S.sched&&!x.g.length?2:0)+(x.p.inj?.s==='Out'?1:0);cand.sort((a,b)=>rank(a)-rank(b)||n(b.p.avg)-n(a.p.avg));
+        list.replaceChildren(...cand.map(({p,g},x)=>{const at=st.findIndex(s=>s.value===p.id);
+          return pkRow(p,{i:x,on:at===i,note:at>=0&&at!==i?'Déjà placé : '+slotName(at):'',games:S.sched?h('span',{class:'pk-g'},g.length?g.map(y=>h('span',{class:'sg-chip'},gShort(y))):h('span',{class:'sg-chip no'},'Pas de match')):null,
+            pick:()=>{if(at!==i)place(i,p.id);const nx=st.findIndex(s=>!s.value);if(nx<0||at===i)return close();i=nx;draw();d.querySelector('.set-body').scrollTop=0}})}),
+          ...(cand.length?[]:[h('p',{class:'muted',style:'margin:0'},'Tu n\x27as aucun joueur à ce poste.')]),...(st[i].value?[h('button',{type:'button',class:'link',onclick:()=>{place(i,'');draw()}},'Vider cette case')]:[]))};
+      draw();return h('div',{},top,head,list)});d.classList.add('pick')}
   const court=h('div',{class:'court',style:courtStyle(ctOf(me))},h('div',{class:'court-lines','aria-hidden':'true',innerHTML:COURT_SVG}),ctLogoEl(ctOf(me)?.l,'half'),...slotCards);
   ch.forEach((x,i)=>x.addEventListener('change',()=>{if(st[i].value)S.cu.ch[st[i].value]=x.value;drawMatchLine(i)}));
   /* Un seul bouton « Enregistrer la tactique » : enregistre tout (titulaires, matchs, banc, remplacements, bonus). On peut revalider autant qu'on veut jusqu'au premier match de la journée. */
@@ -2801,22 +2851,23 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
     const cand=s.o.value?bench.filter(id=>canPlay(id,slotOf(s.o.value))):bench;s.i.replaceChildren(h('option',{value:''},'— Remplaçant —'),...cand.map(id=>h('option',{value:id,selected:iv===id},pname(id)+' · '+(pl(id)?.pos||''))))});
     if(typeof drawSubTag==='function')subs.forEach((s,k)=>drawSubTag(k))}
   subs.forEach(s=>s.o.addEventListener('change',()=>{s.x.i='';drawSubs()}));
+  subs.forEach(s=>{s.pk=[pickBtn(s.o,'Titulaire concerné'),pickBtn(s.i,'Remplaçant'),pickBtn(s.s,'Statistique')]});
   const rowVal=s=>({o:s.o.value,s:s.s.value,v:n(s.v.value),i:s.i.value});
   const rowFull=r=>r.o&&r.i&&r.v>0;
   const subTags=subs.map(()=>h('div',{class:'sub-state'}));
   /* Remplacements : cartes « sortant ⇄ entrant » ; seules celles utilisées s'affichent, « + Ajouter » ouvre la suivante */
   let subCards=[];const subAv=subs.map(()=>[h('span',{class:'ss-av'}),h('span',{class:'ss-av'})]);
   const subOpen=subs.map(s=>!!(s.x.o||s.x.i||s.x.v));
-  function drawSubTag(k){const r=rowVal(subs[k]);S.cu.subs[k]=r;
+  function drawSubTag(k){const r=rowVal(subs[k]);S.cu.subs[k]=r;subs[k].pk.forEach(b=>b.sync());
     const half=!rowFull(r)&&(r.o||r.i||r.v);subCards[k]?.classList.toggle('half',!!half);subCards[k]?.classList.toggle('ok',rowFull(r));
     subTags[k].replaceChildren(...(half?[h('span',{class:'ss-warn'},'À compléter')]:rowFull(r)?[h('span',{class:'ss-ok'},'Prêt')]:[]));
     subAv[k][0].replaceChildren(r.o?avatar(pl(r.o)):h('span',{class:'av ss-empty'},'?'));subAv[k][1].replaceChildren(r.i?avatar(pl(r.i)):h('span',{class:'av ss-empty'},'?'))}
   subs.forEach((s,k)=>{for(const el of[s.o,s.s,s.v,s.i])el.addEventListener(el===s.v?'input':'change',()=>drawSubTag(k))});
   subCards=subs.map((s,k)=>h('div',{class:'ss-card'},
     h('div',{class:'ss-head'},h('span',{class:'ss-n'},String(k+1)),h('span',{class:'ss-t'},'Remplacement'),subTags[k],lk?null:h('button',{type:'button',class:'ss-x','aria-label':'Retirer le remplacement '+(k+1),onclick:()=>{s.o.value='';s.i.value='';s.v.value='';s.x={};subOpen[k]=false;drawSubs();drawSubTag(k);drawSubList();drawVal()}},'×')),
-    h('div',{class:'ss-flow'},h('div',{class:'ss-side out'},subAv[k][0],h('span',{class:'ss-lbl'},'Sort'),s.o),h('span',{class:'ss-arrow','aria-hidden':'true',innerHTML:'<svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>'}),h('div',{class:'ss-side in'},subAv[k][1],h('span',{class:'ss-lbl'},'Entre'),s.i)),
-    h('div',{class:'ss-cond'},h('span',{},'si le titulaire fait moins de'),s.v,s.s)));
-  const subAdd=h('button',{type:'button',class:'ss-add',onclick:()=>{const k=subOpen.indexOf(false);if(k<0)return;subOpen[k]=true;drawSubList();subCards[k].querySelector('select')?.focus()}});
+    h('div',{class:'ss-flow'},h('div',{class:'ss-side out'},subAv[k][0],h('span',{class:'ss-lbl'},'Sort'),s.o,s.pk[0].el),h('span',{class:'ss-arrow','aria-hidden':'true',innerHTML:'<svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>'}),h('div',{class:'ss-side in'},subAv[k][1],h('span',{class:'ss-lbl'},'Entre'),s.i,s.pk[1].el)),
+    h('div',{class:'ss-cond'},h('span',{},'si le titulaire fait moins de'),s.v,s.s,s.pk[2].el)));
+  const subAdd=h('button',{type:'button',class:'ss-add',onclick:()=>{const k=subOpen.indexOf(false);if(k<0)return;subOpen[k]=true;drawSubList();subCards[k].querySelector('.pk-btn')?.focus()}});
   function drawSubList(){const nOpen=subOpen.filter(Boolean).length;subCards.forEach((c,k)=>{c.hidden=!subOpen[k]});
     subAdd.hidden=lk||nOpen>=5;subAdd.replaceChildren(h('span',{class:'ss-plus'},'+'),nOpen?'Ajouter un remplacement':'Ajouter un remplacement tactique',h('span',{class:'ss-cnt'},nOpen+' / 5'));
     subEmpty.hidden=nOpen>0}
@@ -2831,7 +2882,7 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
   const bdesc=h('p',{class:'small muted',style:'margin:6px 0 0'});const bpWrap=h('div',{style:'margin-top:8px'});const bp=h('select',{disabled:lk,'aria-label':'Joueur ciblé par le bonus'});
   function drawBonusPick(){S.cu.bonus=bo.value;bdesc.textContent=BONUS_TXT[bo.value]||'Un seul bonus par match. '+(bonusN()-usedB)+' restant(s) sur la saison.';
     const ids=st.map(s=>s.value).filter(Boolean);const aim=BONUS_AIM[bo.value],pool=aim?(aim[1]==='bench'?bench:ids):null;bpWrap.replaceChildren();
-    if(pool){const v=bp.value||S.cu.bp;bp.replaceChildren(h('option',{value:''},'Automatique (le meilleur)'),...pool.map(id=>h('option',{value:id,selected:v===id},pname(id))));bpWrap.append(h('label',{},aim[0],bp))}
+    if(pool){const v=bp.value||S.cu.bp;bp.replaceChildren(h('option',{value:''},'Automatique (le meilleur)'),...pool.map(id=>h('option',{value:id,selected:v===id},pname(id))));bpWrap.append(h('div',{class:'lbl',style:'margin-bottom:6px'},aim[0]),bp,pickBtn(bp,aim[0],true).el)}
     if(typeof drawVal==='function')drawVal()}
   bp.addEventListener('change',()=>{S.cu.bp=bp.value});
   bo.addEventListener('change',drawBonusPick);st.forEach(s=>s.addEventListener('change',drawBench));
@@ -3972,6 +4023,8 @@ async function start(){let user=null;
   const timer=setTimeout(()=>{if(!S.ok){S.ok=true;render();toast('La ligue met du temps à répondre…')}},10000);
   let pend=7;const ready=()=>{if(--pend<=0&&!S.ok){S.ok=true;clearTimeout(timer);loadProfile()}rerender()};
   let rt;const rerender=()=>{clearTimeout(rt);rt=setTimeout(()=>{const a=document.activeElement;
+    /* choix d'un joueur en cours : la page attend que le panneau soit fermé */
+    if(document.querySelector('dialog.pick[open]')){rt=setTimeout(rerender,600);return}
     /* création de l'équipe en cours : on ne reconstruit pas la page sous les doigts */
     if(document.querySelector('#app .club-gate')&&S.claims[S.uid]&&!clubOf(myTeam()))return;
     if(a&&['INPUT','TEXTAREA','SELECT'].includes(a.tagName)&&!['accueil','recap','classement','resultats','regles'].includes(S.tab))return;

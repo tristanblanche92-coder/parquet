@@ -97,6 +97,12 @@ const T = {
     const l = league({ rosters: {} }); l['league/config'].open = true; await p.open(l, 'mercato'); p.ok('titre', await p.has('Construis ton équipe')); p.eq('options absentes', await p.js('return' + OPTIONS), []); p.ok('pré-offres', await p.js('return ' + p.btn('Pré-offre')));
   },
 
+  async 'OUV-06'(p) {
+    const ok = { bidsOk: true, bidsAt: 5 }, seen = () => p.js('const e=document.querySelector(".who-c"),o=document.querySelector(".fa-offers"),s=document.querySelector(".fa-steps");return[e.offsetHeight>0,!e.closest("details"),s.getBoundingClientRect().bottom<=e.getBoundingClientRect().top,!o||e.getBoundingClientRect().bottom<=o.getBoundingClientRect().top,[...e.querySelectorAll(".who-t")].map(x=>x.classList.contains("ok"))]');
+    await p.open(league({ claims: { B: ok, C: { faDone: true } } }), 'mercato'); p.eq('sans offre', await seen(), [true, true, true, true, [false, true, true, false]]);
+    await p.open(league({ claims: { B: ok }, ...bids(two(), true) }), 'mercato'); p.eq('avec mes offres validées', await seen(), [true, true, true, true, [true, true, false, false]]);
+  },
+
   async 'OFF-01'(p) {
     await p.open(league(), FA); await p.fill('input[aria-label="Offre pour Arrière Num20"]', 25); await p.offer('Arrière Num20'); await p.until('document.querySelectorAll(".fa-offers .fa-offer").length===1', 'mon offre');
     p.eq('offre enregistrée', (await p.bid()).offers.map((o) => [o.p, o.a, o.c]), [['G20', 25, 20]]); p.eq('argent restant', await p.left(), '140 M$');
@@ -204,6 +210,24 @@ const T = {
     await p.open(l, 'compo'); p.ok('journée proposée : 3 ou plus', await p.js('return Number(document.querySelector(".th-j b").textContent)>=3'));
   },
 
+  async 'TAC-10'(p) {
+    await p.open(league({ season: true }), 'compo'); await p.js('document.querySelector(".slot-tap").click()'); await p.until('document.querySelector("dialog.pick")?.open', 'le panneau');
+    p.eq('joueurs du poste', await p.js('return[...document.querySelectorAll("dialog.pick .pk-row strong")].map(x=>x.textContent.split(" ")[0])'), ['Arrière', 'Arrière', 'Arrière', 'Arrière']); p.eq('dépassement', await p.over(), 0);
+    for (const x of ['Arrière Num02', 'Arrière Num01', 'Ailier Num03', 'Ailier Num01', 'Pivot Num02']) await p.row(x);
+    await p.until('!document.querySelector("dialog.pick")', 'la fermeture du panneau'); p.eq('mon cinq', await p.starters(), ['G2', 'G1', 'F3', 'F1', 'C2']);
+    await p.click('Enregistrer la tactique'); p.eq('enregistré', await p.compo('st'), ['G2', 'G1', 'F3', 'F1', 'C2']);
+  },
+  async 'TAC-11'(p) { await p.open(league({ season: true, ...tactic() }), 'compo'); await p.js('document.querySelector(".slot-tap").click()'); await p.row('Arrière Num02'); await p.until('!document.querySelector("dialog.pick")', 'la fermeture du panneau'); p.eq('places échangées', await p.starters(), ['G2', 'G1', 'F1', 'F2', 'C1']); },
+  async 'TAC-12'(p) {
+    const native = () => p.js('return[...document.querySelectorAll("#app select")].filter(x=>x.offsetParent).map(x=>x.getAttribute("aria-label"))');
+    await p.open(league({ season: true, ...tactic() }), 'compo'); await p.js('document.querySelector(".ss-add").click();[...document.querySelectorAll(".bcard")].slice(1).forEach(b=>b.click())'); p.eq('listes du téléphone', await native(), []);
+    const pk = async (t, name) => { await p.js('[...document.querySelectorAll(".pk-btn")].find(b=>b.offsetParent&&b.getAttribute("aria-label").startsWith(' + Q(t) + ')).click()'); await p.row(name); await p.until('!document.querySelector("dialog.pick")', 'la fermeture du panneau'); };
+    await pk('Titulaire concerné', 'Arrière Num01'); await pk('Remplaçant', 'Arrière Num03'); await p.fill('.ss-card:not([hidden]) input', 15); await p.click('Enregistrer', '.save-float');
+    p.eq('remplacement enregistré', await p.compo('subs'), [{ o: 'G1', s: 'pts', v: 15, i: 'G3' }]);
+    await p.js('document.querySelector(".slot-g.multi button").click()'); await p.row('LAL vs DAL'); await p.until('!document.querySelector("dialog.pick")', 'la fermeture du panneau'); await p.click('Enregistrer', '.save-float');
+    p.eq('match choisi (le deuxième)', (await p.compo('choice')).G1, '2099-01-07'); p.eq('listes du téléphone, à la fin', await native(), []);
+  },
+
   async 'CAL-07'(p) { await p.open(played(), 'resultats'); await p.untilDb((d) => d['journees/j1'].res?.A, 'le calcul de la journée'); p.eq('5 titulaires à 20 points', (await p.db())['journees/j1'].res.A.total, 100); await p.go('resultats'); p.ok('score à l\'écran', await p.js('return[...document.querySelectorAll(".res-match")].some(m=>/Club A/i.test(m.innerText)&&/\\b100\\b/.test(m.innerText))')); },
   async 'CAL-08'(p) { await p.open(played(17), 'resultats'); await p.untilDb((d) => d['journees/j1'].res?.A, 'le calcul de la journée'); const r = (await p.db())['journees/j1'].res; p.eq('170 M$ de salaires : 100 − 10', [r.A.total, r.A.lux], [90, true]); },
   async 'CLA-01'(p) {
@@ -224,7 +248,7 @@ function played(sal = 10) { const stats = {}; for (const [k, ids] of Object.entr
 const BROWSER = [process.env.PARQUET_BROWSER, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => p && fs.existsSync(p));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg' };
-const FAKE = { '/players.json': Q(PLAYERS), '/season.json': '{}', '/schedule.json': '{}' };
+const FAKE = { '/players.json': Q(PLAYERS), '/season.json': '{}', '/schedule.json': Q({ '2099-01-05': [['LAL', 'BOS']], '2099-01-07': [['DAL', 'LAL']] }) };
 /** Petit serveur local ; fake : joueurs et calendrier fictifs à la place des fichiers du jour. */
 const serve = (fake) => new Promise((ok) => { const s = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]); if (fake && FAKE[u]) { r.writeHead(200, { 'Content-Type': TYPES['.json'] }); return r.end(FAKE[u]); }
@@ -271,6 +295,7 @@ async function run(filter = [], workers = 4) {
           cut: (name) => js('[...document.querySelectorAll("#app .line")].find(c=>c.innerText.includes(' + Q(name) + ')).querySelector("button.link.small").click()'),
           pick: (col, name) => js('[...document.querySelectorAll(".tr-col")[' + col + '].querySelectorAll(".tr-row")].find(c=>c.innerText.includes(' + Q(name) + ')).click()'),
           five: async (ids = FIVE) => { for (let i = 0; i < 5; i++) await js('const x=document.querySelectorAll(".court .slot>select")[' + i + '];x.value=' + Q(ids[i]) + ';x.dispatchEvent(new Event("change",{bubbles:true}))'); await wait(80); },
+          row: async (name) => { const c = '[...document.querySelectorAll("dialog.pick .pk-row")].find(b=>b.innerText.includes(' + Q(name) + '))'; await until(c, 'le choix « ' + name + ' »'); await js(c + '.click()'); await wait(60); },
           starters: () => js('return[...document.querySelectorAll(".court .slot>select")].map(x=>x.value)'), compo: async (k) => { await wait(150); return (await p.db())['compos/' + ME]?.j?.[1]?.[k]; },
           toast: (t) => until('document.querySelector(".msg")?.innerText.includes(' + Q(t) + ')', 'le message « ' + t + ' »', 4000), has: (t) => js('return document.body.innerText.includes(' + Q(t) + ')'),
           left: () => js('return document.querySelector(".offer-bar b")?.textContent'), over: () => js('return Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth)'),
