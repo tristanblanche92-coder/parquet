@@ -502,6 +502,16 @@ button.sg-chip{appearance:none;min-height:26px;border:1px solid var(--accline);b
 .pk-g{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.pk-g .no{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
 .pk-v{text-align:center;font:700 19px 'Space Grotesk',sans-serif;color:var(--acc)}.pk-v small{font:500 11px Inter,sans-serif}
 @media(prefers-reduced-motion:no-preference){.pk-row{animation:pkIn .26s cubic-bezier(.2,.9,.3,1) backwards;animation-delay:calc(var(--i,0)*22ms)}@keyframes pkIn{from{opacity:0;transform:translateY(8px)}}}
+/* Récapitulatif d'un tour d'enchères : une carte par joueur, vert pour celui qui l'a eu, rouge pour les autres */
+.rr-card{display:grid;gap:12px}.rr-card .pk-btn{justify-content:center;min-height:46px}.rr-card .pk-btn::after{transform:rotate(-45deg);margin:0 0 0 2px}
+.rr-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rr-k>div{padding:10px 6px;border-radius:12px;border:1px solid var(--line);text-align:center;min-width:0}.rr-k b{display:block;font:700 19px/1.2 'Space Grotesk',sans-serif;white-space:nowrap}.rr-k small{font-size:12px;color:var(--mut)}
+.rr-k .g{border-color:color-mix(in srgb,var(--good) 45%,transparent);background:color-mix(in srgb,var(--good) 10%,transparent)}.rr-k .g b{color:var(--good)}.rr-k .r{border-color:color-mix(in srgb,var(--bad) 40%,transparent);background:color-mix(in srgb,var(--bad) 8%,transparent)}.rr-k .r b{color:var(--bad)}
+.rr-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -18px 10px;padding:2px 18px}.rr-tabs::-webkit-scrollbar{display:none}
+.rr-tab{appearance:none;flex:none;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);box-shadow:none;font:600 13.5px Inter,sans-serif;text-transform:none;letter-spacing:normal;cursor:pointer;white-space:nowrap}.rr-tab.on{background:var(--acc);border-color:var(--acc);color:var(--accink)}.rr-tabs.sub .rr-tab{min-height:36px;padding:5px 12px;font-size:13px;color:var(--mut)}.rr-tabs.sub .rr-tab.on{background:var(--acc2);color:var(--ink)}
+.rr-sec{margin:18px 0 8px;font-size:15px}.rr-list{display:grid;gap:12px}
+.rr-p{border:1px solid var(--line);border-radius:16px;overflow:hidden}.rr-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px}.rr-h .av{width:44px;height:44px}.rr-h strong{display:block;line-height:1.2}.rr-h small{font-size:12.5px;color:var(--mut)}
+.rr-o{--c:var(--bad);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--c) 8%,transparent);box-shadow:inset 4px 0 0 var(--c)}.rr-o.ok{--c:var(--good);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.rr-o strong{display:block;font-size:14px;line-height:1.25;overflow-wrap:anywhere}.rr-o small{display:block;font-size:12.5px;line-height:1.35;color:var(--mut)}.rr-o>.num{font:700 17px 'Space Grotesk',sans-serif;color:var(--c);white-space:nowrap}.rr-i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:var(--card);font:700 13px/1 Inter,sans-serif}
 /* Qui a validé ? (première free agency) : toujours affiché */
 .who-l2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}.who-t{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:12px;min-width:0}.who-t.ok{border-color:color-mix(in srgb,var(--good) 55%,transparent);background:color-mix(in srgb,var(--good) 9%,transparent)}
 .who-t>span:last-child{min-width:0}.who-t strong{display:block;font-size:13.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who-t small{font-size:12px;color:var(--mut)}.who-t.ok small{color:var(--good);font-weight:600}
@@ -2491,21 +2501,36 @@ function fillLog(box,p){const L=gameLog(p.id);if(!L.length){box.replaceChildren(
 function pbtn(p,extra){return h('button',{type:'button',class:'pbtn',onclick:()=>openPlayer(p.id),'aria-label':'Voir la fiche de '+p.name},avatar(p),h('span',{},unwTag(p),h('strong',{},p.name),extra||null))}
 
 /* ---------- Mercato ---------- */
-/* Historique des enchères : toutes les offres de chaque tour joué (gagnées et perdues, montants révélés), filtrables par équipe */
-function bidHistory(me){const sel=h('select',{'aria-label':'Équipe'},h('option',{value:''},'Toutes les équipes'),teams().map(t=>h('option',{value:t.k,selected:S.histTeam===t.k},tname(t.k)+(t.k===me?' (toi)':''))));
-  const list=h('div',{});
-  const draw=()=>{S.histTeam=sel.value;list.replaceChildren();let shown=0;
-    for(const r of S.rounds){const rows=[];for(const[k,x]of Object.entries(r.res||{})){for(const o of x.won||[])rows.push({k,p:o.p,a:n(o.a),ok:true});for(const o of x.lost||[])rows.push({k,p:o.p,a:n(o.a),ok:false,why:o.why,by:o.by})}
-      const vis=rows.filter(o=>!S.histTeam||o.k===S.histTeam).sort((x,y)=>pname(x.p).localeCompare(pname(y.p))||y.a-x.a);if(!vis.length)continue;shown++;
-      list.append(h('h3',{},'Tour '+r.n+' · '+(r.open?'free agency':'agents libres')+(r.at?' · '+new Date(r.at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'')),
-        h('div',{class:'scroll'},h('table',{class:'hist'},h('thead',{},h('tr',{},['Joueur','Équipe','Offre','Résultat'].map(x=>h('th',{scope:'col'},x)))),
-          h('tbody',{},vis.map(o=>h('tr',{class:o.k===me?'me':null},h('td',{},pname(o.p)),userTap(h('td',{},tname(o.k)),o.k),h('td',{class:'num'},o.a+' M$'),
-            h('td',{class:o.ok?'good':'muted'},o.ok?'Gagné':'Perdu'+(o.why?' : '+o.why:'')+(o.by&&o.by!==o.k?' ('+tname(o.by)+')':''))))))))}
-    if(!shown)list.append(h('p',{class:'small muted'},'Aucune offre pour cette équipe.'))};
-  sel.addEventListener('change',draw);draw();
-  const d=h('details',{class:'card',open:!!S.histOpen},h('summary',{style:'cursor:pointer;font-weight:600'},'Voir l\'historique des enchères ('+S.rounds.length+' tour'+(S.rounds.length>1?'s':'')+')'),
-    h('p',{class:'small muted',style:'margin:6px 0 8px'},'Toutes les offres des tours déjà joués, montants révélés.'),h('label',{},'Équipe',sel),list);
-  d.addEventListener('toggle',()=>{S.histOpen=d.open});return d}
+/* Récapitulatif des tours d'enchères : toutes les offres de chaque tour joué, montants révélés */
+const roundDate=r=>r.at?new Date(r.at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+/* Offres d'un tour regroupées par joueur ; le gagnant en premier, puis les autres de la plus haute à la plus basse */
+function roundOffers(r){const by=new Map();for(const[k,x]of Object.entries(r?.res||{}))for(const[ok,l]of[[true,x.won],[false,x.lost]])for(const o of l||[]){if(!by.has(o.p))by.set(o.p,[]);by.get(o.p).push({k,ok,a:n(o.a),t:n(o.t),why:o.why||'',by:o.by})}
+  return[...by].map(([p,l])=>({p,l:l.sort((a,b)=>b.ok-a.ok||b.a-a.a||a.t-b.t)})).sort((a,b)=>b.l[0].a-a.l[0].a||pname(a.p).localeCompare(pname(b.p)))}
+/* À égalité, la première offre gagne : on montre l'heure de chacune (avec les secondes si elles tombent dans la même minute). Les tours joués avant le 31 déc. 2026 n'ont pas gardé l'heure. */
+function offerWhy(o,l){const tie=x=>!x.ok&&x.why.startsWith('égalité'),group=l.filter(x=>tie(x)||x.ok),isTie=l.some(tie)&&(o.ok||tie(o));
+  const min=x=>Math.floor(x.t/6e4),sec=group.some(x=>x!==o&&min(x)===min(o));
+  const at=o.t?new Date(o.t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' à '+new Date(o.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',...(sec?{second:'2-digit'}:{})}):'';
+  if(isTie)return'Égalité : '+(at?'offre faite le '+at+(o.ok?', la première':''):o.ok?'première offre arrivée':'offre arrivée après');
+  if(o.ok)return l.length>1?'Remporte l\x27enchère':'Seule offre';
+  return o.why==='offre plus haute'?'Battu par une offre plus haute':o.why?o.why[0].toUpperCase()+o.why.slice(1):'Offre perdue'}
+const roundSum=(r,k)=>{let w=0,l=0,m=0;for(const[t,x]of Object.entries(r?.res||{}))if(!k||t===k){w+=(x.won||[]).length;l+=(x.lost||[]).length;m+=(x.won||[]).reduce((s,o)=>s+n(o.a),0)}return{w,l,m}};
+const roundKpis=(r,k)=>{const{w,l,m}=roundSum(r,k);return h('div',{class:'rr-k'},h('div',{class:'g'},h('b',{class:'num'},String(w)),h('small',{},w>1?'obtenus':'obtenu')),h('div',{class:'r'},h('b',{class:'num'},String(l)),h('small',{},l>1?'manqués':'manqué')),h('div',{},h('b',{class:'num'},m+' M$'),h('small',{},m>1?'dépensés':'dépensé')))};
+/* Carte sur la page Free agency : le dernier tour en un coup d'œil, et l'accès à tous les récapitulatifs */
+function recapCard(me){const r=S.rounds[0];if(!r)return null;const mine=roundSum(r,me),has=mine.w+mine.l>0;
+  return h('section',{class:'card rr-card'},h('div',{class:'row'},h('strong',{},'Récapitulatif du tour '+r.n),h('span',{class:'small muted'},roundDate(r))),has?roundKpis(r,me):h('p',{class:'small muted',style:'margin:0'},'Tu n\x27avais pas d\x27offre à ce tour.'),
+    h('button',{type:'button',class:'pk-btn',onclick:()=>openRecap(r.n)},h('span',{},'Voir le récapitulatif')))}
+function openRecap(num){const me=myTeam();let cur=num??S.rounds[0]?.n,team='';
+  leagueSheet('Récapitulatif des enchères',()=>{const tabs=h('div',{class:'rr-tabs',role:'group','aria-label':'Tour'}),sub=h('div',{class:'rr-tabs sub',role:'group','aria-label':'Équipe'}),out=h('div',{});
+    const tab=(l,on,f)=>h('button',{type:'button',class:'rr-tab'+(on?' on':''),'aria-pressed':String(on),onclick:f},l);
+    const card=({p,l})=>{const P=pl(p);return h('article',{class:'rr-p'},h('div',{class:'rr-h'},P?avatar(P):h('span',{class:'av'}),h('span',{},h('strong',{},pname(p)),h('small',{},P?[P.nba,posLabel(P)].filter(Boolean).join(' · '):'')),h('small',{},l.length+(l.length>1?' offres':' offre'))),
+      l.map(o=>h('div',{class:'rr-o'+(o.ok?' ok':'')},h('span',{class:'rr-i','aria-label':o.ok?'Obtenu':'Manqué'},o.ok?'✓':'✕'),h('span',{},h('strong',{},tname(o.k)+(o.k===me?' (toi)':'')),h('small',{},offerWhy(o,l))),h('span',{class:'num'},o.a+' M$'))))};
+    const draw=()=>{const r=S.rounds.find(x=>x.n===cur)||S.rounds[0],all=roundOffers(r),has=k=>x=>x.l.some(o=>o.k===k),T=teams().map(t=>t.k);
+      tabs.replaceChildren(...S.rounds.map(x=>tab('Tour '+x.n,x===r,()=>{cur=x.n;draw()})));
+      sub.replaceChildren(tab('Toute la ligue',!team,()=>{team='';draw()}),...[...T.filter(k=>k===me),...T.filter(k=>k!==me)].map(k=>tab(k===me?'Mes offres':tname(k),team===k,()=>{team=k;draw()})));
+      const sec=(t,l)=>l.length?[t?h('h3',{class:'rr-sec'},t):null,h('div',{class:'rr-list'},l.map(card))]:[];const mine=all.filter(has(me)),rest=all.filter(x=>!has(me)(x)),one=all.filter(has(team));
+      out.replaceChildren(...[h('p',{class:'small muted',style:'margin:0 0 10px'},(r.open?'Free agency':r.season?'Agents libres':'Tour d\x27enchères')+' · '+roundDate(r)),roundKpis(r,team),
+        ...(team?sec('',one):[...sec('Tes enchères',mine),...sec(mine.length?'Le reste de la ligue':'Toutes les enchères',rest)]),(team?one:all).length?null:h('p',{class:'muted',style:'margin:14px 0 0'},'Aucune offre à ce tour.')].filter(Boolean))};
+    draw();return h('div',{},tabs,sub,out)}).classList.add('rr')}
 /* Qui a validé ses offres pour le prochain tour (visible par tous, sans les montants) */
 function bidsBoard(me,open){const T=teams();const st=k=>open&&faDone(k)?['Free agency terminée','muted']:bidsOk(k)?['✓ Offres validées','good']:['Pas encore validé','muted'];
   const nOk=T.filter(t=>bidsOk(t.k)).length;
@@ -2548,8 +2573,7 @@ function vFirstFA(){const me=myTeam(),ro=roster(me),pay=payroll(me),bd=myBidDoc(
     h('div',{class:'fa-cap'},h('div',{class:'fa-cap-row'},h('span',{class:'fa-cap-l'},'Salary cap'),h('span',{},h('b',{class:'num'},String(pay+off)),' / '+BUDGET+' M$')),
       h('div',{class:'fa-meter',role:'img','aria-label':pay+' M$ de salaires et '+off+' M$ d\x27offres sur '+BUDGET+' M$'},h('i',{style:'width:'+Math.min(100,pay/BUDGET*100)+'%'}),off?h('i',{class:'off',style:'width:'+Math.max(0,Math.min(100-pay/BUDGET*100,off/BUDGET*100))+'%'}):null))),
     fin?null:h('div',{class:'fa-steps',role:'list','aria-label':'Comment faire ton équipe'},[['Choisis tes joueurs','Fais une offre secrète, au moins à leur cote.'],['Valide tes offres','Sans validation, elles ne comptent pas.'],['Découvre qui tu as obtenu',pre?'Le premier tour se joue au lancement de la ligue.':'Le tour se joue quand tout le monde a validé. On recommence jusqu\x27à ce que ton équipe soit complète.']].map(([t,d],i)=>h('div',{class:'fa-step'+(step===i+1?' on':step>i+1?' ok':''),role:'listitem','aria-current':step===i+1?'step':null},h('b',{},step>i+1?'✓':String(i+1)),h('span',{},h('strong',{},t),h('small',{},d))))),
-    bidsWho(me),vContrats(),
-    S.rounds.length?h('details',{class:'card'},h('summary',{style:'cursor:pointer;font-weight:600'},'Qui a recruté qui ?'),h('div',{style:'margin-top:10px'},txFeed())):null);
+    recapCard(me),bidsWho(me),vContrats());
   return box}
 function vMercato(){if(firstFA())return vFirstFA();const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.offers||[],off=offers.reduce((s,o)=>s+n(o.a),0);
   const sb=seasonBids(),open=!!S.cfg.mercatoOpen||sb,preReg=!!S.cfg.open&&!sb;const A=S.faAct;
@@ -2566,7 +2590,7 @@ function vMercato(){if(firstFA())return vFirstFA();const me=myTeam(),pay=payroll
       act('trade','Trade deadline',nT?nT+(nT>1?' propositions reçues':' proposition reçue'):'Échanger des joueurs',nT),
       act('indesirables','Open to work',nU?nU+(nU>1?' joueurs signalés':' joueur signalé'):'Signaler un joueur indésirable')));
   if(A)box.append(h('button',{type:'button',class:'link fx-back',onclick:()=>pick(A)},'← Transactions de la ligue'),A==='trade'?vTrades():A==='indesirables'?vUnwanted():vContrats());
-  else{if(preReg)box.append(h('p',{class:'fx-intro'},'La ligue n\x27est pas encore lancée : prépare tes pré-offres dans « Couper / offrir un contrat ».'));box.append(h('h2',{},'Transactions'),txFeed())}
+  else{if(preReg)box.append(h('p',{class:'fx-intro'},'La ligue n\x27est pas encore lancée : prépare tes pré-offres dans « Couper / offrir un contrat ».'));if(S.rounds.length)box.append(recapCard(me));box.append(h('h2',{},'Transactions'),txFeed())}
   return box}
 /* Récap : un bloc par jour, une rangée par équipe (maillot, puis joueurs en vignettes : arrivées et départs), les trades en face à face */
 function txDays(){const days={};const day=at=>{const d=new Date(at),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return days[k]||(days[k]={at,teams:{},trades:[]})};
@@ -2678,8 +2702,7 @@ function vContrats(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.
     sb?null:val?h('div',{class:'row',style:'margin-top:10px;padding-top:10px;border-top:1px solid var(--line)'},h('strong',{class:'good small'},'✓ '+(open?'Offres validées':'Demandes validées')+', en attente du tour'),h('button',{type:'button',class:'link',onclick:()=>{const{id:_,...rest}=bd;setBidsOk(me,false);save(db.doc('bids/'+myKey()),{...rest,validated:false},'Tu peux modifier tes offres')}},'Modifier'))
       :h('button',{type:'button',class:'pri',style:'width:100%;margin-top:10px',onclick:submit},okLabel),
     sb||val?null:h('p',{class:'small muted',style:'margin:8px 0 0'},'Change les montants ici, puis valide : tout est enregistré d\x27un coup. Tes offres ne comptent pour le tour que si tu les valides.')));
-  if(S.rounds.length)box.append(bidHistory(me));
-  const lastR=S.rounds.find(r=>r.res?.[me]);if(lastR)box.append(h('div',{class:'row'},h('h2',{},'Résultat du dernier tour'),S.rounds[0]?h('button',{type:'button',class:'link',onclick:()=>showReveal(S.rounds[0])},'Revoir l\'animation'):null),roundRecap(lastR,me));
+  if(!first&&S.rounds.length)box.append(recapCard(me));
   const q=h('input',{type:'search',placeholder:'Chercher un joueur ou une équipe (ex. LAL)…','aria-label':'Chercher un joueur'}),list=h('div',{}),cnt=h('p',{class:'fa-count small muted'});
   const fold=x=>(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
   /* Tri et filtres : stat de tri, poste, blessés */
@@ -3513,14 +3536,14 @@ async function serverResolve(){if(S.resolving)return;S.resolving=true;toast('Att
     toast(x.ok?'Tour '+x.round+' : '+x.won+' joueur(s) attribué(s), '+x.lost+' offre(s) perdue(s).':'Rien à attribuer'+(x.reason?' ('+x.reason+')':'')+'.')}
   catch(e){toast('Attribution impossible : '+(e?.message||'réessaie'))}finally{S.resolving=false}}
 async function resolve(only){if(typeof only!=='function')only=null;const blind=!!S.cfg.mercatoOpen||seasonBids();const all=[];const vb=S.bids.filter(b=>b.validated);for(const b of vb)for(const o of b.offers||[])if(!only||only(o))all.push({team:b.team,...o});if(!all.length)return;all.sort((x,y)=>n(y.a)-n(x.a)||n(x.t)-n(y.t));
-  const cnt={};for(const t of teams())cnt[t.k]=roster(t.k).length;const spent={};for(const t of teams())spent[t.k]=payroll(t.k);const won=[],rec={};const R=k=>rec[k]||(rec[k]={won:[],lost:[]});
-  for(const o of all){const p=pl(o.p);if(!p){R(o.team).lost.push({p:o.p,a:n(o.a),why:'retiré'});continue}
-    if(p.owner){R(o.team).lost.push({p:o.p,a:n(o.a),by:p.owner,why:'déjà pris'});continue}
+  const cnt={};for(const t of teams())cnt[t.k]=roster(t.k).length;const spent={};for(const t of teams())spent[t.k]=payroll(t.k);const won=[],rec={};const R=k=>rec[k]||(rec[k]={won:[],lost:[]}),tt=o=>n(o.t)?{t:n(o.t)}:{};
+  for(const o of all){const p=pl(o.p);if(!p){R(o.team).lost.push({...tt(o),p:o.p,a:n(o.a),why:'retiré'});continue}
+    if(p.owner){R(o.team).lost.push({...tt(o),p:o.p,a:n(o.a),by:p.owner,why:'déjà pris'});continue}
     /* La cote retenue est celle du moment de l'offre (o.c) : une hausse de cote ensuite n'invalide pas l'offre */
-    if(blind&&o.c!=null&&n(o.a)<n(o.c)){R(o.team).lost.push({p:o.p,a:n(o.a),why:'offre sous la cote ('+o.c+' M$)'});continue}
-    const w0=won.find(w=>w.p===o.p);if(w0){R(o.team).lost.push({p:o.p,a:n(o.a),by:w0.team,why:n(w0.a)===n(o.a)?'égalité, offre arrivée après':'offre plus haute'});continue}
-    const a=blind?n(o.a):n(o.c??p.cote);if(spent[o.team]+a>BUDGET){R(o.team).lost.push({p:o.p,a,why:'budget dépassé'});continue}
-    if(n(cnt[o.team])>=MAX_ROSTER){R(o.team).lost.push({p:o.p,a,why:'effectif plein ('+MAX_ROSTER+' joueurs)'});continue}cnt[o.team]=n(cnt[o.team])+1;spent[o.team]+=a;won.push({...o,a});R(o.team).won.push({p:o.p,a})}
+    if(blind&&o.c!=null&&n(o.a)<n(o.c)){R(o.team).lost.push({...tt(o),p:o.p,a:n(o.a),why:'offre sous la cote ('+o.c+' M$)'});continue}
+    const w0=won.find(w=>w.p===o.p);if(w0){R(o.team).lost.push({...tt(o),p:o.p,a:n(o.a),by:w0.team,why:n(w0.a)===n(o.a)?'égalité, offre arrivée après':'offre plus haute'});continue}
+    const a=blind?n(o.a):n(o.c??p.cote);if(spent[o.team]+a>BUDGET){R(o.team).lost.push({...tt(o),p:o.p,a,why:'budget dépassé'});continue}
+    if(n(cnt[o.team])>=MAX_ROSTER){R(o.team).lost.push({...tt(o),p:o.p,a,why:'effectif plein ('+MAX_ROSTER+' joueurs)'});continue}cnt[o.team]=n(cnt[o.team])+1;spent[o.team]+=a;won.push({...o,a});R(o.team).won.push({...tt(o),p:o.p,a})}
   const num=(S.rounds[0]?.n||0)+1;
   try{for(const w of won){const p=pl(w.p);await db.doc('players/'+p.id).set(pdoc(p,{owner:w.team,salary:w.a}))}/* Offres traitées retirées ; une équipe qui a encore des offres pas arrivées à échéance les garde pour l'attribution suivante */
     for(const b of vb){const rest=only?(b.offers||[]).filter(o=>!only(o)):[];if(rest.length){const{id:_,...d}=b;await db.doc('bids/'+b.id).set({...d,offers:rest})}else await db.doc('bids/'+b.id).delete()}
@@ -3553,14 +3576,11 @@ function showReveal(r){const me=myTeam();const x=r.res?.[me]||{won:[],lost:[]};l
   const bEl=h('b',{},'0'),nEl=h('b',{},'0');
   body.append(A(h('div',{class:'rv-sec'},'Ton équipe maintenant'),.2));
   const kd=d;body.append(A(h('div',{class:'rv-kpis'},h('div',{class:'rv-kpi'},bEl,h('span',{},'M$ de budget restant')),h('div',{class:'rv-kpi'},nEl,h('span',{},need?'joueur'+(need>1?'s':'')+' encore à recruter':'effectif complet ('+cnt+' joueurs)'))),.4));
-  body.append(A(h('button',{type:'button',class:'pri',style:'width:100%;margin-top:16px',onclick:()=>dlg.close()},'C\'est noté'),0));
+  body.append(A(h('div',{},h('button',{type:'button',class:'pri',style:'width:100%;margin-top:16px',onclick:()=>{dlg.close();openRecap(r.n)}},'Voir le récapitulatif'),h('button',{type:'button',class:'link',style:'width:100%;margin-top:8px',onclick:()=>dlg.close()},'C\'est noté')),0));
   const dlg=h('dialog',{class:'reveal','aria-label':'Résultat du tour '+r.n},h('div',{class:'rv-top',tabindex:'-1',autofocus:true,style:'outline:none'},h('small',{},(r.open?'Free agency':'Agents libres')+' · tour '+r.n),h('b',{},'Tour terminé !')),body);
   dlg.addEventListener('close',()=>dlg.remove());let userScrolled=false;dlg.addEventListener('wheel',()=>{userScrolled=true},{passive:true});dlg.addEventListener('touchmove',()=>{userScrolled=true},{passive:true});
   dlg.addEventListener('animationstart',e=>{if(!userScrolled&&e.target.classList?.contains('rv-a')&&e.target.offsetTop>dlg.clientHeight-60)e.target.scrollIntoView({block:'nearest',behavior:'smooth'})});document.body.append(dlg);dlg.showModal();dlg.scrollTop=0;
-  countUp(bEl,left+spent,left,kd+.3);countUp(nEl,need?need+x.won.length:cnt-x.won.length,need||cnt,kd+.3)}function roundRecap(r,k){const x=r?.res?.[k];if(!x)return null;
-  return h('div',{class:'card'},h('div',{class:'row'},h('strong',{},(r.open?'Tour d\'enchères ':'Agents libres, tour ')+r.n),h('span',{class:'small muted'},new Date(r.at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))),
-    h('h3',{class:'good'},'Obtenus ('+x.won.length+')'),x.won.length?x.won.map(o=>h('div',{class:'line'},h('span',{},pname(o.p)),h('span',{class:'num'},o.a+' M$'))):h('p',{class:'small muted'},'Aucun.'),
-    h('h3',{class:'bad'},'Manqués ('+x.lost.length+')'),x.lost.length?x.lost.map(o=>h('div',{class:'line'},h('span',{},pname(o.p),h('div',{class:'small muted'},(o.by?'Pris par '+tname(o.by)+' · ':'')+o.why)),h('span',{class:'num'},'ton offre '+o.a+' M$'))):h('p',{class:'small muted'},'Aucun.'))}
+  countUp(bEl,left+spent,left,kd+.3);countUp(nEl,need?need+x.won.length:cnt-x.won.length,need||cnt,kd+.3)}
 /* Inscription en base des échanges conclus (deux acceptations) : faite par le commissaire automatique, sans validation manuelle.
    Un échange accepté devenu impossible (joueur coupé entre-temps) est retiré. */
 async function applyTrade(x){for(const id of x.give)await db.doc('players/'+id).set(pdoc(pl(id),{owner:x.to,salary:n(pl(id).salary)}));for(const id of x.get)await db.doc('players/'+id).set(pdoc(pl(id),{owner:x.from,salary:n(pl(id).salary)}))}

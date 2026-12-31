@@ -29,6 +29,13 @@ const FA = 'mercato:contrats', TR = 'mercato:trade', TABS = ['detail', 'compo', 
 const OPTIONS = '[...document.querySelectorAll(".fx-act strong,.fx-sub button,.tr-page h2,.fx-tip strong")].map(x=>x.textContent)';
 const two = () => [offer('G17', 20), offer('F17', 30)];
 
+/** Deux tours joués : au tour 2, B et A à égalité sur F17 (B quatre minutes plus tôt) ; le tour 1 date d'avant l'enregistrement de l'heure. */
+const H5 = Date.UTC(2026, 0, 5, 13, 5), TIE = 'égalité, offre arrivée après';
+const ROUNDS = {
+  'mercato/r1': { n: 1, at: H5 - 864e5, open: true, res: { D: { won: [{ p: 'C17', a: 9 }], lost: [] }, A: { won: [], lost: [{ p: 'C17', a: 9, by: 'D', why: TIE }] } } },
+  'mercato/r2': { n: 2, at: H5 + 36e5, open: true, res: { A: { won: [{ p: 'G17', a: 20, t: H5 }], lost: [{ p: 'F17', a: 30, by: 'B', why: TIE, t: H5 + 24e4 }] }, B: { won: [{ p: 'F17', a: 30, t: H5 }], lost: [] }, C: { won: [{ p: 'G16', a: 40, t: H5 }], lost: [{ p: 'F17', a: 12, by: 'B', why: 'offre plus haute', t: H5 }] } } },
+};
+
 /* ---------- Les tests, un par spec ---------- */
 /** @type {Record<string, (p: any) => Promise<void>>} */
 const T = {
@@ -158,6 +165,26 @@ const T = {
     await p.open(league({ claims: { B: ok, C: ok, D: ok }, ...rival('B', 25), ...rival('C', 18), ...rival('D', 12), ...bids([offer('G17', 20)]) }), FA);
     await p.amount(0, 26); await p.click('Valider mes offres'); await p.untilDb((d) => d['mercato/r1'], 'l\'attribution'); const d = await p.db();
     p.eq('le joueur est à moi, au montant modifié', [d['players/G17'].owner, d['players/G17'].salary], ['A', 26]); p.eq('offres vidées', Object.keys(d).filter((k) => k.startsWith('bids/')), []);
+  },
+
+  async 'ATT-06'(p) {
+    const rows = 'return[...document.querySelectorAll("dialog.rr .rr-p")].map(c=>[c.querySelector(".rr-h strong").textContent,...[...c.querySelectorAll(".rr-o")].map(o=>(o.classList.contains("ok")?"vert ":"rouge ")+o.querySelector("strong").textContent+" "+o.querySelector(".num").textContent)])';
+    await p.open(league({ ...ROUNDS }), 'mercato'); await p.click('Voir le récapitulatif'); const l = await p.js(rows), [A, B, C] = ['A', 'B', 'C'].map((k) => club(k).n);
+    p.eq('cartes', l.map((x) => x.slice(1)), [['vert ' + B + ' 30 M$', 'rouge ' + A + ' (toi) 30 M$', 'rouge ' + C + ' 12 M$'], ['vert ' + A + ' (toi) 20 M$'], ['vert ' + C + ' 40 M$']]);
+    p.eq('raisons', await p.js('return[...document.querySelectorAll("dialog.rr .rr-o small")].slice(2).map(x=>x.textContent)'), ['Battu par une offre plus haute', 'Seule offre', 'Seule offre']);
+    p.ok('vert et rouge différents', await p.js('const c=x=>getComputedStyle(document.querySelector(x)).backgroundColor;return c(".rr-o.ok .rr-i")!==c(".rr-o:not(.ok) .rr-i")')); p.eq('dépassement', await p.over(), 0);
+  },
+  async 'ATT-07'(p) {
+    const why = () => p.js('return[...document.querySelectorAll("dialog.rr .rr-p")][0].innerText.match(/Égalité[^\\n]*/g)');
+    await p.open(league({ ...ROUNDS }), 'mercato'); await p.click('Voir le récapitulatif'); const l = await why();
+    p.eq('deux heures affichées', l.map((x) => /^Égalité : offre faite le 5 janv\. à \d\d:0[59](, la première)?$/.test(x)), [true, true]); p.eq('la première', l.map((x) => x.includes('la première')), [true, false]);
+    await p.click('Tour 1', 'dialog.rr'); p.eq('ancien tour, heure inconnue', await why(), ['Égalité : première offre arrivée', 'Égalité : offre arrivée après']);
+  },
+  async 'ATT-08'(p) {
+    const n = () => p.js('return document.querySelectorAll("dialog.rr .rr-p").length');
+    await p.open(league({ season: true, ...ROUNDS }), 'mercato'); await p.click('Voir le récapitulatif'); p.eq('dernier tour', await n(), 3);
+    await p.click('Mes offres', 'dialog.rr'); p.eq('mes offres', await n(), 2); await p.click('Tour 1', 'dialog.rr'); p.eq('tour 1, mes offres', await n(), 1);
+    await p.click('✕', 'dialog.rr'); await p.go(FA); p.ok('aussi dans « Couper / offrir un contrat »', await p.has('Voir le récapitulatif'));
   },
 
   async 'EFF-01'(p) {

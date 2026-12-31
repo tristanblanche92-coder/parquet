@@ -325,6 +325,34 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je m'attends à** : aucun joueur n'est attribué
 - **Test** : serveur · `inscriptions ouvertes : pré-offres seulement`
 
+### ATT-06 · Récapitulatif d'un tour
+- **Je suis** un manager, entre deux tours
+- **Je vais sur** Free agency → Voir le récapitulatif
+- **Je fais** : j'ouvre le récapitulatif
+- **Je m'attends à** : une carte par joueur avec toutes les offres : en vert celle qui l'emporte, en rouge les autres avec la raison ; mes enchères en premier
+- **Test** : écran
+
+### ATT-07 · Heure des offres à égalité
+- **Je suis** un manager
+- **Je vais sur** le récapitulatif d'un tour
+- **Je fais** : je regarde un joueur où deux équipes ont offert le même montant
+- **Je m'attends à** : je vois l'heure de chaque offre, et laquelle est arrivée la première
+- **Test** : écran
+
+### ATT-08 · Tous les tours restent consultables
+- **Je suis** un manager
+- **Je vais sur** le récapitulatif
+- **Je fais** : je change de tour ou d'équipe
+- **Je m'attends à** : je vois les offres de ce tour, filtrées sur cette équipe si je veux
+- **Test** : écran
+
+### ATT-09 · L'heure des offres est gardée
+- **Je suis** le serveur
+- **Je vais sur** l'attribution
+- **Je fais** : un tour se joue
+- **Je m'attends à** : l'heure de chaque offre est enregistrée avec le résultat
+- **Test** : serveur · `heure des offres gardée dans le tour`
+
 ## 8. Effectif
 
 ### EFF-01 · Couper un joueur
