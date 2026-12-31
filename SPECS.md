@@ -172,6 +172,13 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je m'attends à** : je vois chaque équipe et si elle a validé, juste sous les étapes, sans rien déplier
 - **Test** : écran
 
+### OUV-07 · Rappel du 5 de départ
+- **Je suis** un manager qui construit son équipe
+- **Je vais sur** Free agency, puis Tactique
+- **Je fais** : j'ouvre la page
+- **Je m'attends à** : un rappel bien visible « 2 arrières, 2 ailiers et 1 pivot », avec ce que j'ai déjà et ce qu'il me manque ; pendant la saison, il ne revient dans Free agency que s'il me manque un poste
+- **Test** : écran
+
 ## 5. Offres (free agency)
 
 ### OFF-01 · Faire une offre

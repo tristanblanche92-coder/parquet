@@ -502,6 +502,9 @@ button.sg-chip{appearance:none;min-height:26px;border:1px solid var(--accline);b
 .pk-g{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.pk-g .no{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
 .pk-v{text-align:center;font:700 19px 'Space Grotesk',sans-serif;color:var(--acc)}.pk-v small{font:500 11px Inter,sans-serif}
 @media(prefers-reduced-motion:no-preference){.pk-row{animation:pkIn .26s cubic-bezier(.2,.9,.3,1) backwards;animation-delay:calc(var(--i,0)*22ms)}@keyframes pkIn{from{opacity:0;transform:translateY(8px)}}}
+/* Rappel du 5 de départ : 2 arrières, 2 ailiers, 1 pivot, avec ce que l'équipe a déjà */
+.five{margin:0 0 14px;padding:14px 16px;border-radius:16px;border:2px solid var(--acc);background:var(--acc2);color:var(--ink)}.five>strong{display:block;font-size:16px;line-height:1.3}.five>p{margin:4px 0 0;font-size:14px;line-height:1.45}
+.five-r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.five-p{padding:8px 4px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:center;min-width:0}.five-p b{display:block;font:700 19px/1.2 'Space Grotesk',sans-serif;white-space:nowrap}.five-p small{font-size:12.5px;color:var(--mut)}.five-p.ok{border-color:var(--good)}.five-p.ok b{color:var(--good)}
 /* Récapitulatif d'un tour d'enchères : une carte par joueur, vert pour celui qui l'a eu, rouge pour les autres */
 .rr-card{display:grid;gap:12px}.rr-card .pk-btn{justify-content:center;min-height:46px}.rr-card .pk-btn::after{transform:rotate(-45deg);margin:0 0 0 2px}
 .rr-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rr-k>div{padding:10px 6px;border-radius:12px;border:1px solid var(--line);text-align:center;min-width:0}.rr-k b{display:block;font:700 19px/1.2 'Space Grotesk',sans-serif;white-space:nowrap}.rr-k small{font-size:12px;color:var(--mut)}
@@ -2564,10 +2567,17 @@ const fxTip=(k,title,...txt)=>h('div',{class:'fx-tip',role:'note'},h('span',{cla
 const firstFA=()=>!!S.cfg&&!seasonBids()&&(!!S.cfg.mercatoOpen||!!S.cfg.open);
 /* Garde-fou : plus assez d'argent pour atteindre l'effectif minimum. Sans pouvoir couper, l'équipe (et donc la ligue) serait bloquée. */
 const faStuck=k=>{const r=roster(k).length;return r>0&&r<MIN_ROSTER&&BUDGET-payroll(k)<(MIN_ROSTER-r)*(C.cote?.min??1)};
+/* Combien de cases du 5 de départ l'effectif peut remplir, par poste ; un joueur à double poste ne compte que pour une case */
+function fiveHave(ids){const at=SLOTS.map(()=>null);const put=(id,seen)=>SLOTS.some((s,i)=>{if(seen.has(i)||!canPlay(id,s))return false;seen.add(i);if(at[i]==null||put(at[i],seen)){at[i]=id;return true}return false});
+  for(const id of ids)put(id,new Set());return SLOTS.reduce((o,s,i)=>{o[s]=(o[s]||0)+(at[i]!=null?1:0);return o},{})}
+function fiveCard(me){const have=fiveHave(roster(me).map(p=>p.id)),need={};for(const s of SLOTS)need[s]=(need[s]||0)+1;const miss=Object.keys(need).filter(s=>have[s]<need[s]),pl2=(s,k)=>SLOT_LBL[s].toLowerCase()+(k>1?'s':'');
+  return h('section',{class:'five',role:'note'},h('strong',{},'Ton 5 de départ : 2 arrières, 2 ailiers et 1 pivot'),
+    h('p',{},miss.length?'Il te manque encore '+miss.map(s=>(need[s]-have[s])+' '+pl2(s,need[s]-have[s])).join(', ').replace(/, ([^,]*)$/,' et $1')+'.':'C\x27est bon : tu as les joueurs qu\x27il faut à chaque poste.'),
+    h('div',{class:'five-r'},Object.keys(need).map(s=>h('div',{class:'five-p'+(have[s]>=need[s]?' ok':'')},h('b',{class:'num'},have[s]+' / '+need[s]),h('small',{},SLOT_LBL[s]+(need[s]>1?'s':''))))))}
 function vFirstFA(){const me=myTeam(),ro=roster(me),pay=payroll(me),bd=myBidDoc(),offers=bd?.offers||[],off=offers.reduce((s,o)=>s+n(o.a),0),fin=faDone(me),miss=Math.max(0,MIN_ROSTER-ro.length),pre=!!S.cfg.open;
   const step=fin?4:!offers.length?1:!bd?.validated?2:3;
   const slots=Array.from({length:Math.max(MIN_ROSTER,ro.length)},(_,i)=>{const p=ro[i];return p?h('button',{type:'button',class:'ff-slot in','aria-label':p.name+', voir sa fiche',onclick:()=>openPlayer(p.id)},silhouette(p,40)):h('span',{class:'ff-slot','aria-hidden':'true'},String(i+1))});
-  const box=h('div',{class:'fx-page ff-page'},h('section',{class:'fa-hero fx-hero'},h('span',{class:'ph-eye'},h('i'),'Première free agency'),h('h1',{},fin&&!miss?'Ton équipe est prête':'Construis ton équipe'),
+  const box=h('div',{class:'fx-page ff-page'},fiveCard(me),h('section',{class:'fa-hero fx-hero'},h('span',{class:'ph-eye'},h('i'),'Première free agency'),h('h1',{},fin&&!miss?'Ton équipe est prête':'Construis ton équipe'),
     h('p',{class:'small',style:'margin:4px 0 0'},fin&&!miss?'On attend que les autres managers finissent la leur.':'Recrute '+MIN_ROSTER+' à '+MAX_ROSTER+' joueurs avec '+BUDGET+' M$.'+(ro.length&&miss?' Encore '+miss+' au minimum.':'')),
     h('div',{class:'ff-slots'},slots),
     h('div',{class:'fa-cap'},h('div',{class:'fa-cap-row'},h('span',{class:'fa-cap-l'},'Salary cap'),h('span',{},h('b',{class:'num'},String(pay+off)),' / '+BUDGET+' M$')),
@@ -2702,6 +2712,8 @@ function vContrats(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.
     sb?null:val?h('div',{class:'row',style:'margin-top:10px;padding-top:10px;border-top:1px solid var(--line)'},h('strong',{class:'good small'},'✓ '+(open?'Offres validées':'Demandes validées')+', en attente du tour'),h('button',{type:'button',class:'link',onclick:()=>{const{id:_,...rest}=bd;setBidsOk(me,false);save(db.doc('bids/'+myKey()),{...rest,validated:false},'Tu peux modifier tes offres')}},'Modifier'))
       :h('button',{type:'button',class:'pri',style:'width:100%;margin-top:10px',onclick:submit},okLabel),
     sb||val?null:h('p',{class:'small muted',style:'margin:8px 0 0'},'Change les montants ici, puis valide : tout est enregistré d\x27un coup. Tes offres ne comptent pour le tour que si tu les valides.')));
+  /* En saison, le rappel ne revient que s'il manque un poste (après une coupe, un trade) */
+  if(!first&&Object.values(fiveHave(roster(me).map(p=>p.id))).reduce((a,b)=>a+b,0)<SLOTS.length)box.append(fiveCard(me));
   if(!first&&S.rounds.length)box.append(recapCard(me));
   const q=h('input',{type:'search',placeholder:'Chercher un joueur ou une équipe (ex. LAL)…','aria-label':'Chercher un joueur'}),list=h('div',{}),cnt=h('p',{class:'fa-count small muted'});
   const fold=x=>(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -2833,7 +2845,6 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
     if(g.length===1){el.replaceChildren(h('span',{class:'sg-chip',title:'Son seul match de la journée, pris en compte automatiquement'},gShort(g[0])));return}
     el.classList.add('multi');ch[i].hidden=true;const g1=g.find(x=>x.d===ch[i].value)||g[0];
     el.replaceChildren(ch[i],h('button',{type:'button',class:'sg-chip',disabled:lk,'aria-label':'Match pris en compte : '+gameLabel(g1)+'. Changer',onclick:()=>pickSheet('Quel match compte ?',ch[i])},gShort(g1)+' ▾'))}
-  const need=SLOTS.filter(s=>!ro.some(p=>canPlay(p.id,s)));
   /* Demi-terrain : 2 arrières devant, 2 ailiers sur les côtés, le pivot dans la raquette */
   const POS=[[25,18],[75,18],[15,52],[85,52],[50,80]];
   const slotCards=st.map((s,i)=>{const card=h('div',{class:'slot',style:'left:'+POS[i][0]+'%;top:'+POS[i][1]+'%'});return card});
@@ -2856,8 +2867,8 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
   ch.forEach((x,i)=>x.addEventListener('change',()=>{if(st[i].value)S.cu.ch[st[i].value]=x.value;drawMatchLine(i)}));
   /* Un seul bouton « Enregistrer la tactique » : enregistre tout (titulaires, matchs, banc, remplacements, bonus). On peut revalider autant qu'on veut jusqu'au premier match de la journée. */
   const valBox=h('div',{class:'th-savebar'});
-  const cpL=h('div',{class:'cp-col'}),cpR=h('div',{class:'cp-col'});box.append(valBox,h('div',{class:'cp-grid'},cpL,cpR));cpL.append(h('h2',{},'Titulaires'),h('p',{class:'small muted'},'2 arrières devant, 2 ailiers sur les côtés, 1 pivot dans la raquette. Un joueur à double poste peut aller dans les deux cases.'),
-    ...(need.length?[h('div',{class:'card warn small'},'Il te manque un '+[...new Set(need)].map(s=>SLOT_LBL[s].toLowerCase()).join(' et un ')+' dans ton effectif.')]:[]),court);
+  const cpL=h('div',{class:'cp-col'}),cpR=h('div',{class:'cp-col'});box.append(valBox,h('div',{class:'cp-grid'},cpL,cpR));cpL.append(h('h2',{},'Titulaires'),fiveCard(me),h('p',{class:'small muted'},'Un joueur à double poste peut aller dans les deux cases.'),
+    court);
   st.forEach((s,i)=>{drawSlot(i);drawChoice(i);s.addEventListener('change',()=>{S.cu.st[i]=s.value;drawSlot(i);drawChoice(i)})});
   /* Banc sans ordre : un titulaire qui ne joue pas est remplacé par le remplaçant du même poste qui a le meilleur score */
   let bench=[];const benchBox=h('div',{class:'card bench'});

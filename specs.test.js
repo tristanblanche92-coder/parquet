@@ -110,6 +110,14 @@ const T = {
     await p.open(league({ claims: { B: ok }, ...bids(two(), true) }), 'mercato'); p.eq('avec mes offres validées', await seen(), [true, true, true, true, [true, true, false, false]]);
   },
 
+  async 'OUV-07'(p) {
+    const five = () => p.js('const e=document.querySelector(".five");return e&&[e.querySelector("strong").textContent,e.querySelector("p").textContent,...[...e.querySelectorAll(".five-p b")].map(b=>b.textContent)]'), T5 = 'Ton 5 de départ : 2 arrières, 2 ailiers et 1 pivot', OK5 = [T5, 'C\'est bon : tu as les joueurs qu\'il faut à chaque poste.', '2 / 2', '2 / 2', '1 / 1'];
+    await p.open(league({ rosters: { A: ['G1', 'G2', 'G3', 'F1'] } }), 'mercato'); p.eq('il manque des postes', await five(), [T5, 'Il te manque encore 1 ailier et 1 pivot.', '2 / 2', '1 / 2', '0 / 1']);
+    p.ok('visible en haut de page, sans défiler', await p.js('return document.querySelector(".five").getBoundingClientRect().bottom<=Math.min(innerHeight-160,document.querySelector(".fa-hero").getBoundingClientRect().top)')); p.eq('dépassement', await p.over(), 0);
+    await p.open(league({ season: true }), 'compo'); p.eq('Tactique', await five(), OK5); await p.go(FA); p.eq('en saison, équipe complète : pas de rappel', await five(), null);
+    await p.open(league({ season: true, rosters: { ...ROSTER, A: ROSTER.A.filter((x) => x[0] !== 'C') } }), FA); p.eq('en saison, sans pivot', (await five())[1], 'Il te manque encore 1 pivot.');
+  },
+
   async 'OFF-01'(p) {
     await p.open(league(), FA); await p.fill('input[aria-label="Offre pour Arrière Num20"]', 25); await p.offer('Arrière Num20'); await p.until('document.querySelectorAll(".fa-offers .fa-offer").length===1', 'mon offre');
     p.eq('offre enregistrée', (await p.bid()).offers.map((o) => [o.p, o.a, o.c]), [['G20', 25, 20]]); p.eq('argent restant', await p.left(), '140 M$');
