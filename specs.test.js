@@ -46,6 +46,13 @@ const T = {
     p.ok('marges gauche et droite égales', await p.js('const r=document.querySelector("dialog.settings").getBoundingClientRect();return Math.abs(r.left-(document.documentElement.clientWidth-r.right))<=2&&r.left>=0'));
     p.ok('marges haut et bas égales', await p.js('const r=document.querySelector("dialog.settings").getBoundingClientRect();return Math.abs(r.top-(innerHeight-r.bottom))<=2&&r.top>=0'));
   },
+  async 'NAV-04'(p) {
+    /* display:block : sur iPhone, un contenu flexible s'écrase à zéro dans une fenêtre à hauteur automatique (bug du 31 déc. 2026) */
+    const see = async (what) => { await p.until('document.querySelector("dialog.settings")?.open', what); await wait(450); p.eq(what, await p.js('const d=document.querySelector("dialog.settings"),b=d.querySelector(".set-body"),r=d.getBoundingClientRect(),c=b.getBoundingClientRect(),s=getComputedStyle(b);return[getComputedStyle(d).display,c.height>=Math.min(200,b.scrollHeight),r.top>=0&&r.bottom<=innerHeight&&c.bottom<=r.bottom+1,b.scrollHeight<=b.clientHeight+1||s.overflowY==="auto"]'), ['block', true, true, true]); await p.js('document.querySelector("dialog.settings").close()'); await p.until('!document.querySelector("dialog.settings")', 'la fermeture'); };
+    await p.open(league({ season: true, ...ROUNDS }), 'compo');
+    await p.js('document.getElementById("menu-btn").click()'); await see('Paramètres'); await p.js('openProfile()'); await see('Profil');
+    await p.js('document.querySelector(".slot-tap").click()'); await see('Choix d\'un joueur'); await p.js('openRecap()'); await see('Récapitulatif');
+  },
   async 'STY-01'(p) {
     await p.open(league({ season: true, ...bids(two(), true) }), FA);
     for (const s of ['classic', 'match', 'street', 'galaxy', 'cards']) for (const t of ['light', 'dark']) {
@@ -266,6 +273,17 @@ const T = {
   async 'TAC-08'(p) {
     const d = new Date(Date.now() - 7 * 864e5); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); const l = league({ season: true }); l['league/config'].start = d.toISOString().slice(0, 10); // journées 1 et 2 passées
     await p.open(l, 'compo'); p.ok('journée proposée : 3 ou plus', await p.js('return Number(document.querySelector(".th-j b").textContent)>=3'));
+  },
+
+  async 'TAC-13'(p) {
+    await p.open(league({ season: true }), 'compo'); const cd = () => p.js('const e=document.querySelector(".th-cd");return[e.querySelector(".th-cd-l").textContent,e.querySelector(".th-cd-w").textContent,e.querySelectorAll(".th-dg").length]');
+    p.eq('à venir', await cd(), ['La journée 1 commence dans', 'Mardi 6 janvier à 01:00', 4]); const sec = () => p.js('return document.querySelectorAll(".th-dg")[3].textContent'), a = await sec(); await wait(1300); p.ok('il avance', a !== await sec());
+    p.ok('au-dessus de l\'adversaire', await p.js('return document.querySelector(".th-cd").getBoundingClientRect().bottom<=document.querySelector(".th-opp").getBoundingClientRect().top')); p.eq('dépassement', await p.over(), 0);
+    const l = league({ season: true }); l['league/config'].start = '2026-01-05'; await p.open(l, 'compo'); const x = await cd(); p.eq('commencée', [x[0], /^La journée a commencé .+ à \d\d:\d\d/.test(x[1]), x[2]], ['Tactique verrouillée', true, 0]);
+  },
+  async 'TAC-14'(p) {
+    await p.open(league({ season: true, ...tactic() }), 'compo');
+    for (const g of ['G3', 'G4']) { await p.five([g, 'G2', 'F1', 'F2', 'C1']); await p.until('!document.querySelector(".save-float").hidden', 'la barre du bas'); await p.click('Enregistrer', '.save-float'); await wait(300); p.eq('enregistrée avec ' + g, (await p.compo('st'))[0], g); await p.until('document.querySelector(".th-cd-t").textContent.includes("tu peux encore la changer jusque-là")', 'le message « tu peux encore la changer »'); }
   },
 
   async 'TAC-10'(p) {

@@ -341,7 +341,7 @@ dialog.settings{position:fixed;margin:0;padding:0;border:none;background:var(--c
 dialog.settings:not([open]){display:none}
 dialog.settings::backdrop{background:rgba(10,11,13,.55);backdrop-filter:blur(2px)}
 .set-grab{display:none}
-.set-head{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 10px;border-bottom:1px solid var(--line)}.set-head strong{font:700 20px 'Space Grotesk',sans-serif}
+.set-head{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 10px;border-bottom:1px solid var(--line)}.set-head strong{font:700 20px 'Space Grotesk',sans-serif;outline:none}
 .set-body{overflow:auto;padding:6px 18px 28px;flex:1}
 .set-sec{padding:12px 0;border-bottom:1px solid var(--line)}.set-sec:last-child{border-bottom:none}
 .set-sec h3{margin:4px 0 8px;font:700 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
@@ -351,7 +351,9 @@ dialog.settings::backdrop{background:rgba(10,11,13,.55);backdrop-filter:blur(2px
 .set-link{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font:700 15px Inter,sans-serif;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line)}
 @media(max-width:640px){
  /* Fenêtre centrée : le navigateur limite sinon la largeur des dialog, qui restait collée à gauche */
- dialog.settings{inset:0;margin:auto;width:calc(100vw - 24px);max-width:480px;height:fit-content;max-height:86dvh;border-radius:22px}
+ dialog.settings{inset:0;margin:auto;width:calc(100vw - 24px);max-width:480px;height:fit-content;max-height:86vh;max-height:86dvh;border-radius:22px;overflow:hidden}
+ /* Pas de flex ici : sur iPhone, le contenu (flex:1) s'écrasait à zéro dans une fenêtre à hauteur automatique. Le contenu a sa propre hauteur maximale. */
+ dialog.settings[open]{display:block}.set-body{max-height:calc(86vh - 72px);max-height:calc(86dvh - 72px);-webkit-overflow-scrolling:touch}.set-head strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 @media(prefers-reduced-motion:no-preference){
  dialog.settings[open]{animation:setIn .3s cubic-bezier(.2,.9,.3,1)}dialog.settings.closing{animation:setOut .22s ease-in forwards}
@@ -651,6 +653,7 @@ dialog.mu-sheet{width:min(900px,96vw)}
 .th.flash{animation:thFlash 1.1s ease-out}
 @keyframes thFlash{0%{box-shadow:inset 0 0 0 1px var(--good),0 0 0 0 color-mix(in srgb,var(--good) 55%,transparent)}100%{box-shadow:inset 0 0 0 1px var(--line),0 0 0 22px transparent}}
 .th-cd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.th-cd.big{margin-top:14px;padding:14px;border:1px solid var(--accline);border-radius:16px;background:var(--acc2)}.th-cd.big>div:first-child{min-width:0;flex:1 1 200px}.th-cd-w{display:block;margin-top:6px;font-size:15px;line-height:1.35;color:var(--ink)}.th-cd-t{display:block;margin-top:4px;font-size:13px;line-height:1.4;color:var(--mut)}.th-cd.big .th-cd-l{color:var(--acc)}:root .th .th-cd.big .th-cd-w,:root .th .th-cd.big .th-cd-t{font-family:Inter,sans-serif!important;letter-spacing:normal;text-shadow:none}
 .th-cd-l{font:700 11px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
 .th-tiles{display:flex;gap:6px}
 .th-tile{display:flex;flex-direction:column;align-items:center;min-width:52px;padding:7px 6px 6px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
@@ -2798,7 +2801,10 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
   const wdH=windowDates(j),fg0=firstGame(wdH),lockAt=fg0?nyToDate(fg0.d,fg0.m).getTime():0;
   const dShort=d=>new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
   const stEl=h('span',{class:'th-st'});const hero=h('section',{class:'th'});
-  const setSt=(st,pop)=>{hero.dataset.st=st;stEl.className='th-st '+st+(pop?' pop':'');
+  /* Échéance en clair, avec le match qui ouvre la journée */
+  const g0=fg0&&(S.season?.[fg0.d]||[]).find(g=>tipMin(g.t)===fg0.m),lockTxt=lockAt?new Date(lockAt).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'',g0Txt=g0?' ('+ab(g0.v)+' @ '+ab(g0.h)+')':'';
+  const cdNote=h('span',{class:'th-cd-t'});
+  const setSt=(st,pop)=>{hero.dataset.st=st;cdNote.textContent=st==='ok'?'Ta tactique est enregistrée : tu peux encore la changer jusque-là.':st==='dirty'?'Tu as des modifications à enregistrer avant la fin.':'Enregistre ta tactique avant la fin. Tu pourras encore la changer jusque-là.';stEl.className='th-st '+st+(pop?' pop':'');
     stEl.replaceChildren(...(st==='ok'?[h('span',{class:'th-ck','aria-hidden':'true',innerHTML:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg>'}),'Prête']:st==='dirty'?[h('i',{'aria-hidden':'true'}),'À enregistrer']:st==='lock'?['Verrouillée']:[h('i',{'aria-hidden':'true'}),'À faire']))};
   const tiles=[['j','jours'],['h','h'],['m','min'],['s','s']].map(([k,l])=>{const v=h('b',{class:'th-dg'},'00');return{k,v,el:h('span',{class:'th-tile'},v,h('small',{},l))}});
   const tick=()=>{if(!hero.isConnected&&hero.dataset.on){clearInterval(cdT);return}hero.dataset.on=1;let r=Math.max(0,Math.floor((lockAt-Date.now())/1000));
@@ -2830,8 +2836,9 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
       h('div',{class:'th-j','aria-label':'Journée '+j},h('small',{},'Journée'),h('b',{},String(j))),
       h('div',{class:'th-info'},h('h1',{},'Tactique'),h('p',{class:'th-dates'},wdH.length?dShort(wdH[0])+' → '+dShort(wdH[wdH.length-1]):(j%2?'Lundi → mercredi':'Jeudi → dimanche')),h('p',{class:'th-sub'},'5 titulaires marquent')),
       stEl),
+    !lockAt?null:h('div',{class:'th-cd big'},h('div',{},h('span',{class:'th-cd-l'},began?'Tactique verrouillée':'La journée '+j+' commence dans'),h('strong',{class:'th-cd-w'},began?'La journée a commencé '+lockTxt+g0Txt+'.':lockTxt[0].toUpperCase()+lockTxt.slice(1)+g0Txt),began?h('span',{class:'th-cd-t'},'Dès le premier match, plus personne ne peut changer sa tactique.'):cdNote),
+      began?null:h('div',{class:'th-tiles',role:'timer','aria-label':'Temps restant'},...tiles.map(t=>t.el))),
     oppEl,
-    lockAt&&!began?h('div',{class:'th-cd'},h('span',{class:'th-cd-l'},'Verrouillage dans'),h('div',{class:'th-tiles'},...tiles.map(t=>t.el))):null,
     liveJ].filter(Boolean));
   setSt(began?'lock':cd?.j?.[j]?'ok':'todo');if(cdT)tick();
   const box=h('div',{},hero);
@@ -3666,7 +3673,7 @@ function openSettings(){document.querySelector('dialog.settings')?.remove();cons
       S.fb?h('button',{type:'button',class:'link',style:'align-self:flex-start',onclick:fbLogout},'Se déconnecter'):null];
   const d=h('dialog',{class:'settings','aria-label':'Paramètres'},
     h('div',{class:'set-grab','aria-hidden':'true'},h('span',{})),
-    h('div',{class:'set-head'},h('strong',{},'Paramètres'),h('span',{style:'display:flex;gap:6px'},themeBtn,h('button',{type:'button',class:'ico set-x','aria-label':'Fermer',onclick:close},'✕'))),
+    h('div',{class:'set-head'},h('strong',{tabindex:'-1',autofocus:true},'Paramètres'),h('span',{style:'display:flex;gap:6px'},themeBtn,h('button',{type:'button',class:'ico set-x','aria-label':'Fermer',onclick:close},'✕'))),
     h('div',{class:'set-body'},
       sec('Apparence',
         setRow('Style',PREFS.style==='match'?'Soir de match : parquet et tableau d\x27affichage, en clair ou en sombre (en essai)':PREFS.style==='street'?'Playground : bitume, peinture et autocollants, en clair ou de nuit (en essai)':PREFS.style==='galaxy'?'Galaxie : ciel étoilé et nébuleuses, en clair ou en sombre selon le thème (en essai)':PREFS.style==='cards'?'Carte à collectionner : cartes façon années 90, recto clair ou dos sombre (en essai)':'Le style habituel du site',stylePick(v=>{setPref('style',v);document.querySelector('dialog.settings')?.remove();render();openSettings?.()})),
@@ -3777,7 +3784,7 @@ const leagueArt=p=>{const m=/^preset:([1-5])$/.exec(p||'');return m?'logos/ligue
 function leagueLogo(L,size){const s=h('span',{class:'lg-logo',style:'width:'+size+'px;height:'+size+'px'});const art=leagueArt(L?.photo);
   if(art)s.append(h('img',{src:art,alt:''}));else if(typeof L?.photo==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(L.photo))s.append(h('img',{src:L.photo,alt:''}));else s.append(h('img',{src:'logos/ligue-1.svg',alt:''}));return s}
 function leagueSheet(title,body){document.querySelector('dialog.settings')?.remove();const d=h('dialog',{class:'settings','aria-label':title});const close=()=>{d.classList.add('closing');setTimeout(()=>d.close(),PREFS.motion?220:0)};
-  d.append(h('div',{class:'set-grab','aria-hidden':'true'},h('span',{})),h('div',{class:'set-head'},h('strong',{},title),h('button',{type:'button',class:'ico set-x','aria-label':'Fermer',onclick:close},'✕')),h('div',{class:'set-body'},body(close)));
+  d.append(h('div',{class:'set-grab','aria-hidden':'true'},h('span',{})),h('div',{class:'set-head'},h('strong',{tabindex:'-1',autofocus:true},title),h('button',{type:'button',class:'ico set-x','aria-label':'Fermer',onclick:close},'✕')),h('div',{class:'set-body'},body(close)));
   d.addEventListener('click',e=>{if(e.target===d)close()});d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();return d}
 /* Profil d'un autre manager : grande photo, nom, équipe, bilan et historique des confrontations avec moi */
 function userTap(el,k){if(!k)return el;el.classList.add('u-tap');el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','Voir le profil de '+mgr(k));

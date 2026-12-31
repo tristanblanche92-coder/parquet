@@ -54,6 +54,13 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je m'attends à** : le site garde mon style
 - **Test** : écran
 
+### NAV-04 · Les panneaux ne s'écrasent jamais
+- **Je suis** un joueur sur téléphone, iPhone compris
+- **Je vais sur** Paramètres, Profil, choix d'un joueur, récapitulatif
+- **Je fais** : j'ouvre le panneau
+- **Je m'attends à** : je vois son contenu en entier, ou je le fais défiler ; il ne se réduit jamais à son titre
+- **Test** : écran
+
 ## 2. Compte, profil et équipe
 
 ### CPT-01 · Se connecter
@@ -539,6 +546,20 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je vais sur** Tactique
 - **Je fais** : je règle titulaires, remplacements, match compté et bonus
 - **Je m'attends à** : tous les choix s'ouvrent dans l'appli, jamais dans la liste du téléphone
+- **Test** : écran
+
+### TAC-13 · Compte à rebours de la journée
+- **Je suis** un manager
+- **Je vais sur** Tactique
+- **Je fais** : j'ouvre la page avant le premier match de la journée
+- **Je m'attends à** : en haut, le temps restant et l'heure exacte du premier match ; une fois la journée commencée, l'heure à laquelle ma tactique s'est verrouillée
+- **Test** : écran
+
+### TAC-14 · Changer ma tactique jusqu'au bout
+- **Je suis** un manager qui a déjà enregistré sa tactique
+- **Je vais sur** Tactique
+- **Je fais** : je change un titulaire avant la fin du compte à rebours
+- **Je m'attends à** : je peux enregistrer à nouveau, autant de fois que je veux, jusqu'au premier match
 - **Test** : écran
 
 ## 11. Calcul des matchs
