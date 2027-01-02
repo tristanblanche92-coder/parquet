@@ -236,17 +236,21 @@ function createEngine(C) {
 
   /**
    * Bonus d'une ligue, calculés une seule fois à son lancement et identiques pour tous ses managers.
-   * 1) nombre total : part des matchs avec un bonus (60 %, arrondi à l'inférieur) ;
-   * 2) répartition entre les forces (40 % forts, 30 % moyens, 30 % légers) au plus fort reste, le total tombe toujours juste ;
-   * 3) tirage au sort dans chaque force : un bonus ne revient une 2e fois que si tous ceux de sa force sont déjà sortis.
-   * @param {number} matches Matchs par manager dans la saison @param {() => number} [rnd] Hasard (Math.random par défaut)
+   * 1) nombre total : part des matchs avec un bonus (60 %, arrondi à l'inférieur), dans la limite de ce que permettent les maximums ;
+   * 2) jusqu'à un exemplaire de chaque bonus : 40 % forts, 30 % moyens, 30 % légers, au plus fort reste ;
+   * 3) au-delà, des 2e puis des 3e exemplaires, des plus légers aux plus forts, sans dépasser le maximum de chaque force (1, 2, 3) ;
+   * 4) tirage au sort dans chaque force : un bonus ne revient que si tous ceux de sa force sont déjà sortis autant de fois.
+   * @param {number} matches Matchs joués par manager dans la saison @param {() => number} [rnd] Hasard (Math.random par défaut)
    * @returns {Record<string, number>} Bonus → nombre de fois jouable
    */
   function bonusHand(matches, rnd = Math.random) {
-    const total = Math.max(1, Math.floor(matches * C.bonusShare + 1e-9));
-    const parts = C.bonusTiers.map((/** @type {any} */ t, /** @type {number} */ i) => { const x = total * t.part, k = Math.floor(x + 1e-9); return { t, i, k, rest: x - k }; });
-    let left = total - parts.reduce((/** @type {number} */ s, /** @type {any} */ p) => s + p.k, 0);
+    const T = C.bonusTiers, kinds = T.reduce((s, t) => s + t.bonus.length, 0), most = T.reduce((s, t) => s + t.bonus.length * t.max, 0);
+    const total = Math.min(most, Math.max(1, Math.floor(matches * C.bonusShare + 1e-9))), once = Math.min(total, kinds);
+    const parts = T.map((t, i) => { const x = once * t.part, k = Math.floor(x + 1e-9); return { t, i, k, rest: x - k }; });
+    let left = once - parts.reduce((s, p) => s + p.k, 0);
     for (const p of [...parts].sort((a, b) => (Math.abs(b.rest - a.rest) > 1e-9 ? b.rest - a.rest : a.i - b.i))) { if (left <= 0) break; p.k++; left--; }
+    left = total - once;
+    for (let turn = 2; left > 0; turn++) for (const p of [...parts].reverse()) { if (p.t.max < turn) continue; const k = Math.min(left, p.t.bonus.length); p.k += k; left -= k; }
     /** @type {Record<string, number>} */ const hand = {};
     for (const p of parts) {
       /** @type {string[]} */ let bag = [];

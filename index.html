@@ -1652,9 +1652,9 @@ dialog.fn-ask{border:0;border-radius:24px;padding:0;max-width:380px;width:calc(1
   /* Repositionne la pastille orange du menu à gauche, mesurée quand le menu était caché */
   const ind=document.querySelector('.sidenav .sn-ind'),a=document.querySelector('.sidenav .sn-item.on');if(ind&&a&&a.offsetWidth&&(was!==now||!ind.offsetWidth)){ind.hidden=false;ind.style.transition='none';Object.assign(ind.style,{top:a.offsetTop+'px',left:a.offsetLeft+'px',width:a.offsetWidth+'px',height:a.offsetHeight+'px'});void ind.offsetWidth;ind.style.transition=''}};
   f();addEventListener('resize',f)})();</script>
-<script src="config.js?v=20270102a"></script>
+<script src="config.js?v=20270102b"></script>
 <script src="firebase-config.js"></script>
-<script src="engine.js?v=20270102a"></script>
+<script src="engine.js?v=20270102b"></script>
 <script>
 {
 /* ================= Règles du jeu : tout vient de config.js, le calcul de engine.js ================= */
@@ -1670,7 +1670,8 @@ const BONUS_ALL=[...new Set([...C.bonus,...(C.bonusTiers||[]).flatMap(t=>t.bonus
 const bonusList=()=>{const hd=handOf();return hd?BONUS_ALL.filter(b=>n(hd[b])>0):BONUS};
 const bonusMax=b=>{const hd=handOf();return hd?n(hd[b]):1};
 const bonusN=()=>{const hd=handOf();return hd?Object.values(hd).reduce((s,v)=>s+n(v),0):Math.max(1,Math.floor(NB_J*(C.bonusShare||.6)))};
-const drawHand=cfg=>E.bonusHand(nbJFor(cfg));
+/* Matchs vraiment joués par manager : avec un nombre impair d'équipes, chacune est exemptée une journée par tour */
+const drawHand=cfg=>{const N=(cfg.teams||[]).length,j=nbJFor(cfg);return E.bonusHand(N%2?Math.round(j*(N-1)/N):j)};
 /* Bonus qui visent un joueur : [libellé du choix, liste proposée] */
 const BONUS_AIM={'Euro Step':['Remplaçant qui compte en plus','bench'],'Wilt Chamberlain':['Joueur dont le score est doublé','st'],'Canne':['Titulaire qui gagne +'+(C.cannePts||5),'st']};
 const BONUS=C.bonus, BONUS_TXT=C.bonusText, BONUS_FLAV=C.bonusFlavor||{};const BN=b=>(C.bonusName&&C.bonusName[b])||b;
@@ -3489,13 +3490,13 @@ function vRules(){const T=(head,rows)=>h('div',{class:'scroll'},h('table',{},h('
     T(['Malus','Points'],[['5 pertes de balle ou plus','−3'],['8 pertes de balle ou plus','−10'],['Moins de 35 % au tir (12 tirs ou plus)','−5'],['Exclu','−10']]),
     h('p',{class:'small muted'},'Exemple : 28 points, 12 rebonds, 6 pertes = 28 + 2 − 3 = 27.'),
     h('p',{},h('span',{class:'clutch-tag'},'CLUTCH'),' Le joueur qui marque les points de la victoire gagne +10 : le panier ou le lancer franc qui donne à son équipe une avance qu\x27elle ne perd plus, s\x27il arrive dans la dernière minute du match (ou de la dernière prolongation). Exemple : à 108-108 et 10 secondes de la fin, il marque à 2 points et son équipe gagne 110-108. Si un coéquipier ajoute ensuite des lancers francs, le bonus reste à celui qui a donné l\x27avance.'),
-    h('h2',{},'Bonus de match'),h('p',{},'Chaque manager a des bonus pour 60 % des matchs de sa ligue, arrondi à l\x27inférieur, et un seul par match. Au lancement, ils sont tirés au sort parmi les 10, et toute la ligue reçoit les mêmes. Dans une ligue courte, certains bonus ne sortent pas ; dans une ligue longue, certains se jouent plusieurs fois. Exemples : 6 matchs donnent 3 bonus, 10 matchs en donnent 6.'),
+    h('h2',{},'Bonus de match'),h('p',{},'Chaque manager a des bonus pour 60 % de ses matchs au maximum, arrondi à l\x27inférieur, et un seul par match. Au lancement, ils sont tirés au sort parmi les 10, et toute la ligue reçoit les mêmes. Dans une ligue courte, certains bonus ne sortent pas ; dans une ligue longue, certains se jouent 2 ou 3 fois, d\x27autres une seule. Exemples : 6 matchs donnent 3 bonus, 10 matchs en donnent 6, et personne n\x27en a plus de 19.'),
     myTeam()?h('p',{class:'br-mine'},h('strong',{},'Dans ta ligue : '),handOf()?bonusList().map(b=>BN(b)+(bonusMax(b)>1?' × '+bonusMax(b):'')).join(', ')+'.':S.cfg.open?'le tirage aura lieu au lancement.':'elle a été lancée avant le tirage au sort et garde les 6 bonus d\x27origine, une fois chacun.'):null,
     h('div',{class:'bgrid'},BONUS_ALL.map(b=>h('div',{class:'bcard',style:'cursor:default'},bonusIcon(b,44),h('span',{},h('strong',{},BN(b)),BONUS_FLAV[b]?h('em',{class:'bflav'},BONUS_FLAV[b]):'',h('small',{},BONUS_TXT[b]))))),
     h('p',{class:'small muted'},'Finger wag : les bonus qui aident une équipe (Wilt, Euro Step, Pluie de trois, Canne à pêche, L\x27avocat) profitent à celui qui joue le Finger wag ; ceux qui attaquent l\x27adversaire (Pas comme eux, Rachid, Tradition, Coach Pingouin) frappent celui qui les a posés. Deux Finger wag s\x27annulent. Tradition efface les paliers, le triple-double et le clutch, mais pas les malus. L\x27avocat ne protège pas de Pas comme eux, de Tradition ni de Coach Pingouin.'),
     h('h2',{},'Victoire et classement'),h('ul',{},h('li',{},'Le plus gros total gagne.'),h('li',{},'Égalité : prolongation au banc, le meilleur remplaçant départage (+1).'),h('li',{},'Classement au nombre de victoires, puis à la différence de points.'),h('li',{},'Une ligue se joue de 4 à 20 managers.'),h('li',{},'Aller-retour : chacun affronte les autres deux fois. Par exemple, 4 managers jouent 6 matchs (3 × 2) et 6 managers en jouent 10.'),h('li',{},'Jusqu\x27à la fin : les matchs s\x27enchaînent jusqu\x27à la fin de la saison régulière.')));
   /* L'essentiel en un coup d'oeil : les chiffres clés du règlement, juste sous le titre */
-  const KEY=[[BUDGET+' M$','de salaires max'],[MIN_ROSTER+' à '+MAX_ROSTER,'joueurs par équipe'],['5','titulaires qui marquent'],['2','matchs par semaine'],['4 à 20','managers par ligue'],['60 %','des matchs avec un bonus']];
+  const KEY=[[BUDGET+' M$','de salaires max'],[MIN_ROSTER+' à '+MAX_ROSTER,'joueurs par équipe'],['5','titulaires qui marquent'],['2','matchs par semaine'],['4 à 20','managers par ligue'],['60 %','des matchs avec un bonus, au plus']];
   root.children[0].after(h('div',{class:'rl-key',role:'list','aria-label':'L\x27essentiel'},KEY.map(([v,l])=>h('div',{class:'rl-k',role:'listitem'},h('b',{class:'num'},v),h('span',{},l)))));
   return root}
 

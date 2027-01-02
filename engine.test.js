@@ -51,6 +51,14 @@
   eq('Moins de 5 matchs, absent 6 mois : 1 M$', E.effCote(40, out(182), now, 30, 0), 1);
   eq('Moins de 5 matchs, absent jusqu\'à la fin de la ligue : 1 M$', E.effCote(30, out(36), now, 5, 0), 1);
 
+  // ---------- Bonus : maximums par force ----------
+  {
+    const row = (/** @type {number} */ m) => { const hd = E.bonusHand(m); return C.bonusTiers.map((t) => t.bonus.reduce((s, b) => s + (hd[b] || 0), 0)); };
+    eq('Bonus : répartition pour 4, 6, 8, 10, 12, 16 et 20 managers', [4, 6, 8, 10, 12, 16, 20].map((k) => row(2 * (k - 1))), [[1, 1, 1], [2, 2, 2], [3, 3, 2], [4, 3, 3], [4, 3, 6], [4, 6, 8], [4, 6, 9]]);
+    let ok = true; for (let m = 1; m <= 80; m++) for (let i = 0; i < 10; i++) { const hd = E.bonusHand(m); for (const t of C.bonusTiers) for (const b of t.bonus) if ((hd[b] || 0) > t.max) ok = false; }
+    eq('Bonus : aucun ne dépasse son maximum, de 1 à 80 matchs', ok, true);
+  }
+
   // ---------- Trades ----------
   eq('Trade sous le cap : tout ce qui tient sous 165 M$', E.tradeMax(120, 5), 50);
   eq('Trade au-dessus du cap, petit salaire : le double + 0,25', E.tradeMax(165, 4), 8.25);
@@ -164,10 +172,10 @@
     eq('6 matchs : 3 bonus = 1 fort, 1 moyen, 1 léger', by(6), [1, 1, 1]);
     eq('10 matchs : 6 bonus = 2, 2, 2', by(10), [2, 2, 2]);
     eq('18 matchs : 10 bonus = 4, 3, 3', by(18), [4, 3, 3]);
-    eq('38 matchs : 22 bonus = 9, 7, 6', by(38), [9, 7, 6]);
+    eq('38 matchs : 19 bonus au maximum = 4, 6, 9', by(38), [4, 6, 9]);
     let ok = true, spread = true; const seen = new Set();
     for (let m = 1; m <= 82; m++) for (let r = 0; r < 40; r++) {
-      const hd = E.bonusHand(m); const sum = Object.values(hd).reduce((s, v) => s + v, 0); if (sum !== Math.max(1, Math.floor(m * C.bonusShare + 1e-9))) ok = false;
+      const hd = E.bonusHand(m); const sum = Object.values(hd).reduce((s, v) => s + v, 0); if (sum !== Math.min(19, Math.max(1, Math.floor(m * C.bonusShare + 1e-9)))) ok = false;
       for (const x of C.bonusTiers) { const v = x.bonus.map((/** @type {string} */ b) => hd[b] || 0); if (Math.max(...v) - Math.min(...v) > 1) spread = false; }
       Object.keys(hd).forEach((b) => seen.add(b));
     }

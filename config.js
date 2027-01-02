@@ -14,7 +14,7 @@
  * @property {Record<'G'|'F'|'C', number>} minPos Minimum par poste pour terminer la première free agency
  * @property {number} maxRoster           Nombre maximum de joueurs par effectif
  * @property {number} bonusShare          Part des matchs avec un bonus par manager (0.6 = 60 %, arrondi à l'inférieur)
- * @property {{ cle: string, part: number, bonus: string[] }[]} bonusTiers  Forces de bonus : part des bonus de chaque manager et bonus tirés au sort dedans
+ * @property {{ cle: string, part: number, max: number, bonus: string[] }[]} bonusTiers  Forces de bonus : part des bonus de chaque manager nombre de fois où un même bonus peut être joué (max), et bonus tirés au sort dedans
  * @property {number} cannePts            Effet du bonus Canne à pêche
  * @property {number} journees            Nombre de journées (aller-retour, ligue de 6)
  * @property {number} starters            Nombre de titulaires qui marquent
@@ -69,9 +69,9 @@ const PARQUET_CONFIG = Object.freeze({
   cannePts: 5,
   // Répartition des bonus d'une ligue, tirée au sort à son lancement (voir bonusHand dans engine.js). La force n'est jamais montrée aux joueurs.
   bonusTiers: [
-    { cle: 'fort', part: 0.4, bonus: ['Wilt Chamberlain', 'Paul', 'Euro Step', 'No no no'] },
-    { cle: 'moyen', part: 0.3, bonus: ['Donkey', 'Pluie', 'Tradition'] },
-    { cle: 'faible', part: 0.3, bonus: ['Canne', 'Avocat', 'Coach Thibs'] },
+    { cle: 'fort', part: 0.4, max: 1, bonus: ['Wilt Chamberlain', 'Paul', 'Euro Step', 'No no no'] },
+    { cle: 'moyen', part: 0.3, max: 2, bonus: ['Donkey', 'Pluie', 'Tradition'] },
+    { cle: 'faible', part: 0.3, max: 3, bonus: ['Canne', 'Avocat', 'Coach Thibs'] },
   ],
   tieBreakBonus: 1,
   // Trades. Sous le cap après l'échange : aucune limite. Au-dessus : le double du salaire donné (petits salaires), le salaire donné + buffer (moyens)

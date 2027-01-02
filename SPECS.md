@@ -676,6 +676,13 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je m'attends à** : en haut, je vois que la luxury tax commence à 200 M$ et ce qu'elle coûte ; si je la paie, c'est écrit
 - **Test** : écran
 
+### CAL-11 · Nombre de bonus selon la ligue
+- **Je suis** un manager
+- **Je vais sur** Règles, « Bonus de match »
+- **Je fais** : je regarde les bonus de ma ligue, tirés au sort à son lancement
+- **Je m'attends à** : j'ai des bonus pour 60 % de mes matchs au plus (3 pour 4 managers, 6 pour 6, 10 pour 10, 19 au maximum) ; certains ne se jouent jamais plus d'une fois, les autres 2 ou 3 fois dans les grandes ligues
+- **Test** : moteur · `Bonus : répartition pour 4, 6, 8, 10, 12, 16 et 20 managers` · `Bonus : aucun ne dépasse son maximum, de 1 à 80 matchs`
+
 ## 12. Classement, règles et données
 
 ### CLA-01 · Classement
