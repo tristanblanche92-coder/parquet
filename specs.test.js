@@ -226,8 +226,14 @@ const T = {
   },
 
   async 'EFF-01'(p) {
-    await p.open(league({ season: true }), FA); await p.click('Couper un joueur'); await p.cut('Arrière Num04'); await p.click('Oui, couper'); await p.toast('20 M$ récupérés'); await p.until('document.querySelectorAll(".fa-kpi b")[1].textContent==="9 / 17"', '9 joueurs dans l\'effectif');
-    p.eq('10 joueurs à 10 M$ : 65 + sa cote de 20', await p.js('return[...document.querySelectorAll(".fa-kpi b")].slice(0,2).map(x=>x.textContent)'), ['85 M$', '9 / 17']);
+    await p.open(league({ season: true }), FA); await p.click('Couper un joueur'); await p.cut('Arrière Num04'); await p.click('Oui, couper'); await p.toast('10 M$ récupérés'); await p.until('document.querySelectorAll(".fa-kpi b")[1].textContent==="9 / 17"', '9 joueurs dans l\'effectif');
+    p.eq('10 joueurs à 10 M$ : 65 + les 10 payés (sa cote est de 20)', await p.js('return[...document.querySelectorAll(".fa-kpi b")].slice(0,2).map(x=>x.textContent)'), ['75 M$', '9 / 17']);
+  },
+  async 'EFF-06'(p) {
+    const left = () => p.js('return document.querySelector(".fa-kpi b").textContent'), cut = async (name, txt) => { await p.open(league({ season: true, sal: 16.5 }), FA); p.eq('au plafond', await left(), '0 M$'); await p.click('Couper un joueur'); await p.cut(name); p.ok('annonce : ' + txt, await p.has(txt)); await p.click('Oui, couper'); await p.untilDb((d) => d['claims/' + ME].sales?.length === 1, 'la coupe'); await wait(300); };
+    await cut('Arrière Num04', 'Tu récupères 16.5 M$, le prix payé (sa cote est de 20 M$)'); p.eq('cote en hausse : le prix payé, pas plus', await left(), '16.5 M$');
+    await cut('Arrière Num01', 'Tu récupères 5 M$, sa cote actuelle (acheté 16.5 M$)'); p.eq('cote en baisse : sa cote', await left(), '5 M$');
+    await p.go('scouting'); p.ok('Scouting explique l\'écart', await p.has('Salaires 148.5 M$ + 11.5 M$ perdus en coupant des joueurs'));
   },
   async 'EFF-02'(p) { await p.open(league({ season: true }), FA); await p.click('Couper un joueur'); await p.cut('Arrière Num04'); await wait(300); const d = await p.db(); p.eq('rien n\'a changé', [d['players/G4'].owner, d['claims/' + ME].sales], ['A', undefined]); },
   async 'EFF-03'(p) {
