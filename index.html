@@ -2588,8 +2588,10 @@ const posCount=o=>Object.values(o).reduce((a,b)=>a+b,0),rosterIds=k=>roster(k).m
 /* Prix minimum pour combler ces postes avec les joueurs libres les moins chers */
 function posCost(miss,skip=[]){const used=new Set(skip);let t=0;for(const k in miss)for(let i=0;i<miss[k];i++){let best=null;for(const p of S.players)if(!p.owner&&!used.has(p.id)&&canPlay(p.id,k)&&(!best||n(p.cote)<n(best.cote)))best=p;if(best)used.add(best.id);t+=best?n(best.cote):(C.cote?.min??1)}return t}
 const faOk=k=>roster(k).length>=MIN_ROSTER&&(!posRule()||!posCount(posMiss(rosterIds(k))));
-/* Avant de valider : si toutes les offres passent, il doit rester de quoi (argent et places) compléter chaque poste */
-function posErr(me,offers,left){if(!firstFA()||!posRule())return'';const ids=[...rosterIds(me),...offers.map(o=>o.p)],miss=posMiss(ids),c=posCount(miss);if(!c)return'';
+/* Avant de valider : si toutes les offres passent, il doit rester de quoi (argent et places) compléter l'effectif (MIN_ROSTER joueurs, dans toutes les ligues) et chaque poste */
+function posErr(me,offers,left){if(!firstFA())return'';const ids=[...rosterIds(me),...offers.map(o=>o.p)];
+  if(!posRule()){const c=MIN_ROSTER-ids.length,cost=c*(C.cote?.min??1);return c>0&&left<cost?'Il te manquera encore '+c+' joueur'+(c>1?'s':'')+' sur '+MIN_ROSTER+' : garde au moins '+cost+' M$ pour les recruter':''}
+  const miss=posMiss(ids),c=posCount(miss);if(!c)return'';
   if(MAX_ROSTER-ids.length<c)return'Il te manque encore '+posTxt(miss)+' : garde '+c+' place'+(c>1?'s':'')+' dans ton effectif';
   const cost=posCost(miss,ids);return left<cost?'Il te manque encore '+posTxt(miss)+' : garde au moins '+cost+' M$ pour les recruter':''}
 function posCard(me,offers){const ids=rosterIds(me),miss=posMiss(ids),all=posMiss([...ids,...offers.map(o=>o.p)]),c=posCount(miss),ca=posCount(all);
@@ -2996,7 +2998,8 @@ function tradeIssue(x){const rf=roster(x.from).map(p=>p.id),rt=roster(x.to).map(
   if(!x.give.length||!x.get.length)return 'Chaque équipe doit donner au moins un joueur.';const sal=salOf;
   for(const[k,out,inn]of[[x.from,x.give,x.get],[x.to,x.get,x.give]]){const max=E.tradeMax(payroll(k),sal(out));
     if(sal(inn)>max+1e-9)return 'Salaires trop éloignés : pour '+fmt(sal(out))+' M$ donnés, '+tname(k)+' peut recevoir '+fmt(Math.floor(max*100)/100)+' M$ au plus.';
-    if(roster(k).length-out.length+inn.length>MAX_ROSTER)return tname(k)+' dépasserait '+MAX_ROSTER+' joueurs'}
+    const size=roster(k).length-out.length+inn.length;if(size<MIN_ROSTER&&inn.length<out.length)return tname(k)+' passerait sous '+MIN_ROSTER+' joueurs';
+    if(size>MAX_ROSTER)return tname(k)+' dépasserait '+MAX_ROSTER+' joueurs'}
   return ''}
 const luxNote=x=>{const sal=salOf;return[[x.from,x.give,x.get],[x.to,x.get,x.give]].map(([k,out,inn])=>[k,payroll(k)-sal(out)+sal(inn)]).filter(([,a])=>a>LUX_LINE).map(([k,a])=>tname(k)+' passerait en luxury tax ('+a+' M$) : −'+LUX_MALUS+' pts à chaque match.').join(' ')};
 function vTrades(){const me=myTeam();
@@ -3585,6 +3588,8 @@ async function resolve(only){if(typeof only!=='function')only=null;const blind=!
     if(blind&&o.c!=null&&n(o.a)<n(o.c)){R(o.team).lost.push({...tt(o),p:o.p,a:n(o.a),why:'offre sous la cote ('+o.c+' M$)'});continue}
     const w0=won.find(w=>w.p===o.p);if(w0){R(o.team).lost.push({...tt(o),p:o.p,a:n(o.a),by:w0.team,why:n(w0.a)===n(o.a)?'égalité, offre arrivée après':'offre plus haute'});continue}
     const a=blind?n(o.a):n(o.c??p.cote);if(spent[o.team]+a>BUDGET){R(o.team).lost.push({...tt(o),p:o.p,a,why:'budget dépassé'});continue}
+    /* Première free agency : toujours garder 1 M$ par joueur qui manque pour arriver à MIN_ROSTER (comme planRound côté serveur) */
+    const need=seasonBids()||!S.cfg.mercatoOpen?0:Math.max(0,MIN_ROSTER-n(cnt[o.team])-1);if(need&&a>1&&spent[o.team]+a+need>BUDGET){R(o.team).lost.push({...tt(o),p:o.p,a,why:'pas assez d\'argent pour finir à '+MIN_ROSTER+' joueurs'});continue}
     if(n(cnt[o.team])>=MAX_ROSTER){R(o.team).lost.push({...tt(o),p:o.p,a,why:'effectif plein ('+MAX_ROSTER+' joueurs)'});continue}cnt[o.team]=n(cnt[o.team])+1;spent[o.team]+=a;won.push({...o,a});R(o.team).won.push({...tt(o),p:o.p,a})}
   const num=(S.rounds[0]?.n||0)+1;
   try{for(const w of won){const p=pl(w.p);await db.doc('players/'+p.id).set(pdoc(p,{owner:w.team,salary:w.a}))}/* Offres traitées retirées ; une équipe qui a encore des offres pas arrivées à échéance les garde pour l'attribution suivante */

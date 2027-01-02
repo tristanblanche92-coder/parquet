@@ -214,6 +214,13 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je m'attends à** : c'est accepté ; je pourrai couper un joueur une fois toutes les équipes faites
 - **Test** : écran
 
+### OUV-12 · Toujours de quoi finir à 10 joueurs
+- **Je suis** un manager de n'importe quelle ligue, même lancée avant la règle des postes
+- **Je vais sur** Free agency
+- **Je fais** : je mets tout mon budget sur quelques joueurs
+- **Je m'attends à** : mes offres sont refusées tant que je ne garde pas au moins 1 M$ par joueur manquant ; si une offre passe quand même, le tirage la refuse et dit pourquoi
+- **Test** : écran · serveur · `jamais bloqué à 5 joueurs`
+
 ## 5. Offres (free agency)
 
 ### OFF-01 · Faire une offre
@@ -482,6 +489,13 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je fais** : je donne un petit salaire contre un gros
 - **Je m'attends à** : le trade est possible : je reçois ce que je veux tant que je reste sous 165 M$
 - **Test** : écran · moteur · `Trade sous le cap : tout ce qui tient sous 165 M$`
+
+### TRD-06 · Un trade ne fait pas passer sous 10 joueurs
+- **Je suis** un manager avec 10 joueurs
+- **Je vais sur** Free agency → Trade deadline
+- **Je fais** : je donne 2 joueurs contre 1
+- **Je m'attends à** : l'envoi est bloqué et la raison est affichée
+- **Test** : écran
 
 ## 10. Tactique
 

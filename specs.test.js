@@ -148,6 +148,11 @@ const T = {
   async 'OUV-11'(p) {
     await p.open(league({ rosters: { A: [...ROSTER.A.filter((x) => x[0] !== 'C'), 'G17', 'F17'] }, ...ROUNDS }), 'mercato'); p.eq('terminer oui, couper non', await p.js('return[' + p.btn('Terminer ma free agency') + ',' + p.btn('Couper un joueur') + ']'), [true, false]);
   },
+  async 'OUV-12'(p) {
+    const stars = [offer('G17', 45), offer('F17', 45), offer('C9', 45)], l = (o) => league({ rosters: { A: ['G1', 'F1'] }, sal: 15, ...ROUNDS, ...bids(o) });
+    await p.open(l(stars), 'mercato'); await p.click('Valider mes offres'); await p.toast('Il te manquera encore 5 joueurs sur 10 : garde au moins 5 M$ pour les recruter'); p.eq('rien n\'est validé', (await p.bid()).validated, false);
+    await p.amount(0, 40); await p.click('Valider mes offres'); await p.toast('Offres validées'); p.eq('validé', (await p.bid()).validated, true);
+  },
 
   async 'OFF-01'(p) {
     await p.open(league(), FA); await p.fill('input[aria-label="Offre pour Arrière Num20"]', 25); await p.offer('Arrière Num20'); await p.until('document.querySelectorAll(".fa-offers .fa-offer").length===1', 'mon offre');
@@ -264,6 +269,10 @@ const T = {
     const ok = () => p.js('return![...document.querySelectorAll("button")].find(b=>b.textContent==="Envoyer la proposition").disabled');
     await p.open(league({ season: true, 'players/G5': { owner: 'B', salary: 40 } }), TR); await p.pick(0, 'Arrière Num01'); await p.pick(1, 'Arrière Num05'); p.eq('10 contre 40 M$, sous le cap', await ok(), true);
     await p.open(league({ season: true, sal: 16.5, 'players/G5': { owner: 'B', salary: 25.5 } }), TR); await p.pick(0, 'Arrière Num01'); await p.pick(1, 'Arrière Num05'); p.eq('16,5 contre 25,5 M$, au-dessus du cap', await ok(), true); p.ok('pas encore de luxury tax', !(await p.has('passerait en luxury tax')));
+  },
+  async 'TRD-06'(p) {
+    await p.open(league({ season: true }), TR); await p.pick(0, 'Arrière Num01'); await p.pick(0, 'Arrière Num02'); await p.pick(1, 'Arrière Num05');
+    p.eq('bloqué, avec la raison', await p.js('return[[...document.querySelectorAll("button")].find(b=>b.textContent==="Envoyer la proposition").disabled,/passerait sous 10 joueurs/.test(document.querySelector(".tr-msg").textContent)]'), [true, true]);
   },
   async 'TRD-03'(p) {
     await p.open(league({ season: true, 'trades/uB': { team: 'B', list: [{ id: 'x1', to: 'A', give: ['G5'], get: ['G1'], t: Date.now() }] } }), TR); await p.click('Accepter l\'échange');
