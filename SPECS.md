@@ -439,21 +439,28 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je m'attends à** : je récupère sa cote actuelle : je gagne la différence si elle a monté, je la perds si elle a baissé ; Scouting montre cet écart
 - **Test** : écran
 
+### EFF-07 · 3 coupes au maximum par saison
+- **Je suis** un manager
+- **Je vais sur** Free agency → Couper / offrir un contrat, « Couper un joueur »
+- **Je fais** : je coupe mon 3e joueur de la saison
+- **Je m'attends à** : la page me dit combien de coupes il me reste ; après la 3e, je ne peux plus couper. Les joueurs libérés par le commissaire ne comptent pas
+- **Test** : écran
+
 ## 9. Trades
 
 ### TRD-01 · Proposer un trade
 - **Je suis** un manager
 - **Je vais sur** Free agency → Trade deadline
-- **Je fais** : je choisis deux joueurs de salaires équivalents, puis « Envoyer la proposition »
+- **Je fais** : je choisis les joueurs des deux équipes, puis « Envoyer la proposition »
 - **Je m'attends à** : la proposition est envoyée à l'autre manager
 - **Test** : écran
 
 ### TRD-02 · Salaires trop différents
 - **Je suis** un manager
 - **Je vais sur** Free agency → Trade deadline
-- **Je fais** : je choisis des joueurs dont les salaires ne se valent pas
-- **Je m'attends à** : l'envoi est bloqué et la raison est affichée
-- **Test** : écran
+- **Je fais** : mon équipe finirait au-dessus de 165 M$ et recevrait trop par rapport à ce qu'elle donne
+- **Je m'attends à** : l'envoi est bloqué, et la page dit combien je peux recevoir au plus. Petit salaire donné : le double + 0,25 M$ ; moyen : + 9,1 M$ ; gros : 125 % + 0,25 M$ ; au-dessus de 209 M$ : pas plus que ce que je donne
+- **Test** : écran · moteur · `Trade au-dessus du cap, petit salaire : le double + 0,25` · `Trade au-dessus du cap, salaire moyen : + 9,1` · `Trade au-dessus du cap, gros salaire : 125 % + 0,25` · `Trade : pas plus haut que 209 M$ en recevant plus` · `Trade au-dessus de 209 M$ : pas plus que le salaire donné`
 
 ### TRD-03 · Accepter un trade
 - **Je suis** un manager qui a reçu une proposition
@@ -468,6 +475,13 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je fais** : « Retirer »
 - **Je m'attends à** : la proposition disparaît
 - **Test** : écran
+
+### TRD-05 · Trade sous le salary cap
+- **Je suis** un manager dont l'équipe reste sous 165 M$ après le trade
+- **Je vais sur** Free agency → Trade deadline
+- **Je fais** : je donne un petit salaire contre un gros
+- **Je m'attends à** : le trade est possible : je reçois ce que je veux tant que je reste sous 165 M$
+- **Test** : écran · moteur · `Trade sous le cap : tout ce qui tient sous 165 M$`
 
 ## 10. Tactique
 
@@ -617,8 +631,8 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je suis** un manager
 - **Je vais sur** la fiche d'un joueur
 - **Je fais** : je regarde sa cote
-- **Je m'attends à** : elle suit son score moyen, de 1 à 40 M$, et baisse s'il est blessé longtemps
-- **Test** : moteur · `Cote plafonnée à 40 M$ (score moyen 37,2)` · `Cote minimum 1 M$` · `Blessé 3,7 semaines sur 5 : 27 → 7 M$`
+- **Je m'attends à** : elle suit son score moyen, de 1 à 40 M$, et baisse s'il est blessé longtemps ; un rookie qui n'a pas encore joué a une cote fixe : 15 M$ pour le 1er choix, 12 M$ pour les choix 2 à 4
+- **Test** : moteur · `Cote plafonnée à 40 M$ (score moyen 37,2)` · `Cote minimum 1 M$` · `Blessé 3,7 semaines sur 5 : 27 → 7 M$` · `Rookie choix n° 1 = 15 M$` · `Rookie choix n° 2 à 4 = 12 M$`
 
 ### CAL-07 · La journée se calcule toute seule
 - **Je suis** un manager
@@ -628,10 +642,24 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Test** : écran
 
 ### CAL-08 · Luxury tax
-- **Je suis** un manager au-dessus de 165 M$ de salaires
+- **Je suis** un manager au-dessus de 200 M$ de salaires
 - **Je vais sur** Résultats
 - **Je fais** : ma journée est calculée
-- **Je m'attends à** : mon équipe perd 10 points
+- **Je m'attends à** : mon équipe perd 10 points ; entre 165 et 200 M$, elle ne perd rien
+- **Test** : écran
+
+### CAL-09 · Blessé qui a peu joué cette saison
+- **Je suis** un manager
+- **Je vais sur** la fiche d'un joueur blessé qui a joué moins de 5 matchs cette saison
+- **Je fais** : je regarde sa cote
+- **Je m'attends à** : elle ne change pas pour une semaine d'absence ou moins, puis elle est divisée par 2 toutes les 2 semaines ; 1 M$ s'il ne revient pas avant la fin de la ligue
+- **Test** : moteur · `Moins de 5 matchs, absent 5 jours : cote inchangée` · `Moins de 5 matchs, absent 3, 5 et 9 semaines : 30 → 15, 8, 2 M$` · `Moins de 5 matchs, absent 6 mois : 1 M$` · `Moins de 5 matchs, absent jusqu'à la fin de la ligue : 1 M$`
+
+### CAL-10 · La luxury tax est annoncée
+- **Je suis** un manager
+- **Je vais sur** Free agency
+- **Je fais** : j'ouvre la page
+- **Je m'attends à** : en haut, je vois que la luxury tax commence à 200 M$ et ce qu'elle coûte ; si je la paie, c'est écrit
 - **Test** : écran
 
 ## 12. Classement, règles et données
@@ -648,6 +676,13 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je vais sur** Règles
 - **Je fais** : j'ouvre la page
 - **Je m'attends à** : je vois le budget de 165 M$ et les 10 bonus avec leur logo
+- **Test** : écran
+
+### REG-02 · Des règles pour tous les écrans
+- **Je suis** un manager, sur téléphone ou sur ordinateur
+- **Je vais sur** Règles
+- **Je fais** : je lis la page
+- **Je m'attends à** : elle ne parle ni de site ni d'application ; les règles des trades, des coupes, des blessés et de la luxury tax y sont
 - **Test** : écran
 
 ### SOC-01 · Discuter

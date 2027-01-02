@@ -1040,6 +1040,7 @@ label.fa-sort select{min-height:36px;width:auto;margin:0;padding:0 32px 0 12px;b
 .tr-sum .pri{margin-left:auto}
 .lux-tag{display:inline-flex;align-items:center;margin-left:6px;padding:2px 8px;border-radius:999px;background:linear-gradient(135deg,#FBBF24,#D97706);color:#3B1D02;font:800 10.5px/1.4 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;white-space:nowrap}
 .tr-lux{display:flex;align-items:center;gap:10px;padding:10px 14px;border-color:rgba(251,191,36,.45)}.tr-lux .lux-tag{margin-left:0}
+.lux-line{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13px;line-height:1.35;color:var(--mut)}.lux-line .lux-tag{margin-left:0;flex:none}.lux-line.on{color:var(--ink);font-weight:600}
 .tr-luxnote{margin:8px 0 0;color:#FBBF24}
 /* ===== Animations ===== */
 #app.pg-in{animation:pgIn .42s cubic-bezier(.2,.8,.2,1)}
@@ -1651,9 +1652,9 @@ dialog.fn-ask{border:0;border-radius:24px;padding:0;max-width:380px;width:calc(1
   /* Repositionne la pastille orange du menu à gauche, mesurée quand le menu était caché */
   const ind=document.querySelector('.sidenav .sn-ind'),a=document.querySelector('.sidenav .sn-item.on');if(ind&&a&&a.offsetWidth&&(was!==now||!ind.offsetWidth)){ind.hidden=false;ind.style.transition='none';Object.assign(ind.style,{top:a.offsetTop+'px',left:a.offsetLeft+'px',width:a.offsetWidth+'px',height:a.offsetHeight+'px'});void ind.offsetWidth;ind.style.transition=''}};
   f();addEventListener('resize',f)})();</script>
-<script src="config.js?v=20261231a"></script>
+<script src="config.js?v=20270102a"></script>
 <script src="firebase-config.js"></script>
-<script src="engine.js?v=20261230a"></script>
+<script src="engine.js?v=20270102a"></script>
 <script>
 {
 /* ================= Règles du jeu : tout vient de config.js, le calcul de engine.js ================= */
@@ -1708,7 +1709,7 @@ const score=E.score, coteFrom=E.coteFrom;
 /* Blessures : la cote baisse au prorata des semaines d'absence sur la durée de la saison (6 équipes = 5 semaines) */
 const seasonWeeks=()=>Math.max(1,((S.cfg?.teams||[]).length||6)-1);
 const weeksOut=inj=>E.weeksOut(inj,Date.now());
-const effCote=(base,inj)=>E.effCote(base,inj,Date.now(),seasonWeeks());
+const effCote=(base,inj,games)=>E.effCote(base,inj,Date.now(),seasonWeeks(),n(games));
 const INJ_FR={Abdomen:'abdomen',Achilles:"tendon d'Achille",Ankle:'cheville',Back:'dos',Calf:'mollet',Concussion:'commotion',Foot:'pied',Groin:'aine',Hamstring:'ischios',Hand:'main',Heel:'talon',Hip:'hanche',Illness:'malade',Knee:'genou',Leg:'jambe','Lower Leg':'jambe',Oblique:'oblique',Quadriceps:'quadriceps',Shoulder:'épaule',Toe:'orteil',Undisclosed:'non précisé',Wrist:'poignet',Finger:'doigt',Elbow:'coude',Thigh:'cuisse',Neck:'cou',Rest:'repos',Personal:'raisons perso'};
 function injLabel(p){const i=p?.inj;if(!i)return'';const w=weeksOut(i);const d=i.d?new Date(i.d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'';
   return(i.s==='Out'?'Absent':i.s==='Day-To-Day'?'Incertain':i.s)+' · '+(INJ_FR[i.ty]||i.ty||'blessure')+(d?' · retour estimé '+d:'')+(w>0?' (≈'+(w<1?Math.max(1,Math.round(w*7))+' j':Math.round(w*10)/10+' sem.')+')':'')}
@@ -1886,7 +1887,7 @@ const ackedTrades=()=>S.trades.flatMap(t=>(t.list||[]).map(x=>({...x,doc:t.id,fr
 const tradeMoves=()=>{const m=new Map();for(const x of ackedTrades()){for(const id of x.give)m.set(id,x.to);for(const id of x.get)m.set(id,x.from)}return m};
 const roster=k=>{const ps=pendingSold(k),mv=tradeMoves();return S.players.filter(p=>(mv.get(p.id)??p.owner)===k&&!ps.has(p.id)).sort((a,b)=>n(b.salary)-n(a.salary))};
 /* Coupe : on récupère la cote actuelle. Interdite pendant la première free agency : on ne coupe qu'une fois toutes les équipes faites (règle du 02/01/2027). */
-async function sellPlayer(k,p){const c=claimOf(k);if(firstFA())return toast('Tu pourras couper quand toutes les équipes seront faites');if(p.owner!==k)return toast('Ce joueur n\'est plus dans ton équipe');
+async function sellPlayer(k,p){const c=claimOf(k);if(firstFA())return toast('Tu pourras couper quand toutes les équipes seront faites');if(!cutsLeft(k))return toast('Tu as déjà coupé '+MAX_CUTS+' joueurs cette saison');if(p.owner!==k)return toast('Ce joueur n\'est plus dans ton équipe');
   const id=c?c.id:(S.actAs?'demo-'+k:S.uid);const{id:_,...rest}=c||{team:k};
   if(await save(db.doc('claims/'+id),{...rest,team:k,...(Array.isArray(rest.unw)?{unw:rest.unw.filter(x=>x!==p.id)}:{}),sales:[...salesOf(k),{p:p.id,s:n(p.salary),c:n(p.cote),at:Date.now()}]},p.name+' coupé : '+n(p.cote)+' M$ récupérés (sa cote actuelle)'))render()}
 /* Côté commissaire : rend libres les joueurs coupés */
@@ -1898,10 +1899,13 @@ const payroll=k=>roster(k).reduce((s,p)=>s+n(p.salary),0)+cutGap(k);
 /* Coupe : on récupère la cote actuelle du joueur, pas son salaire d'achat. L'écart (salaire - cote) reste compté dans la masse salariale
    (négatif si la cote a monté). Les coupes d'avant le 11/12/2026 (sans cote enregistrée) rendaient le salaire : écart nul. */
 const cutGap=k=>salesOf(k).reduce((t,s)=>t+(s.c==null?0:n(s.s)-n(s.c)),0);
-/* Luxury tax : un échange peut faire dépasser le salary cap de LUX_MAX M$ au plus ; l'équipe au-dessus du cap est en luxury tax */
-const LUX_MAX=C.luxuryMax??15,TRADE_CAP=BUDGET+LUX_MAX;const LUX_MALUS=C.luxuryMalus??10;
-const inLux=k=>payroll(k)>BUDGET;
-const luxTag=()=>h('span',{class:'lux-tag',title:'Au-dessus du salary cap de '+BUDGET+' M$'},'Luxury tax');
+/* Luxury tax : au-dessus de LUX_LINE M$ de salaires (seul un trade, ou une coupe gagnante, fait dépasser le cap) */
+const LUX_LINE=C.luxuryLine,LUX_MALUS=C.luxuryMalus??10;
+const inLux=k=>payroll(k)>LUX_LINE;
+const luxLine=k=>h('p',{class:'lux-line'+(inLux(k)?' on':'')},luxTag(),h('span',{},inLux(k)?'Tu dépasses '+LUX_LINE+' M$\u00a0: −'+LUX_MALUS+' pts à chaque match.':'Au-dessus de '+LUX_LINE+' M$ de salaires\u00a0: −'+LUX_MALUS+' pts à chaque match.'));
+/* Coupes : MAX_CUTS par équipe et par saison (les joueurs libérés par le commissaire ne comptent pas) */
+const MAX_CUTS=C.maxCuts,cutsLeft=k=>Math.max(0,MAX_CUTS-salesOf(k).length);
+const luxTag=()=>h('span',{class:'lux-tag',title:'Au-dessus de '+LUX_LINE+' M$ de salaires'},'Luxury tax');
 const cur=()=>Math.min(NB_J,Math.max(1,n(S.cfg?.journee)||1));
 /* Formats de ligue (4 à 20 équipes) : « ar » = aller-retour (chacun affronte les autres 2 fois), « fin » = on enchaîne les tours jusqu'à la fin de la saison régulière.
    Sans format (ligue historique) : le calendrier fixe de config.js (6 équipes, 10 journées). Nombre impair d'équipes : une équipe est exemptée à chaque journée. */
@@ -2048,7 +2052,7 @@ function leagueSummary(L,uid){
         if(l.r==='auto'||l.r==='tact'||l.r==='euro')add(cnt.six,l.p,k,n(l.s))}
       if(best)add(cnt.mvp,best[0],best[1],1)}}
   /* free agency : cote actuelle (= en fin de ligue quand elle est finie) − prix payé, pour chaque joueur gagné aux enchères */
-  for(const r of L.rounds||[])for(const[k,rec]of Object.entries(r.res||{}))for(const w of rec?.won||[]){if(!st[k])continue;const p=cat.get(w.p);if(p)st[k].gain+=n(effCote(p.base,p.inj))-n(w.a)}
+  for(const r of L.rounds||[])for(const[k,rec]of Object.entries(r.res||{}))for(const w of rec?.won||[]){if(!st[k])continue;const p=cat.get(w.p);if(p)st[k].gain+=n(effCote(p.base,p.inj,p.gp))-n(w.a)}
   const rank=Object.values(st).sort((x,y)=>y.v-x.v||(y.pf-y.pa)-(x.pf-x.pa));
   const NB=nbJOf(cfg),finished=!!cfg.over||(NB>0&&jDone>=NB);
   const lead=o=>{let m=0;for(const v of Object.values(o))m=Math.max(m,v);if(m<=0)return[];return Object.entries(o).filter(([,v])=>v===m).map(([id,v])=>{const[p,k]=id.split('|');return{p,k,v}})};
@@ -2173,7 +2177,7 @@ function go(t){const[t0,act]=String(t).split(':');t=t0;S.faAct=act||null;S.tab=t
 function render(){syncFormat();if(S.ok&&S.owner&&db&&S.cfg){autoMigrate();if(!S.cfg.open&&!serverAlive()){autoStats();autoCalc();applySales();autoTrades();autoLineups()}autoRound();if(!S.cfg.start&&!S.cfg.open&&!S.actAs&&!S.startBusy){S.startBusy=true;db.doc('league/config').set({...S.cfg,start:defaultStart()}).catch(()=>{}).finally(()=>{S.startBusy=false})}}if(S.ok&&db&&S.cfg)autoFaDone();if(S.ok&&S.owner&&S.cfg?.open)healOpenTeams();app.replaceChildren();document.querySelector('.bnav')?.remove();document.querySelector('.sidenav')?.remove();document.body.classList.remove('has-side');{const w=document.getElementById('who');w.replaceChildren();if(S.uid&&db)w.append(h('button',{type:'button',class:'who-btn','aria-label':'Mon profil',onclick:openProfile},myAvatar(),h('span',{class:'who-l'},'Mon profil')))}
   /* Version claude.ai : la ligue a déménagé sur le site web */
   if(window.claude?.use)app.append(h('a',{class:'move-banner',href:'https://tristanblanche92-coder.github.io/parquet/',target:'_blank',rel:'noopener'},
-    h('span',{class:'mb-ico','aria-hidden':'true'},'🏀'),h('span',{},h('strong',{},'Parquet a déménagé !'),h('small',{},'La ligue continue sur le nouveau site : connecte-toi avec Google et clique sur « Reprendre » ton équipe. Ce qui est fait ici n\'y sera plus repris.')),h('span',{class:'mb-go','aria-hidden':'true'},'→')));
+    h('span',{class:'mb-ico','aria-hidden':'true'},'🏀'),h('span',{},h('strong',{},'Parquet a déménagé !'),h('small',{},'La ligue continue sur la nouvelle adresse : connecte-toi avec Google et clique sur « Reprendre » ton équipe. Ce qui est fait ici n\'y sera plus repris.')),h('span',{class:'mb-go','aria-hidden':'true'},'→')));
   if(!db&&S.needLogin){app.append(loginScreen());return}
   if(!db){app.append(h('div',{class:'card'},h('p',{},S.fb?"Impossible d'accéder aux données de la ligue. Recharge la page ; si ça persiste, préviens le commissaire.":"Impossible d'accéder aux données de la ligue. Vérifie que tu es connecté et que le commissaire t'a donné l'accès Contributeur.")));return}
   if(!S.ok){app.append(h('p',{class:'muted'},'Chargement de la ligue…'));return}
@@ -2604,7 +2608,7 @@ function vFirstFA(){const me=myTeam(),ro=roster(me),pay=payroll(me),bd=myBidDoc(
     h('p',{class:'small',style:'margin:4px 0 0'},fin&&!miss?'On attend que les autres managers finissent la leur.':'Recrute '+MIN_ROSTER+' à '+MAX_ROSTER+' joueurs avec '+BUDGET+' M$.'+(ro.length&&miss?' Encore '+miss+' au minimum.':'')),
     h('div',{class:'ff-slots'},slots),
     h('div',{class:'fa-cap'},h('div',{class:'fa-cap-row'},h('span',{class:'fa-cap-l'},'Salary cap'),h('span',{},h('b',{class:'num'},String(pay+off)),' / '+BUDGET+' M$')),
-      h('div',{class:'fa-meter',role:'img','aria-label':pay+' M$ de salaires et '+off+' M$ d\x27offres sur '+BUDGET+' M$'},h('i',{style:'width:'+Math.min(100,pay/BUDGET*100)+'%'}),off?h('i',{class:'off',style:'width:'+Math.max(0,Math.min(100-pay/BUDGET*100,off/BUDGET*100))+'%'}):null))),
+      h('div',{class:'fa-meter',role:'img','aria-label':pay+' M$ de salaires et '+off+' M$ d\x27offres sur '+BUDGET+' M$'},h('i',{style:'width:'+Math.min(100,pay/BUDGET*100)+'%'}),off?h('i',{class:'off',style:'width:'+Math.max(0,Math.min(100-pay/BUDGET*100,off/BUDGET*100))+'%'}):null)),luxLine(me)),
     fin?null:h('div',{class:'fa-steps',role:'list','aria-label':'Comment faire ton équipe'},[['Choisis tes joueurs','Fais une offre secrète, au moins à leur cote.'],['Valide tes offres','Sans validation, elles ne comptent pas.'],['Découvre qui tu as obtenu',pre?'Le premier tour se joue au lancement de la ligue.':'Le tour se joue quand tout le monde a validé. On recommence jusqu\x27à ce que ton équipe soit complète.']].map(([t,d],i)=>h('div',{class:'fa-step'+(step===i+1?' on':step>i+1?' ok':''),role:'listitem','aria-current':step===i+1?'step':null},h('b',{},step>i+1?'✓':String(i+1)),h('span',{},h('strong',{},t),h('small',{},d))))),
     recapCard(me),bidsWho(me),vContrats());
   return box}
@@ -2617,9 +2621,9 @@ function vMercato(){if(firstFA())return vFirstFA();const me=myTeam(),pay=payroll
     h('div',{class:'fa-h-top'},h('h1',{},'Free agency'),sb?h('span',{class:'ph-chip fa-next'},h('i',{class:'ph-live'}),'Attribution '+dueLabel(nextEight())):null),
     h('div',{class:'fa-cap'},h('div',{class:'fa-cap-row'},h('span',{class:'fa-cap-l'},'Salary cap',inLux(me)?luxTag():null),h('span',{},h('b',{class:'num'},String(pay+off)),' / '+BUDGET+' M$')),
       h('div',{class:'fa-meter',role:'img','aria-label':pay+' M$ de salaires et '+off+' M$ d\x27offres sur '+BUDGET+' M$'},h('i',{style:'width:'+Math.min(100,pay/BUDGET*100)+'%'}),off?h('i',{class:'off',style:'width:'+Math.max(0,Math.min(100-pay/BUDGET*100,off/BUDGET*100))+'%'}):null),
-      off?h('div',{class:'fa-legend'},h('span',{},h('i'),'Salaires'),h('span',{},h('i',{class:'off'}),'Offres en cours')):null)),
+      off?h('div',{class:'fa-legend'},h('span',{},h('i'),'Salaires'),h('span',{},h('i',{class:'off'}),'Offres en cours')):null),luxLine(me)),
     h('div',{class:'fx-acts',role:'group','aria-label':'Actions'},
-      act('contrats','Couper / offrir un contrat',toDo?'Offres à valider':offers.length?offers.length+(offers.length>1?' offres en cours':' offre en cours'):(BUDGET-pay)+' M$ disponibles',toDo?'!':0),
+      act('contrats','Couper / offrir un contrat',toDo?'Offres à valider':offers.length?offers.length+(offers.length>1?' offres en cours':' offre en cours'):Math.max(0,BUDGET-pay)+' M$ disponibles',toDo?'!':0),
       act('trade','Trade deadline',nT?nT+(nT>1?' propositions reçues':' proposition reçue'):'Échanger des joueurs',nT),
       act('indesirables','Open to work',nU?nU+(nU>1?' joueurs signalés':' joueur signalé'):'Signaler un joueur indésirable')));
   if(A)box.append(h('button',{type:'button',class:'link fx-back',onclick:()=>pick(A)},'← Transactions de la ligue'),A==='trade'?vTrades():A==='indesirables'?vUnwanted():vContrats());
@@ -2688,8 +2692,8 @@ function vContrats(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.
   const box=h('div',{},top);
   if(S.faSub==='couper'){
   const sellBtn=p=>{const b=h('button',{type:'button',class:'link small',style:'min-height:32px',onclick:()=>{b.replaceWith(h('span',{class:'row small',style:'gap:6px;justify-content:flex-end'},h('span',{},'Couper '+p.name+' ? Tu récupères sa cote actuelle, '+n(p.cote)+' M$'+(n(p.cote)!==n(p.salary)?' (acheté '+n(p.salary)+' M$)':'')),h('button',{type:'button',class:'pri',style:'min-height:32px;padding:0 10px;font-size:13px',onclick:()=>sellPlayer(me,p)},'Oui, couper'),h('button',{type:'button',class:'link small',onclick:render},'Annuler')))}},'Couper');return b};
-  if(!ro.length)box.append(h('p',{class:'muted'},'Tu n\x27as pas encore de joueurs.'));else box.append(fxTip('cut','Couper un joueur','Couper te rend tout de suite la cote actuelle du joueur, et non le salaire auquel tu l\'as acheté. Un joueur coupé ne revient pas.'),
-    h('div',{class:'card'},ro.map(p=>h('div',{class:'line',style:'align-items:center'},h('span',{},pbtn(p,h('span',{class:'small muted',style:'display:block'},posLabel(p)+(p.avg!=null?' · score moyen '+p.avg:''))),p.inj?h('div',{class:'small bad'},injLabel(p)):null),h('span',{style:'display:flex;flex-direction:column;align-items:flex-end'},h('span',{class:'num'},p.salary+' M$'),sellBtn(p))))));
+  if(!ro.length)box.append(h('p',{class:'muted'},'Tu n\x27as pas encore de joueurs.'));else box.append(fxTip('cut','Couper un joueur','Couper te rend tout de suite la cote actuelle du joueur, et non le salaire auquel tu l\'as acheté. Tu peux couper '+MAX_CUTS+' joueurs au maximum par saison.'),h('p',{class:'small cut-left',style:'margin:0 0 10px',role:'status'},cutsLeft(me)?'Coupes restantes cette saison : '+cutsLeft(me)+' sur '+MAX_CUTS+'.':'Tu as utilisé tes '+MAX_CUTS+' coupes de la saison.'),
+    h('div',{class:'card'},ro.map(p=>h('div',{class:'line',style:'align-items:center'},h('span',{},pbtn(p,h('span',{class:'small muted',style:'display:block'},posLabel(p)+(p.avg!=null?' · score moyen '+p.avg:''))),p.inj?h('div',{class:'small bad'},injLabel(p)):null),h('span',{style:'display:flex;flex-direction:column;align-items:flex-end'},h('span',{class:'num'},p.salary+' M$'),cutsLeft(me)?sellBtn(p):null)))));
   const sold=salesOf(me);if(sold.length)box.append(h('p',{class:'small muted'},'Joueurs coupés : '+sold.map(s=>pname(s.p)+' ('+(s.c==null?s.s:s.c)+' M$ récupérés'+(s.done?'':', remis sur le marché sous peu')+')').join(', ')+'.'));
   return box}
   if(preReg)box.append(h('div',{class:'card pf-rec'},h('strong',{},'Les inscriptions sont encore ouvertes'),h('p',{class:'small',style:'margin:6px 0 0'},'Tes offres sont des pré-offres : prépare-les et valide-les dès maintenant, personne ne les voit. Aucun joueur n\x27est attribué tant que tout le monde n\x27a pas rejoint : le premier tour se joue au lancement de la ligue, dès que chacun a validé ses offres.')));
@@ -2981,25 +2985,23 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
 
 /* ---------- Échanges ---------- */
 const isAcked=id=>S.acks.some(a=>(a.ok||[]).includes(id));
-/* Équilibre salarial : comme en NBA, ce qu'on donne et ce qu'on reçoit doit valoir à peu près pareil (écart max TRADE_TOL du plus gros côté) */
-const TRADE_TOL=C.tradeTolerance??0.1,TOL_PCT=Math.round(TRADE_TOL*100);
+/* Salaires d'un trade : règle dans engine.js (tradeMax), réglages dans config.js */
+const TR=C.trade;
 const salOf=ids=>ids.reduce((s,id)=>s+n(pl(id)?.salary),0);
-function tradeBalance(give,get){const g=salOf(give),r=salOf(get),mx=Math.max(g,r),gap=Math.abs(g-r);
-  const ok=g>0&&r>0&&gap<=mx*TRADE_TOL+1e-9;const lo=Math.round(g*(1-TRADE_TOL)*10)/10,hi=Math.round(g/(1-TRADE_TOL)*10)/10;
-  return{g,r,ok,gap,lo,hi,pct:mx?Math.round(gap/mx*100):0,msg:!g||!r?'Chaque équipe doit donner au moins un joueur.':ok?'Salaires équilibrés ('+g+' M$ contre '+r+' M$).':'Salaires trop éloignés : '+g+' M$ donnés contre '+r+' M$ reçus (écart '+(mx?Math.round(gap/mx*100):0)+' %, max '+TOL_PCT+' %). Pour '+fmt(g)+' M$, il faut recevoir entre '+fmt(lo)+' et '+fmt(hi)+' M$.'}}
+const tradeSum=(give,get)=>({g:salOf(give),r:salOf(get)});
 /* Échanges : règles en pastilles, propositions en cartes « équipe A donne ⇄ équipe B donne », constructeur en deux colonnes à cocher d'un toucher */
 /* Contrôle commun d'un échange (envoi, acceptation, inscription automatique) : renvoie le motif du refus, ou '' si l'échange est valable */
 function tradeIssue(x){const rf=roster(x.from).map(p=>p.id),rt=roster(x.to).map(p=>p.id);
   if(!x.give.every(id=>rf.includes(id))||!x.get.every(id=>rt.includes(id)))return 'Les effectifs ont changé : échange impossible';
-  const tb=tradeBalance(x.give,x.get);if(!tb.ok)return tb.msg;const sal=salOf;
-  for(const[k,out,inn]of[[x.from,x.give,x.get],[x.to,x.get,x.give]]){const after=payroll(k)-sal(out)+sal(inn);
-    if(after>TRADE_CAP)return tname(k)+' dépasserait '+TRADE_CAP+' M$ ('+BUDGET+' M$ + '+LUX_MAX+' M$ de luxury tax)';
+  if(!x.give.length||!x.get.length)return 'Chaque équipe doit donner au moins un joueur.';const sal=salOf;
+  for(const[k,out,inn]of[[x.from,x.give,x.get],[x.to,x.get,x.give]]){const max=E.tradeMax(payroll(k),sal(out));
+    if(sal(inn)>max+1e-9)return 'Salaires trop éloignés : pour '+fmt(sal(out))+' M$ donnés, '+tname(k)+' peut recevoir '+fmt(Math.floor(max*100)/100)+' M$ au plus.';
     if(roster(k).length-out.length+inn.length>MAX_ROSTER)return tname(k)+' dépasserait '+MAX_ROSTER+' joueurs'}
   return ''}
-const luxNote=x=>{const sal=salOf;return[[x.from,x.give,x.get],[x.to,x.get,x.give]].map(([k,out,inn])=>[k,payroll(k)-sal(out)+sal(inn)]).filter(([,a])=>a>BUDGET).map(([k,a])=>tname(k)+' passerait en luxury tax ('+a+' M$) : −'+LUX_MALUS+' pts à chaque match.').join(' ')};
+const luxNote=x=>{const sal=salOf;return[[x.from,x.give,x.get],[x.to,x.get,x.give]].map(([k,out,inn])=>[k,payroll(k)-sal(out)+sal(inn)]).filter(([,a])=>a>LUX_LINE).map(([k,a])=>tname(k)+' passerait en luxury tax ('+a+' M$) : −'+LUX_MALUS+' pts à chaque match.').join(' ')};
 function vTrades(){const me=myTeam();
-  const box=h('div',{class:'tr-page'},fxTip('trade','Trade deadline','Les salaires échangés doivent se valoir à ±'+TOL_PCT+' %, et chaque équipe garde entre '+MIN_ROSTER+' et '+MAX_ROSTER+' joueurs. Un trade peut te faire monter jusqu\x27à '+TRADE_CAP+' M$, mais au-delà de '+BUDGET+' M$ tu paies la luxury tax (−'+LUX_MALUS+' pts par match). Il est conclu dès que l\x27autre manager accepte.'));
-  if(inLux(me))box.append(h('div',{class:'card tr-lux'},luxTag(),h('span',{class:'small'},'Ta masse salariale ('+payroll(me)+' M$) dépasse le salary cap de '+BUDGET+' M$.')));
+  const box=h('div',{class:'tr-page'},fxTip('trade','Trade deadline','Sous '+BUDGET+' M$ après le trade, tu peux recevoir ce que tu veux. Au-dessus, ce que tu reçois dépend de ce que tu donnes : le détail est dans les Règles. Chaque équipe garde entre '+MIN_ROSTER+' et '+MAX_ROSTER+' joueurs. Au-dessus de '+LUX_LINE+' M$, tu paies la luxury tax (−'+LUX_MALUS+' pts par match). Le trade est conclu dès que l\x27autre manager accepte.'));
+  if(inLux(me))box.append(h('div',{class:'card tr-lux'},luxTag(),h('span',{class:'small'},'Ta masse salariale ('+payroll(me)+' M$) dépasse '+LUX_LINE+' M$ : −'+LUX_MALUS+' pts à chaque match.')));
   const all=S.trades.flatMap(t=>(t.list||[]).map(x=>({...x,doc:t.id,from:t.team})));
   const mine=all.filter(x=>x.from===me),forMe=all.filter(x=>x.to===me);
   const pRow=id=>{const p=pl(id);return h('div',{class:'tr-pl'},p?avatar(p):h('span',{class:'av'}),h('span',{class:'tr-pl-n'},unwTag(p),h('strong',{},pname(id)),h('small',{},p?posLabel(p):'')),h('span',{class:'num tr-sal'},(p?.salary??0)+' M$'))};
@@ -3019,9 +3021,9 @@ function vTrades(){const me=myTeam();
     onclick:e=>{S.trTo=t.k;for(const b of teamsRow.children){const on=b===e.currentTarget;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on))}sel.give.clear();sel.get.clear();drawPick()}},teamAv(t.k,'pod-av sm'),h('span',{},h('strong',{},tname(t.k)),h('small',{},roster(t.k).length+' joueurs')))));
   const cols=h('div',{class:'tr-cols'});
   const sum=h('div',{class:'tr-sum'});
-  const drawSum=()=>{S.trSel={to:S.trTo,give:[...sel.give],get:[...sel.get]};const x={from:me,to:S.trTo,give:[...sel.give],get:[...sel.get]},b=tradeBalance(x.give,x.get),empty=!sel.give.size&&!sel.get.size,iss=empty?'':tradeIssue(x),lx=iss?'':luxNote(x);
+  const drawSum=()=>{S.trSel={to:S.trTo,give:[...sel.give],get:[...sel.get]};const x={from:me,to:S.trTo,give:[...sel.give],get:[...sel.get]},b=tradeSum(x.give,x.get),empty=!sel.give.size&&!sel.get.size,iss=empty?'':tradeIssue(x),lx=iss?'':luxNote(x);
     sum.replaceChildren(h('div',{class:'tr-tot'},h('span',{},h('small',{},'Tu donnes'),h('b',{class:'num'},b.g+' M$')),h('span',{class:'tr-swap','aria-hidden':'true'},'⇄'),h('span',{},h('small',{},'Tu reçois'),h('b',{class:'num'},b.r+' M$'))),
-      h('p',{class:'small tr-msg '+(empty?'muted':iss?'bad':'good'),role:'status'},empty?'Touche les joueurs à échanger. Les salaires doivent être équivalents à ±'+TOL_PCT+' % près.':iss||b.msg+(lx?' '+lx:'')),
+      h('p',{class:'small tr-msg '+(empty?'muted':iss?'bad':'good'),role:'status'},empty?'Touche les joueurs à échanger.':iss||'Salaires valables pour les deux équipes ('+fmt(b.g)+' M$ contre '+fmt(b.r)+' M$).'+(lx?' '+lx:'')),
       h('button',{type:'button',class:'pri',disabled:empty||!!iss,onclick:send},'Envoyer la proposition'))};
   const col=(title,k,set)=>{const ro=roster(k);return h('div',{class:'tr-col'},h('h3',{},title),...(ro.length?ro.map(p=>{const b=h('button',{type:'button',class:'tr-row'+(set.has(p.id)?' on':''),'aria-pressed':String(set.has(p.id)),onclick:()=>{set.has(p.id)?set.delete(p.id):set.add(p.id);const on=set.has(p.id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));drawSum()}},
       avatar(p),h('span',{class:'tr-pl-n'},unwTag(p),h('strong',{},p.name),h('small',{},posLabel(p)+(p.avg!=null?' · moy. '+p.avg:''))),h('span',{class:'num tr-sal'},p.salary+' M$'),h('span',{class:'tr-check','aria-hidden':'true'}));return b}):[h('p',{class:'muted small'},'Cette équipe n\x27a pas encore de joueurs.')]))};
@@ -3394,7 +3396,7 @@ function vScout(){const me=myTeam(),T=teams();const order=[...(me?[me]:[]),...T.
   box.append(h('div',{class:'card sc-tools'},h('div',{class:'sc-tools-top'},nSeg,h('label',{class:'sc-sort'},h('span',{class:'small muted'},'Trier par'),sortSel)),chips));
   const key=(SORT.find(s=>s[0]===S.scSort)||SORT[0])[2];
   const f1=v=>v==null?'–':(Math.round(v*10)/10).toLocaleString('fr-FR');
-  const card=k=>{const ro=roster(k).slice().sort((a,b)=>(key(b)??-1)-(key(a)??-1));const pay=payroll(k),os=offerStats(k),lux=pay>BUDGET;
+  const card=k=>{const ro=roster(k).slice().sort((a,b)=>(key(b)??-1)-(key(a)??-1));const pay=payroll(k),os=offerStats(k),lux=inLux(k);
     const avgs=ro.map(p=>ls(p,'sc')).filter(v=>v!=null),tAvg=avgs.length?avgs.reduce((s,v)=>s+v,0)/avgs.length:null;
     return h('section',{class:'sc-card card'+(k===me?' me':'')},
       h('header',{class:'sc-h'},teamJersey(k,40),userTap(h('div',{},h('strong',{},tname(k),k===me?h('span',{class:'sc-you'},'Toi'):null),h('small',{class:'muted'},mgr(k))),k),lux?luxTag():null),
@@ -3474,10 +3476,11 @@ function vSocial(){const groups=chatGroups();
 function vRules(){const T=(head,rows)=>h('div',{class:'scroll'},h('table',{},h('thead',{},h('tr',{},head.map(x=>h('th',{scope:'col'},x)))),h('tbody',{},rows.map(r=>h('tr',{},r.map(x=>h('td',{},x)))))));
   const root=h('div',{class:'rules'},pageHero('Règles du jeu','regles','Free agency, compo, barème, bonus : tout ce qui fait gagner un match.','Le règlement'),
     h('div',{class:'card'},h('p',{style:'margin:0'},'Chaque manager compose une équipe de vrais joueurs de basket avec 165 M$ de salaires. Deux fois par semaine, les équipes s\'affrontent : le score d\'une équipe est la somme des performances réelles de ses 5 titulaires. Le meilleur bilan remporte la saison.')),
-    h('h2',{},'Free agency'),h('ul',{},h('li',{},'Plafond de 165 M$, 10 joueurs minimum et 17 joueurs maximum par équipe.'),h('li',{},h('strong',{},'Minimum par poste : '+posTxt(posMin)+'.'),' Tu ne peux pas terminer ta première free agency sans eux, et le site te fait garder de quoi les recruter. Un joueur à double poste ne compte que pour un seul poste.'),h('li',{},'Un joueur « Open to work » est un joueur indésirable, dont son manager veut se séparer : c\x27est le moment de proposer un trade.'),h('li',{},'Un échange peut faire dépasser le plafond de '+LUX_MAX+' M$ au plus ('+TRADE_CAP+' M$) : son équipe passe alors en luxury tax et perd '+LUX_MALUS+' pts à chaque match tant qu\x27elle reste au-dessus de '+BUDGET+' M$. Un échange est conclu dès que les deux managers acceptent, sans validation du commissaire.'),h('li',{},'Tes offres ne comptent pour un tour que si tu cliques sur « Valider mes offres ». Tu peux les modifier jusqu\'à la clôture du tour.'),h('li',{},'Dès 10 joueurs, tu peux cliquer sur « Terminer ma free agency » : l\'argent restant est gardé pour recruter des agents libres pendant la saison. Les compos ouvrent quand toutes les équipes ont terminé.'),h('li',{},'La cote d\'un joueur est son prix plancher : 0,032 × (score moyen)², entre 1 et 40 M$. Le score moyen est calculé match par match avec le barème, sur la saison en cours. Moins de 5 matchs joués cette saison : on prend la saison passée.'),h('li',{},'Enchères à l\'aveugle : la plus grosse offre l\'emporte, à égalité la première envoyée. Les tours s\'enchaînent jusqu\'à 10 joueurs par équipe.'),h('li',{},'Un joueur n\'appartient qu\'à une équipe. En saison : échanges entre amis, joueur coupé remboursé.'),h('li',{},'Agents libres en saison : même principe d\x27enchère à l\x27aveugle, avec l\x27argent qu\x27il te reste (au moins la cote du joueur). Une offre faite un jour est tranchée le lendemain à 8 h, heure de Paris : la plus haute gagne, à égalité la première envoyée. Tu peux la modifier ou la retirer jusque-là.'),h('li',{},'Échanges : la somme des salaires donnés et celle des salaires reçus doivent être équivalentes, avec un écart de '+TOL_PCT+' % au maximum. Exemple : pour 20 M$ donnés, on peut recevoir entre '+String(Math.round(20*(1-TRADE_TOL)*10)/10).replace('.',',')+' et '+String(Math.round(20/(1-TRADE_TOL)*10)/10).replace('.',',')+' M$. Chaque équipe donne au moins un joueur.'),h('li',{},'Joueurs coupés : impossible pendant la première free agency. Une fois toutes les équipes faites, tu peux couper autant de joueurs que tu veux. Tu récupères tout de suite la cote actuelle du joueur coupé, et non le salaire auquel tu l\'as acheté : s\'il a pris de la valeur tu gagnes de la marge, s\'il en a perdu la différence reste comptée dans ta masse salariale. Le joueur redevient libre et tu peux enchérir sur un autre joueur disponible. Un joueur coupé ne revient pas.')),
-    T(['Rookies : rang à la draft','Cote'],[['1 à 4','12 M$'],['5 à 10','7 M$'],['11 à 20','4 M$'],['21 à 30','2 M$'],['2nd tour, non draftés','1 M$']]),
+    h('h2',{},'Free agency'),h('ul',{},h('li',{},'Plafond de 165 M$, 10 joueurs minimum et 17 joueurs maximum par équipe.'),h('li',{},h('strong',{},'Minimum par poste : '+posTxt(posMin)+'.'),' Tu ne peux pas terminer ta première free agency sans eux : garde toujours de quoi les recruter. Un joueur à double poste ne compte que pour un seul poste.'),h('li',{},'Un joueur « Open to work » est un joueur indésirable, dont son manager veut se séparer : c\x27est le moment de proposer un trade.'),h('li',{},h('strong',{},'Luxury tax : '+LUX_LINE+' M$.'),' Les enchères s\x27arrêtent à '+BUDGET+' M$, mais un trade peut faire monter une équipe plus haut. Au-dessus de '+LUX_LINE+' M$ de salaires, elle perd '+LUX_MALUS+' pts à chaque match, tant qu\x27elle y reste.'),h('li',{},'Tes offres ne comptent pour un tour que si tu les valides avec « Valider mes offres ». Tu peux les modifier jusqu\'à la clôture du tour.'),h('li',{},'Dès 10 joueurs, tu peux choisir « Terminer ma free agency » : l\'argent restant est gardé pour recruter des agents libres pendant la saison. Les compos ouvrent quand toutes les équipes ont terminé.'),h('li',{},'La cote d\'un joueur est son prix plancher : 0,032 × (score moyen)², entre 1 et 40 M$. Le score moyen est calculé match par match avec le barème, sur la saison en cours. Moins de 5 matchs joués cette saison : on prend la saison passée, et une blessure fait baisser la cote beaucoup plus vite.'),h('li',{},h('strong',{},'Blessé, avec moins de 5 matchs cette saison :'),' rien ne change pour une semaine d\x27absence ou moins. Ensuite, la cote est divisée par 2 toutes les 2 semaines d\x27absence. Un joueur à 30 M$ vaut au plus 15 M$ s\x27il manque 3 semaines, 8 M$ pour 5 semaines et 2 M$ pour 9 semaines. S\x27il ne revient pas avant la fin de la ligue : 1 M$.'),h('li',{},'Enchères à l\'aveugle : la plus grosse offre l\'emporte, à égalité la première envoyée. Les tours s\'enchaînent jusqu\'à 10 joueurs par équipe.'),h('li',{},'Un joueur n\'appartient qu\'à une équipe. En saison : trades entre managers et '+MAX_CUTS+' coupes au maximum.'),h('li',{},'Agents libres en saison : même principe d\x27enchère à l\x27aveugle, avec l\x27argent qu\x27il te reste (au moins la cote du joueur). Une offre faite un jour est tranchée le lendemain à 8 h, heure de Paris : la plus haute gagne, à égalité la première envoyée. Tu peux la modifier ou la retirer jusque-là.'),h('li',{},h('strong',{},'Trades : '),'chaque équipe donne au moins un joueur, et le trade est conclu dès que les deux managers acceptent, sans validation du commissaire. Une équipe qui reste sous '+BUDGET+' M$ après le trade peut recevoir ce qu\x27elle veut. Au-dessus, ce qu\x27elle reçoit dépend de ce qu\x27elle donne (tableau ci-dessous).'),h('li',{},'Joueurs coupés : impossible pendant la première free agency. Une fois toutes les équipes faites, tu peux couper '+MAX_CUTS+' joueurs au maximum par saison. Tu récupères tout de suite la cote actuelle du joueur coupé, et non le salaire auquel tu l\'as acheté : s\'il a pris de la valeur tu gagnes de la marge, s\'il en a perdu la différence reste comptée dans ta masse salariale. Le joueur redevient libre et tu peux enchérir sur un autre joueur disponible. Un joueur coupé ne revient pas.')),
+    T(['Trade : salaires donnés','Salaires reçus, au plus'],[['Jusqu\x27à 8,85 M$','le double + 0,25 M$'],['De 8,85 à 35,4 M$','+ '+fmt(TR.buffer)+' M$'],['Plus de 35,4 M$','125 % + 0,25 M$'],['Si l\x27équipe finit au-dessus de '+TR.hardLine+' M$','pas plus que les salaires donnés']]),
+    T(['Rookies : rang à la draft','Cote'],[['1er choix','15 M$'],['2 à 4','12 M$'],['5 à 10','7 M$'],['11 à 20','4 M$'],['21 à 30','2 M$'],['2nd tour, non draftés','1 M$']]),
     h('h2',{},'Calendrier'),h('p',{},'Journée impaire : matchs du lundi au mercredi. Journée paire : du jeudi au dimanche. Un seul match compte par joueur et par journée : tu choisis lequel, sinon c\'est le premier. La compo est figée au premier match de la fenêtre.'),
-    h('h2',{},'Compo et remplacements'),h('ul',{},h('li',{},'5 titulaires : 2 arrières (PG/SG), 2 ailiers (SF/PF) et 1 pivot (C). Un joueur à double poste, par exemple arrière-ailier, peut occuper les deux cases. Un banc, sans ordre.'),h('li',{},'Titulaire absent : remplacé automatiquement par le remplaçant du même poste qui a le meilleur score.'),h('li',{},'Jusqu\'à 5 remplacements tactiques, au même poste : « si mon titulaire fait moins de 20 points, tel remplaçant entre ». Le remplaçant apporte son propre score.'),h('li',{},'Joueur blessé : sa cote baisse en proportion des semaines d\'absence prévues sur la saison. Absent toute la saison : 1 M$.')),
+    h('h2',{},'Compo et remplacements'),h('ul',{},h('li',{},'5 titulaires : 2 arrières (PG/SG), 2 ailiers (SF/PF) et 1 pivot (C). Un joueur à double poste, par exemple arrière-ailier, peut occuper les deux cases. Un banc, sans ordre.'),h('li',{},'Titulaire absent : remplacé automatiquement par le remplaçant du même poste qui a le meilleur score.'),h('li',{},'Jusqu\'à 5 remplacements tactiques, au même poste : « si mon titulaire fait moins de 20 points, tel remplaçant entre ». Le remplaçant apporte son propre score.'),h('li',{},'Joueur blessé qui a joué 5 matchs ou plus : sa cote baisse en proportion des semaines d\'absence prévues sur la saison. Absent toute la saison : 1 M$.')),
     h('h2',{},'Barème'),h('p',{},'Score = points marqués + bonus de paliers − malus. Seul le palier le plus haut compte.'),
     T(['Stat','Paliers'],[['Rebonds','10 → +2 · 15 → +4 · 20 → +6 · 25 → +8 · 30 → +15'],['Passes','10 → +3 · 15 → +6 · 20 → +10 · 25 → +15 · 30 → +20'],['Contres','3 → +2 · 5 → +6 · 10 → +12'],['Interceptions','3 → +2 · 5 → +6 · 8 → +10'],['Paniers à 3 pts','5 → +2 · 8 → +5 · 10 → +10'],['Triple-double','+5'],['Clutch','+10']]),
     T(['Malus','Points'],[['5 pertes de balle ou plus','−3'],['8 pertes de balle ou plus','−10'],['Moins de 35 % au tir (12 tirs ou plus)','−5'],['Exclu','−10']]),
@@ -3678,7 +3681,7 @@ function openSettings(){document.querySelector('dialog.settings')?.remove();cons
     h('div',{class:'set-head'},h('strong',{tabindex:'-1',autofocus:true},'Paramètres'),h('span',{style:'display:flex;gap:6px'},themeBtn,h('button',{type:'button',class:'ico set-x','aria-label':'Fermer',onclick:close},'✕'))),
     h('div',{class:'set-body'},
       sec('Apparence',
-        setRow('Style',PREFS.style==='match'?'Soir de match : parquet et tableau d\x27affichage, en clair ou en sombre (en essai)':PREFS.style==='street'?'Playground : bitume, peinture et autocollants, en clair ou de nuit (en essai)':PREFS.style==='galaxy'?'Galaxie : ciel étoilé et nébuleuses, en clair ou en sombre selon le thème (en essai)':PREFS.style==='cards'?'Carte à collectionner : cartes façon années 90, recto clair ou dos sombre (en essai)':'Le style habituel du site',stylePick(v=>{setPref('style',v);document.querySelector('dialog.settings')?.remove();render();openSettings?.()})),
+        setRow('Style',PREFS.style==='match'?'Soir de match : parquet et tableau d\x27affichage, en clair ou en sombre (en essai)':PREFS.style==='street'?'Playground : bitume, peinture et autocollants, en clair ou de nuit (en essai)':PREFS.style==='galaxy'?'Galaxie : ciel étoilé et nébuleuses, en clair ou en sombre selon le thème (en essai)':PREFS.style==='cards'?'Carte à collectionner : cartes façon années 90, recto clair ou dos sombre (en essai)':'Le style habituel',stylePick(v=>{setPref('style',v);document.querySelector('dialog.settings')?.remove();render();openSettings?.()})),
         setRow('Thème',null,seg([['auto','Auto'],['light','Clair'],['dark','Sombre']],PREFS.theme,(v,el)=>{setTheme(v,el)},'Thème')),
         setRow('Taille du texte',null,seg([['s','A−'],['m','A'],['l','A+'],['xl','A++']],PREFS.text,v=>setPref('text',v),'Taille du texte')),
         sw('Affichage compact','Cartes plus serrées, plus d\'infos à l\'écran',PREFS.compact,v=>setPref('compact',v)),
@@ -3686,7 +3689,7 @@ function openSettings(){document.querySelector('dialog.settings')?.remove();cons
         sw('Ballon au clic sur les onglets','Le ballon qui rebondit avec des étincelles',PREFS.ball,v=>setPref('ball',v)),
         sw('Vibration au toucher','Petit retour sur téléphone quand tu changes d\'onglet',PREFS.haptic,v=>setPref('haptic',v))),
       sec('Jeu',
-        setRow('Page d\'ouverture','Ce qui s\'affiche quand tu ouvres le site',seg([['recap','Mon Parquet'],['saison','Saison'],['regles','Règles']],PREFS.start,v=>setPref('start',v),'Page d\'ouverture')),
+        setRow('Page d\'ouverture','Ce qui s\'affiche quand tu ouvres Parquet',seg([['recap','Mon Parquet'],['saison','Saison'],['regles','Règles']],PREFS.start,v=>setPref('start',v),'Page d\'ouverture')),
         setRow('Heure des matchs',null,seg([['local','France'],['ny','New York'],['la','Los Angeles']],PREFS.tz,v=>{setPref('tz',v);render()},'Heure des matchs')),
         sw('Animation de fin de tour','Le récap animé après chaque tour d\'enchères',PREFS.reveal,v=>setPref('reveal',v))),
       sec('Compte',...acct),
@@ -4056,7 +4059,7 @@ async function fbSpectate(){try{await S.auth.signInAnonymously();location.reload
    et le repli par redirection échoue sur un site github.io (le retour de Google est stocké sur firebaseapp.com, un autre domaine, que Safari isole). */
 async function fbLogin(){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
   try{await S.auth.signInWithPopup(p);try{localStorage.setItem('parquet-signed','1')}catch(e){}location.reload()}
-  catch(e){if(e?.code==='auth/popup-blocked')return toast('La fenêtre Google a été bloquée : autorise les fenêtres pour ce site, puis réessaie.');if(e?.code==='auth/operation-not-supported-in-this-environment'||e?.code==='auth/web-storage-unsupported')return toast('Ouvre le lien dans Safari ou Chrome (pas dans une appli de messagerie), puis reconnecte-toi.');
+  catch(e){if(e?.code==='auth/popup-blocked')return toast('La fenêtre Google a été bloquée : autorise les fenêtres pour Parquet, puis réessaie.');if(e?.code==='auth/operation-not-supported-in-this-environment'||e?.code==='auth/web-storage-unsupported')return toast('Ouvre le lien dans Safari ou Chrome (pas dans une appli de messagerie), puis reconnecte-toi.');
     if(e?.code!=='auth/popup-closed-by-user'&&e?.code!=='auth/cancelled-popup-request')toast('Connexion impossible : '+(e?.message||'réessaie'))}}
 function fbLogout(){try{localStorage.removeItem('parquet-signed')}catch(e){}S.auth?.signOut().then(()=>location.reload())}
 /* iPhone/iPad dans Safari : Safari efface les données d'un site (dont la connexion) quand on ne l'ouvre pas pendant 7 jours ; une app ajoutée à l'écran d'accueil garde les siennes */
@@ -4067,7 +4070,7 @@ function iosTip(force){if(!isIOS()||isStandalone())return null;try{if(!force&&lo
     h('span',{class:'small',style:'display:block;margin-top:2px'},'Pour rester connecté : touche ',h('b',{},'Partager'),' (le carré avec une flèche ↑) puis ',h('b',{},'« Sur l\'écran d\'accueil »'),'. Ouvre ensuite Parquet depuis l\'icône.')),
     force?null:h('button',{type:'button',class:'ico','aria-label':'Masquer',onclick:()=>{try{localStorage.setItem('parquet-ios-tip','0')}catch(e){}c.remove()}},'✕'));return c}
 /* Pied de page : liens vers les mentions légales et la confidentialité (page autonome, lisible sans être connecté) */
-function siteFooter(){return h('footer',{class:'site-foot'},h('a',{href:'mentions-legales.html#mentions'},'Mentions légales'),' · ',h('a',{href:'mentions-legales.html#confidentialite'},'Confidentialité'),' · ',h('span',{},'Site indépendant, non affilié à une ligue professionnelle'))}
+function siteFooter(){return h('footer',{class:'site-foot'},h('a',{href:'mentions-legales.html#mentions'},'Mentions légales'),' · ',h('a',{href:'mentions-legales.html#confidentialite'},'Confidentialité'),' · ',h('span',{},'Projet indépendant, non affilié à une ligue professionnelle'))}
 function loginScreen(){return h('div',{},h('div',{class:'card login-card'},h('img',{class:'mascot mascot-lg',src:'mascotte.svg',alt:'La mascotte de Parquet : un alien qui fait tourner un ballon',width:150,height:219}),h('h1',{},'Bienvenue dans Parquet'),h('p',{class:'muted'},'La ligue fantasy de basket entre amis. Connecte-toi avec ton compte Google pour rejoindre ta ligue.'),S.lostSession?h('p',{class:'small muted'},'Ce navigateur a effacé ta connexion (navigation privée, ou cookies supprimés à la fermeture). une fois reconnecté, tu le resteras tant que ces données ne sont pas effacées.'):null,iosTip(true),
   h('button',{type:'button',class:'pri google-btn',onclick:fbLogin},h('span',{class:'g-ico','aria-hidden':'true',innerHTML:'<svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>'}),'Se connecter avec Google'),
   h('p',{class:'small muted',style:'margin-top:12px'},'Seuls ton nom et ton adresse servent à te reconnaître dans la ligue.'),
@@ -4091,7 +4094,7 @@ async function start(){let user=null;
   const once=f=>{let d=false;return s=>{f(s);if(!d){d=true;ready()}else rerender()}};
   const err=e=>{if(e?.code==='permission-denied')S.denied=true;if(!S.ok){S.ok=true;clearTimeout(timer);render()}};
   const coll=(name,fn)=>db.collection(name).onSnapshot(once(s=>fn(s.docs.map(d=>({id:d.id,...d.data()})))),err);
-  const merge=()=>{const m=new Map(S.cat.map(p=>[p.id,{...p,cote:effCote(p.base,p.inj),owner:null,salary:0}]));
+  const merge=()=>{const m=new Map(S.cat.map(p=>[p.id,{...p,cote:effCote(p.base,p.inj,p.gp),owner:null,salary:0}]));
     for(const d of S.dbp){const c=m.get(d.id);m.set(d.id,c?{...c,owner:d.owner??null,salary:n(d.salary)}:{...d,custom:true,base:n(d.cote),cats:d.cats||'GFC',pos:d.pos||''})}S.players=[...m.values()]};
   /* Hors ligne, Firestore renvoie « document absent » depuis le cache : on attend la réponse du serveur avant de proposer de lancer la ligue */
   db.doc('league/config').onSnapshot({includeMetadataChanges:true},once(s=>{if(!s.exists&&s.metadata?.fromCache)return;S.cfgSeen=true;S.cfg=s.exists?s.data():null;merge()}),err);

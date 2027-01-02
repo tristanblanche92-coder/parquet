@@ -29,8 +29,9 @@
  * @property {number} ejectionMalus       Malus exclusion
  * @property {number} donkeyMalus         Effet du bonus Donkey (affiché « Rachid »)
  * @property {number} tieBreakBonus       Point donné au vainqueur de la prolongation au banc
- * @property {number} tradeTolerance      Écart de salaires toléré dans un échange (0.2 = 20 %)
- * @property {number} [luxuryMax]         Dépassement du salary cap permis par un échange (M$) : l'équipe passe en luxury tax
+ * @property {{ small: number, buffer: number, big: number, plus: number, hardLine: number }} trade  Trades : salaires qu'une équipe au-dessus du cap peut recevoir (voir tradeMax dans engine.js)
+ * @property {number} luxuryLine          Salaires au-dessus desquels une équipe est en luxury tax (M$)
+ * @property {number} maxCuts             Coupes autorisées par équipe et par saison
  * @property {number} [luxuryMalus]       Points retirés à chaque match d'une équipe en luxury tax
  * @property {{ coef: number, min: number, max: number, rookie: [dernierChoix: number, cote: number][] }} cote
  * @property {string[]} bonus             Noms des bonus
@@ -73,14 +74,16 @@ const PARQUET_CONFIG = Object.freeze({
     { cle: 'faible', part: 0.3, bonus: ['Canne', 'Avocat', 'Coach Thibs'] },
   ],
   tieBreakBonus: 1,
-  // Échanges : la masse salariale donnée et reçue doit être équivalente, écart max 10 % du plus gros des deux côtés
-  tradeTolerance: 0.2,
-  luxuryMax: 15,
+  // Trades. Sous le cap après l'échange : aucune limite. Au-dessus : le double du salaire donné (petits salaires), le salaire donné + buffer (moyens)
+  // ou 125 % (gros), plus 0,25 M$. Au-dessus de hardLine : jamais plus que ce qu'on donne.
+  trade: { small: 2, buffer: 9.1, big: 1.25, plus: 0.25, hardLine: 209 },
+  luxuryLine: 200,
+  maxCuts: 3,
   luxuryMalus: 10,
   cote: {
     coef: 0.032, min: 1, max: 40,
-    // Rookies : cote selon le rang à la draft (choix 1 à 4 : 12 M$, etc.) ; au-delà du dernier seuil : min
-    rookie: [[4, 12], [10, 7], [20, 4], [30, 2]],
+    // Rookies : cote selon le rang à la draft (choix 1 : 15 M$, choix 2 à 4 : 12 M$, etc.) ; au-delà du dernier seuil : min
+    rookie: [[1, 15], [4, 12], [10, 7], [20, 4], [30, 2]],
   },
   // Les 6 bonus d'origine : ligues lancées avant le tirage au sort (une fois chacun)
   bonus: ['Paul', 'Euro Step', 'Wilt Chamberlain', 'Donkey', 'Coach Thibs', 'No no no'],

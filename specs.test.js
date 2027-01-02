@@ -236,6 +236,11 @@ const T = {
     await cut('Arrière Num01', 'Tu récupères sa cote actuelle, 5 M$ (acheté 16.5 M$)'); p.eq('cote en baisse', await left(), '5 M$');
     await p.open(league({ season: true, claims: { A: { sales: [{ p: 'G20', s: 1, c: 4, done: true, at: 1 }] } } }), 'scouting'); p.ok('Scouting explique l\'écart', await p.has('Salaires 100 M$ − 3 M$ gagnés en coupant des joueurs'));
   },
+  async 'EFF-07'(p) {
+    const old = (k) => ({ A: { sales: ['G18', 'G19', 'G20'].slice(0, k).map((x) => ({ p: x, s: 1, c: 1, done: true, at: 1 })) } });
+    await p.open(league({ season: true, claims: old(2) }), FA); await p.click('Couper un joueur'); p.ok('il en reste 1', await p.has('Coupes restantes cette saison : 1 sur 3.')); await p.cut('Arrière Num04'); await p.click('Oui, couper');
+    await p.until('document.querySelector(".cut-left")?.textContent==="Tu as utilisé tes 3 coupes de la saison."', 'le message de fin'); p.eq('plus aucun bouton Couper', await p.js('return[...document.querySelectorAll("button")].filter(b=>b.textContent==="Couper").length'), 0);
+  },
   async 'EFF-02'(p) { await p.open(league({ season: true }), FA); await p.click('Couper un joueur'); await p.cut('Arrière Num04'); await wait(300); const d = await p.db(); p.eq('rien n\'a changé', [d['players/G4'].owner, d['claims/' + ME].sales], ['A', undefined]); },
   async 'EFF-03'(p) {
     await p.open(league({ rosters: ROSTER }), FA); await p.click('Terminer ma free agency'); await p.untilDb((d) => d['claims/' + ME].faDone, 'la fin de ma free agency');
@@ -252,8 +257,13 @@ const T = {
     p.eq('proposition', (await p.db())['trades/' + ME].list.map((x) => [x.to, x.give, x.get]), [['B', ['G1'], ['G5']]]);
   },
   async 'TRD-02'(p) {
-    await p.open(league({ season: true, 'players/G5': { owner: 'B', salary: 20 } }), TR); await p.pick(0, 'Arrière Num01'); await p.pick(1, 'Arrière Num05');
-    p.eq('envoi bloqué, avec la raison', await p.js('return[[...document.querySelectorAll("button")].find(b=>b.textContent==="Envoyer la proposition").disabled,document.querySelector(".tr-msg").classList.contains("bad"),document.querySelector(".tr-msg").textContent.length>10]'), [true, true, true]);
+    await p.open(league({ season: true, sal: 16.5, 'players/G5': { owner: 'B', salary: 30 } }), TR); await p.pick(0, 'Arrière Num01'); await p.pick(1, 'Arrière Num05');
+    p.eq('envoi bloqué, avec la raison', await p.js('return[[...document.querySelectorAll("button")].find(b=>b.textContent==="Envoyer la proposition").disabled,document.querySelector(".tr-msg").classList.contains("bad"),document.querySelector(".tr-msg").textContent.includes("peut recevoir 25,6 M$ au plus")]'), [true, true, true]);
+  },
+  async 'TRD-05'(p) {
+    const ok = () => p.js('return![...document.querySelectorAll("button")].find(b=>b.textContent==="Envoyer la proposition").disabled');
+    await p.open(league({ season: true, 'players/G5': { owner: 'B', salary: 40 } }), TR); await p.pick(0, 'Arrière Num01'); await p.pick(1, 'Arrière Num05'); p.eq('10 contre 40 M$, sous le cap', await ok(), true);
+    await p.open(league({ season: true, sal: 16.5, 'players/G5': { owner: 'B', salary: 25.5 } }), TR); await p.pick(0, 'Arrière Num01'); await p.pick(1, 'Arrière Num05'); p.eq('16,5 contre 25,5 M$, au-dessus du cap', await ok(), true); p.ok('pas encore de luxury tax', !(await p.has('passerait en luxury tax')));
   },
   async 'TRD-03'(p) {
     await p.open(league({ season: true, 'trades/uB': { team: 'B', list: [{ id: 'x1', to: 'A', give: ['G5'], get: ['G1'], t: Date.now() }] } }), TR); await p.click('Accepter l\'échange');
@@ -319,10 +329,19 @@ const T = {
   },
 
   async 'CAL-07'(p) { await p.open(played(), 'resultats'); await p.untilDb((d) => d['journees/j1'].res?.A, 'le calcul de la journée'); p.eq('5 titulaires à 20 points', (await p.db())['journees/j1'].res.A.total, 100); await p.go('resultats'); p.ok('score à l\'écran', await p.js('return[...document.querySelectorAll(".res-match")].some(m=>/Club A/i.test(m.innerText)&&/\\b100\\b/.test(m.innerText))')); },
-  async 'CAL-08'(p) { await p.open(played(17), 'resultats'); await p.untilDb((d) => d['journees/j1'].res?.A, 'le calcul de la journée'); const r = (await p.db())['journees/j1'].res; p.eq('170 M$ de salaires : 100 − 10', [r.A.total, r.A.lux], [90, true]); },
+  async 'CAL-08'(p) { for (const [sal, want] of [[17, [100, false]], [20.5, [90, true]]]) { await p.open(played(sal), 'resultats'); await p.untilDb((d) => d['journees/j1'].res?.A, 'le calcul de la journée'); const r = (await p.db())['journees/j1'].res; p.eq(sal * 10 + ' M$ de salaires', [r.A.total, !!r.A.lux], want); } },
+  async 'CAL-10'(p) {
+    const line = () => p.js('const e=document.querySelector(".fa-hero .lux-line");return[e.textContent.replace(/\u00a0/g," "),e.classList.contains("on")]'), info = ['Luxury taxAu-dessus de 200 M$ de salaires : −10 pts à chaque match.', false];
+    await p.open(league(), 'mercato'); p.eq('première free agency', await line(), info); await p.open(league({ season: true }), 'mercato'); p.eq('en saison', await line(), info); await wait(450); p.eq('dépassement', await p.over(), 0);
+    await p.open(league({ season: true, sal: 20.5 }), 'mercato'); p.eq('à 205 M$', await line(), ['Luxury taxTu dépasses 200 M$ : −10 pts à chaque match.', true]);
+  },
   async 'CLA-01'(p) {
     await p.open(played(), 'classement'); await p.untilDb((d) => d['journees/j1'].res?.A, 'le calcul de la journée'); await wait(300); await p.go('classement');
     p.ok('A est premier avec 1 victoire', await p.js('const l=document.querySelector(".lb-list li").innerText;return /Club A/i.test(l)&&/1 V . 0 D/.test(l)'));
+  },
+  async 'REG-02'(p) {
+    await p.open(league({ season: true }), 'regles'); const t = await p.js('return document.querySelector(".rules").textContent'); p.eq('ni site ni application', t.match(/\bsites?\b|\bapplis?\b|\bapplications?\b|\bNBA\b/gi), null);
+    for (const x of ['Luxury tax : 200 M$', '3 joueurs au maximum par saison', 'divisée par 2 toutes les 2 semaines', '1er choix15 M$', '2 à 412 M$', 'le double + 0,25 M$']) p.ok(x, t.includes(x)); await wait(450); p.eq('dépassement', await p.over(), 0);
   },
   async 'REG-01'(p) {
     await p.open(league({ season: true }), 'regles'); p.ok('budget', await p.has('165 M$')); p.eq('bonus', await p.js('return document.querySelectorAll(".rules .bcard").length'), 10);

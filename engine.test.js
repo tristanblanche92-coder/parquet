@@ -36,13 +36,28 @@
   eq('Cote plafonnée à 40 M$ (score moyen 37,2)', E.coteFrom(37.2), 40);
   eq('Cote 0,032 × 29² = 27 M$', E.coteFrom(29), 27);
   eq('Cote minimum 1 M$', E.coteFrom(0), 1);
-  eq('Rookie choix n° 1 = 12 M$', E.rookieCote(1), 12);
+  eq('Rookie choix n° 1 = 15 M$', E.rookieCote(1), 15);
+  eq('Rookie choix n° 2 à 4 = 12 M$', [2, 4, 5].map(E.rookieCote), [12, 12, 7]);
   eq('Rookie choix n° 25 = 2 M$', E.rookieCote(25), 2);
   eq('Rookie non drafté = 1 M$', E.rookieCote(0), 1);
   const now = Date.parse('2026-11-25T12:00:00');
   eq('Blessé 3,7 semaines sur 5 : 27 → 7 M$', E.effCote(27, { s: 'Out', d: '2026-12-21' }, now, 5), 7);
   eq('Blessé plus longtemps que la saison : 1 M$', E.effCote(40, { s: 'Out', d: '2027-01-15' }, now, 5), 1);
   eq('Date de retour passée : cote normale', E.effCote(27, { s: 'Out', d: '2026-11-20' }, now, 5), 27);
+
+  const out = (/** @type {number} */ days) => ({ s: 'Out', d: new Date(now + days * 864e5).toISOString().slice(0, 10) });
+  eq('Moins de 5 matchs, absent 5 jours : cote inchangée', E.effCote(30, out(5), now, 20, 0), 30);
+  eq('Moins de 5 matchs, absent 3, 5 et 9 semaines : 30 → 15, 8, 2 M$', [21, 35, 63].map((d) => E.effCote(30, out(d), now, 20, 4)), [15, 8, 2]);
+  eq('Moins de 5 matchs, absent 6 mois : 1 M$', E.effCote(40, out(182), now, 30, 0), 1);
+  eq('Moins de 5 matchs, absent jusqu\'à la fin de la ligue : 1 M$', E.effCote(30, out(36), now, 5, 0), 1);
+
+  // ---------- Trades ----------
+  eq('Trade sous le cap : tout ce qui tient sous 165 M$', E.tradeMax(120, 5), 50);
+  eq('Trade au-dessus du cap, petit salaire : le double + 0,25', E.tradeMax(165, 4), 8.25);
+  eq('Trade au-dessus du cap, salaire moyen : + 9,1', E.tradeMax(165, 20), 29.1);
+  eq('Trade au-dessus du cap, gros salaire : 125 % + 0,25', E.tradeMax(165, 40), 50.25);
+  eq('Trade : pas plus haut que 209 M$ en recevant plus', E.tradeMax(205, 20), 24);
+  eq('Trade au-dessus de 209 M$ : pas plus que le salaire donné', E.tradeMax(215, 20), 20);
 
   // ---------- Postes ----------
   const pos = /** @type {Record<string,string>} */ ({ g1: 'G', g2: 'G', g3: 'GF', f1: 'F', f2: 'F', c1: 'C', c2: 'C', c3: 'FC' });

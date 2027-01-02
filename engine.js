@@ -87,12 +87,25 @@ function createEngine(C) {
   /** Semaines d'absence restantes. @param {Injury|null|undefined} inj @param {number} nowMs */
   const weeksOut = (inj, nowMs) => (inj && inj.d ? Math.max(0, (Date.parse(inj.d + 'T12:00:00') - nowMs) / (7 * 864e5)) : 0);
 
-  /** Cote baissée au prorata de l'absence sur la saison. @param {number} base @param {Injury|null|undefined} inj @param {number} nowMs @param {number} seasonWeeks */
-  function effCote(base, inj, nowMs, seasonWeeks) {
-    const w = weeksOut(inj, nowMs);
-    if (w <= 0) return base;
+  /**
+   * Cote d'un joueur blessé. 5 matchs joués ou plus cette saison : baisse au prorata de l'absence.
+   * Moins de 5 matchs (sa cote vient de la saison passée) : rien la première semaine, puis divisée par 2 toutes les 2 semaines d'absence.
+   * Absent jusqu'à la fin de la ligue : cote minimale.
+   * @param {number} base @param {Injury|null|undefined} inj @param {number} nowMs @param {number} seasonWeeks @param {number} [games] Matchs joués cette saison
+   */
+  function effCote(base, inj, nowMs, seasonWeeks, games = 5) {
+    const w = weeksOut(inj, nowMs), few = games < 5;
+    if (w <= 0 || (few && w <= 1)) return base;
     if (w >= seasonWeeks) return C.cote.min;
-    return Math.max(C.cote.min, Math.round(base * (1 - w / seasonWeeks)));
+    const k = few ? Math.min(0.5 ** ((w - 1) / 2), (seasonWeeks - w) / (seasonWeeks - 1)) : 1 - w / seasonWeeks;
+    return Math.max(C.cote.min, Math.round(base * k));
+  }
+
+  /** Salaires qu'une équipe peut recevoir au plus dans un trade. @param {number} payroll Masse salariale avant le trade @param {number} give Salaires donnés */
+  function tradeMax(payroll, give) {
+    const t = C.trade, base = payroll - give;
+    const match = Math.max(Math.min(give * t.small + t.plus, give + t.buffer), give * t.big + t.plus);
+    return Math.max(C.budget - base, Math.min(match, t.hardLine - base), give);
   }
 
   /** Place 5 titulaires dans les cases 2 arrières / 2 ailiers / 1 pivot, ou null si impossible. @param {string[]} ids @param {CatsOf} catsOf @returns {string[]|null} */
@@ -259,7 +272,7 @@ function createEngine(C) {
   /** Affiches d'une journée (indices d'équipes) : aller puis retour inversé. @param {number} j */
   const fixtures = (j) => C.rounds[(j - 1) % C.rounds.length].map(([x, y]) => (j > C.rounds.length ? [y, x] : [x, y]));
 
-  return { tier, score, breakdown, coteFrom, rookieCote, weeksOut, effCote, assignSlots, resolveBonuses, lineup, match, bonusHand, offerAmounts, fixtures };
+  return { tier, score, breakdown, coteFrom, rookieCote, weeksOut, effCote, tradeMax, assignSlots, resolveBonuses, lineup, match, bonusHand, offerAmounts, fixtures };
 }
 
 if (typeof window !== 'undefined') /** @type {any} */ (window).ParquetEngine = createEngine(/** @type {any} */ (window).PARQUET_CONFIG);
