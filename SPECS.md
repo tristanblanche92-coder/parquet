@@ -158,11 +158,11 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je m'attends à** : couper, « Trade deadline » et « Open to work » apparaissent
 - **Test** : écran
 
-### OUV-04 · Jamais bloqué
-- **Je suis** un manager à qui il manque un poste, sans assez d'argent ou avec déjà 10 joueurs
+### OUV-04 · On ne coupe pas pendant la première free agency
+- **Je suis** un manager qui constitue son équipe, même s'il lui manque un poste ou de l'argent
 - **Je vais sur** Free agency
 - **Je fais** : j'ouvre la page
-- **Je m'attends à** : elle me propose, dans ce cas seulement, de couper un joueur
+- **Je m'attends à** : couper n'est jamais proposé, et je ne peux pas récupérer d'argent sur un joueur ; si je n'ai plus de quoi compléter mon équipe, la page me dit de demander au commissaire de libérer un joueur (prix payé rendu)
 - **Test** : écran
 
 ### OUV-05 · Avant le lancement, même écran
@@ -211,7 +211,7 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je suis** un manager d'une ligue dont un tour a été joué avant la règle (31 décembre 2026)
 - **Je vais sur** Free agency
 - **Je fais** : je termine avec 10 joueurs sans pivot
-- **Je m'attends à** : c'est accepté, et je peux aussi couper un joueur pour recruter ce qu'il me manque
+- **Je m'attends à** : c'est accepté ; je pourrai couper un joueur une fois toutes les équipes faites
 - **Test** : écran
 
 ## 5. Offres (free agency)
@@ -398,10 +398,10 @@ La ligne **Test** dit comment la spec est vérifiée :
 ## 8. Effectif
 
 ### EFF-01 · Couper un joueur
-- **Je suis** un manager
+- **Je suis** un manager, une fois toutes les équipes de la ligue faites
 - **Je vais sur** Free agency → Couper / offrir un contrat, « Couper un joueur »
 - **Je fais** : « Couper », puis « Oui, couper »
-- **Je m'attends à** : il quitte mon effectif et je récupère le prix payé, pas sa cote actuelle
+- **Je m'attends à** : il quitte mon effectif et je récupère sa cote actuelle, pas son prix d'achat
 - **Test** : écran
 
 ### EFF-02 · Couper demande une confirmation
@@ -432,11 +432,11 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je m'attends à** : il est signalé à toute la ligue, puis ne l'est plus
 - **Test** : écran
 
-### EFF-06 · Couper ne fait jamais dépasser le salary cap
-- **Je suis** un manager dont un joueur a pris ou perdu de la valeur
+### EFF-06 · La cote a changé depuis l'achat
+- **Je suis** un manager dont un joueur a pris ou perdu de la valeur, une fois toutes les équipes faites
 - **Je vais sur** Free agency → Couper / offrir un contrat, « Couper un joueur »
-- **Je fais** : je le coupe, puis je recrute avec l'argent rendu
-- **Je m'attends à** : je récupère toujours le prix payé, que sa cote ait monté ou baissé, donc couper ne me fait jamais dépasser 165 M$ de salaires ; les coupes faites avant cette règle ne changent pas, et Scouting montre leur écart
+- **Je fais** : je le coupe
+- **Je m'attends à** : je récupère sa cote actuelle : je gagne la différence si elle a monté, je la perds si elle a baissé ; Scouting montre cet écart
 - **Test** : écran
 
 ## 9. Trades

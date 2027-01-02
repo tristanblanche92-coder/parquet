@@ -104,9 +104,10 @@ const T = {
     await p.click('Terminer ma free agency'); await p.until(OPTIONS + '.length===3', 'les trois options'); p.eq('après', await p.js('return' + OPTIONS), ['Couper / offrir un contrat', 'Trade deadline', 'Open to work']);
   },
   async 'OUV-04'(p) {
-    const l = league({ rosters: { A: ROSTER.A.slice(0, 8) }, sal: 20.5 }); await p.open(l, 'mercato'); await p.click('Couper un joueur'); await p.cut('Arrière Num04'); await p.click('Oui, couper');
-    await p.untilDb((d) => d['claims/' + ME].sales?.length === 1, 'la coupe'); await p.until('document.querySelectorAll(".fa-pl").length>0', 'le retour aux offres'); p.eq('couper n\'est plus proposé', await p.js('return ' + p.btn('Couper un joueur')), false);
-    await p.open(league({ rosters: { A: [...ROSTER.A.filter((x) => x[0] !== 'C'), 'G17', 'F17'] } }), 'mercato'); p.eq('10 joueurs sans pivot : couper est proposé', await p.js('return ' + p.btn('Couper un joueur')), true);
+    const no = async (what) => { p.eq(what + ' : couper absent', await p.js('return ' + p.btn('Couper un joueur')), false); };
+    await p.open(league({ rosters: { A: ROSTER.A.slice(0, 8) } }), 'mercato'); await no('équipe en cours'); p.ok('pas d\'alerte', !(await p.has('demande au commissaire')));
+    await p.open(league({ rosters: { A: [...ROSTER.A.filter((x) => x[0] !== 'C'), 'G17', 'F17'] } }), 'mercato'); await no('10 joueurs sans pivot');
+    await p.open(league({ rosters: { A: ROSTER.A.slice(0, 8) }, sal: 20.5 }), 'mercato'); await no('plus assez d\'argent'); p.ok('le commissaire peut aider', await p.has('demande au commissaire de libérer un de tes joueurs'));
   },
   async 'OUV-05'(p) {
     const l = league({ rosters: {} }); l['league/config'].open = true; await p.open(l, 'mercato'); p.ok('titre', await p.has('Construis ton équipe')); p.eq('options absentes', await p.js('return' + OPTIONS), []); p.ok('pré-offres', await p.js('return ' + p.btn('Pré-offre')));
@@ -145,7 +146,7 @@ const T = {
     await p.amount(0, 75); await p.click('Valider mes offres'); await p.toast('Offres validées'); p.eq('validé', [(await p.bid()).validated, (await p.bid()).offers[0].a], [true, 75]);
   },
   async 'OUV-11'(p) {
-    await p.open(league({ rosters: { A: [...ROSTER.A.filter((x) => x[0] !== 'C'), 'G17', 'F17'] }, ...ROUNDS }), 'mercato'); p.eq('terminer et couper possibles', await p.js('return[' + p.btn('Terminer ma free agency') + ',' + p.btn('Couper un joueur') + ']'), [true, true]);
+    await p.open(league({ rosters: { A: [...ROSTER.A.filter((x) => x[0] !== 'C'), 'G17', 'F17'] }, ...ROUNDS }), 'mercato'); p.eq('terminer oui, couper non', await p.js('return[' + p.btn('Terminer ma free agency') + ',' + p.btn('Couper un joueur') + ']'), [true, false]);
   },
 
   async 'OFF-01'(p) {
@@ -226,14 +227,14 @@ const T = {
   },
 
   async 'EFF-01'(p) {
-    await p.open(league({ season: true }), FA); await p.click('Couper un joueur'); await p.cut('Arrière Num04'); await p.click('Oui, couper'); await p.toast('10 M$ récupérés'); await p.until('document.querySelectorAll(".fa-kpi b")[1].textContent==="9 / 17"', '9 joueurs dans l\'effectif');
-    p.eq('10 joueurs à 10 M$ : 65 + les 10 payés (sa cote est de 20)', await p.js('return[...document.querySelectorAll(".fa-kpi b")].slice(0,2).map(x=>x.textContent)'), ['75 M$', '9 / 17']);
+    await p.open(league({ season: true }), FA); await p.click('Couper un joueur'); await p.cut('Arrière Num04'); await p.click('Oui, couper'); await p.toast('20 M$ récupérés'); await p.until('document.querySelectorAll(".fa-kpi b")[1].textContent==="9 / 17"', '9 joueurs dans l\'effectif');
+    p.eq('10 joueurs à 10 M$ : 65 + sa cote de 20', await p.js('return[...document.querySelectorAll(".fa-kpi b")].slice(0,2).map(x=>x.textContent)'), ['85 M$', '9 / 17']);
   },
   async 'EFF-06'(p) {
     const left = () => p.js('return document.querySelector(".fa-kpi b").textContent'), cut = async (name, txt) => { await p.open(league({ season: true, sal: 16.5 }), FA); p.eq('au plafond', await left(), '0 M$'); await p.click('Couper un joueur'); await p.cut(name); p.ok('annonce : ' + txt, await p.has(txt)); await p.click('Oui, couper'); await p.untilDb((d) => d['claims/' + ME].sales?.length === 1, 'la coupe'); await wait(300); };
-    await cut('Arrière Num04', 'Tu récupères 16.5 M$, le prix payé.'); p.eq('cote de 20 : le prix payé', await left(), '16.5 M$');
-    await cut('Arrière Num01', 'Tu récupères 16.5 M$, le prix payé.'); p.eq('cote de 5 : le prix payé', await left(), '16.5 M$');
-    await p.open(league({ season: true, claims: { A: { sales: [{ p: 'G20', s: 1, c: 4, done: true, at: 1 }] } } }), 'scouting'); p.ok('ancienne coupe inchangée, expliquée dans Scouting', await p.has('Salaires 100 M$ − 3 M$ gagnés en coupant des joueurs'));
+    await cut('Arrière Num04', 'Tu récupères sa cote actuelle, 20 M$ (acheté 16.5 M$)'); p.eq('cote en hausse', await left(), '20 M$');
+    await cut('Arrière Num01', 'Tu récupères sa cote actuelle, 5 M$ (acheté 16.5 M$)'); p.eq('cote en baisse', await left(), '5 M$');
+    await p.open(league({ season: true, claims: { A: { sales: [{ p: 'G20', s: 1, c: 4, done: true, at: 1 }] } } }), 'scouting'); p.ok('Scouting explique l\'écart', await p.has('Salaires 100 M$ − 3 M$ gagnés en coupant des joueurs'));
   },
   async 'EFF-02'(p) { await p.open(league({ season: true }), FA); await p.click('Couper un joueur'); await p.cut('Arrière Num04'); await wait(300); const d = await p.db(); p.eq('rien n\'a changé', [d['players/G4'].owner, d['claims/' + ME].sales], ['A', undefined]); },
   async 'EFF-03'(p) {
