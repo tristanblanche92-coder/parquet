@@ -401,7 +401,7 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je suis** un manager
 - **Je vais sur** Free agency → Couper / offrir un contrat, « Couper un joueur »
 - **Je fais** : « Couper », puis « Oui, couper »
-- **Je m'attends à** : il quitte mon effectif et je récupère sa cote actuelle, mais jamais plus que le prix payé
+- **Je m'attends à** : il quitte mon effectif et je récupère le prix payé, pas sa cote actuelle
 - **Test** : écran
 
 ### EFF-02 · Couper demande une confirmation
@@ -433,10 +433,10 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Test** : écran
 
 ### EFF-06 · Couper ne fait jamais dépasser le salary cap
-- **Je suis** un manager dont un joueur a pris de la valeur
+- **Je suis** un manager dont un joueur a pris ou perdu de la valeur
 - **Je vais sur** Free agency → Couper / offrir un contrat, « Couper un joueur »
 - **Je fais** : je le coupe, puis je recrute avec l'argent rendu
-- **Je m'attends à** : je récupère le prix payé, pas plus, donc mes salaires ne dépassent jamais 165 M$ ; s'il a perdu de la valeur, je récupère sa cote, et Scouting montre la différence
+- **Je m'attends à** : je récupère toujours le prix payé, que sa cote ait monté ou baissé, donc couper ne me fait jamais dépasser 165 M$ de salaires ; les coupes faites avant cette règle ne changent pas, et Scouting montre leur écart
 - **Test** : écran
 
 ## 9. Trades
