@@ -183,7 +183,7 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je suis** un manager
 - **Je vais sur** Tactique, ou Free agency pendant la saison
 - **Je fais** : j'ouvre la page
-- **Je m'attends à** : un rappel bien visible « 2 arrières, 2 ailiers et 1 pivot », avec ce que j'ai déjà et ce qu'il me manque ; dans Free agency, il ne vient que s'il me manque un poste
+- **Je m'attends à** : une ligne discrète, sans cadre, me dit ce qu'il me manque pour mon 5 de départ ; si j'ai tout, aucun rappel
 - **Test** : écran
 
 ### OUV-08 · Minimum par poste
@@ -502,7 +502,7 @@ La ligne **Test** dit comment la spec est vérifiée :
 ### TAC-01 · Enregistrer ma tactique
 - **Je suis** un manager
 - **Je vais sur** Tactique
-- **Je fais** : je choisis mes 5 titulaires, puis « Enregistrer la tactique »
+- **Je fais** : je choisis mes 5 titulaires, puis « Valider ma tactique »
 - **Je m'attends à** : ils sont enregistrés et toujours là après un rechargement
 - **Test** : écran
 
@@ -516,7 +516,7 @@ La ligne **Test** dit comment la spec est vérifiée :
 ### TAC-03 · Modifier une tactique enregistrée
 - **Je suis** un manager
 - **Je vais sur** Tactique
-- **Je fais** : je change un titulaire, puis « Enregistrer » dans la barre du bas
+- **Je fais** : je change un titulaire, puis « Valider » dans la barre du bas
 - **Je m'attends à** : le nouveau titulaire est enregistré
 - **Test** : écran
 
@@ -587,7 +587,7 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je suis** un manager
 - **Je vais sur** Tactique
 - **Je fais** : j'ouvre la page avant le premier match de la journée
-- **Je m'attends à** : en haut, le temps restant et l'heure exacte du premier match ; une fois la journée commencée, l'heure à laquelle ma tactique s'est verrouillée
+- **Je m'attends à** : en haut, sur une ligne discrète et sans cadre, le temps restant et l'heure exacte du premier match ; une fois la journée commencée, l'heure à laquelle ma tactique s'est verrouillée
 - **Test** : écran
 
 ### TAC-14 · Changer ma tactique jusqu'au bout
@@ -597,11 +597,18 @@ La ligne **Test** dit comment la spec est vérifiée :
 - **Je m'attends à** : je peux enregistrer à nouveau, autant de fois que je veux, jusqu'au premier match
 - **Test** : écran
 
-### TAC-15 · Heure française
-- **Je suis** un manager, même avec un téléphone réglé sur un autre pays
-- **Je vais sur** Tactique, puis Saison
-- **Je fais** : je regarde l'heure d'un match
-- **Je m'attends à** : c'est l'heure française, et Tactique l'écrit en toutes lettres (un match à 13 h à New York s'affiche à 19 h)
+### TAC-15 · Heures dans mon fuseau horaire
+- **Je suis** un manager, où que je sois dans le monde
+- **Je vais sur** Tactique, Free agency, puis Saison
+- **Je fais** : je regarde l'heure d'un match ou de l'attribution des offres
+- **Je m'attends à** : c'est l'heure de mon appareil (un match à 13 h à New York s'affiche à 19 h à Paris et à 3 h à Tokyo) ; dans Paramètres, je peux choisir New York ou Los Angeles à la place
+- **Test** : écran
+
+### TAC-16 · Bandeau pour valider ma tactique
+- **Je suis** un manager sur téléphone
+- **Je vais sur** Tactique
+- **Je fais** : je choisis mes titulaires et je fais défiler la page
+- **Je m'attends à** : un bandeau reste toujours en bas : nombre de titulaires choisis et « Valider ma tactique », puis « Validée ✓ », puis « Annuler » et « Valider » si je change quelque chose ; il disparaît quand la journée a commencé
 - **Test** : écran
 
 ## 11. Calcul des matchs

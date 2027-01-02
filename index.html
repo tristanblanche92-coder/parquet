@@ -506,6 +506,7 @@ button.sg-chip{appearance:none;min-height:26px;border:1px solid var(--accline);b
 @media(prefers-reduced-motion:no-preference){.pk-row{animation:pkIn .26s cubic-bezier(.2,.9,.3,1) backwards;animation-delay:calc(var(--i,0)*22ms)}@keyframes pkIn{from{opacity:0;transform:translateY(8px)}}}
 /* Rappel du 5 de départ : 2 arrières, 2 ailiers, 1 pivot, avec ce que l'équipe a déjà */
 .five{margin:0 0 14px;padding:14px 16px;border-radius:16px;border:2px solid var(--acc);background:var(--acc2);color:var(--ink)}.five>strong{display:block;font-size:16px;line-height:1.3}.five>p{margin:4px 0 0;font-size:14px;line-height:1.45}
+.five-l{margin:0 0 12px;font-size:14px;font-weight:600;line-height:1.4}
 .five-r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.five-p{padding:8px 4px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:center;min-width:0}.five-p b{display:block;font:700 19px/1.2 'Space Grotesk',sans-serif;white-space:nowrap}.five-p small{font-size:12.5px;color:var(--mut)}.five-p small{display:block}.five-p .plus{color:var(--acc);font-weight:600}.five-p.ok{border-color:var(--good)}.five-p.ok b{color:var(--good)}
 /* Récapitulatif d'un tour d'enchères : une carte par joueur, vert pour celui qui l'a eu, rouge pour les autres */
 .rr-card{display:grid;gap:12px}.rr-card .pk-btn{justify-content:center;min-height:46px}.rr-card .pk-btn::after{transform:rotate(-45deg);margin:0 0 0 2px}
@@ -652,23 +653,15 @@ dialog.mu-sheet{width:min(900px,96vw)}
 @keyframes thDraw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
 .th.flash{animation:thFlash 1.1s ease-out}
 @keyframes thFlash{0%{box-shadow:inset 0 0 0 1px var(--good),0 0 0 0 color-mix(in srgb,var(--good) 55%,transparent)}100%{box-shadow:inset 0 0 0 1px var(--line),0 0 0 22px transparent}}
-.th-cd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
-.th-cd.big{margin-top:14px;padding:14px;border:1px solid var(--accline);border-radius:16px;background:var(--acc2)}.th-cd.big>div:first-child{min-width:0;flex:1 1 200px}.th-cd-w{display:block;margin-top:6px;font-size:15px;line-height:1.35;color:var(--ink)}.th-cd-t{display:block;margin-top:4px;font-size:13px;line-height:1.4;color:var(--mut)}.th-cd.big .th-cd-l{color:var(--acc)}:root .th .th-cd.big .th-cd-w,:root .th .th-cd.big .th-cd-t{font-family:Inter,sans-serif!important;letter-spacing:normal;text-shadow:none}
-.th-cd-l{font:700 11px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
-.th-tiles{display:flex;gap:6px}
-.th-tile{display:flex;flex-direction:column;align-items:center;min-width:52px;padding:7px 6px 6px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
-.th-tile small{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
-.th-dg{display:block;font:800 22px/1.1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
-.th-dg.in{animation:thDg .45s cubic-bezier(.2,.9,.3,1)}
-@keyframes thDg{from{transform:translateY(-70%);opacity:0;filter:blur(3px)}to{transform:none;opacity:1;filter:none}}
+.th-cd{margin-top:12px;font-size:13.5px;line-height:1.45;color:var(--mut)}.th-cd p{margin:0}.th-cd b{color:var(--ink);font-weight:700}.th-cd-w{display:block}.th-cd-w::first-letter{text-transform:uppercase}.th-cd-t{display:block}.th-cd-t:empty{display:none}
 .th-live{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;padding:10px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 10%,transparent);color:inherit;font-weight:700;cursor:pointer;text-align:left}
 .th-live .th-live-go{margin-left:auto;color:var(--acc);font-size:13px;white-space:nowrap}
 .th-live:hover{border-color:var(--bad)}
 .th-savebar{margin:0 0 6px}.th-savebar[hidden]{display:none}
 .th-save{width:100%;min-height:50px;font-size:16px;background:linear-gradient(110deg,var(--acc) 35%,color-mix(in srgb,var(--acc) 45%,#fff) 50%,var(--acc) 65%);background-size:250% 100%;animation:thShine 2.6s linear infinite;box-shadow:0 10px 24px color-mix(in srgb,var(--acc) 35%,transparent)}
 @keyframes thShine{from{background-position:120% 0}to{background-position:-120% 0}}
-@media(max-width:520px){.th{padding:14px}.th-top{grid-template-columns:auto minmax(0,1fr)}.th-top .th-st{grid-column:1/-1;justify-self:start}.th-j{width:58px;height:66px}.th-j b{font-size:34px}.th-info h1{font-size:22px}.th-tiles{width:100%}.th-tile{flex:1;min-width:0}}
-@media(prefers-reduced-motion:reduce){.th::before,.th-save,.th-st.dirty i,.th-dg.in,.th-st.pop,.th.flash{animation:none}}
+@media(max-width:520px){.th{padding:14px}.th-top{grid-template-columns:auto minmax(0,1fr)}.th-top .th-st{grid-column:1/-1;justify-self:start}.th-j{width:58px;height:66px}.th-j b{font-size:34px}.th-info h1{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.th::before,.th-save,.th-st.dirty i,.th-st.pop,.th.flash{animation:none}}
 /* Tactique : match sur la carte du joueur */
 .slot-g{max-width:100%;display:flex;justify-content:center}.slot-g:empty{display:none}
 .sg-chip{display:inline-block;max-width:100%;padding:2px 7px;border-radius:999px;background:var(--acc2);color:var(--acc);font:700 10.5px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -814,13 +807,13 @@ dialog.mu-sheet{width:min(900px,96vw)}
 .fa-pl{gap:10px}.fa-pl-act{display:flex;align-items:center;gap:8px;flex:none}.fa-pl-act .pri{min-height:40px}
 .fa-offer{display:flex;align-items:center;gap:10px;padding:8px 0;flex-wrap:wrap}.fa-offer+.fa-offer{border-top:1px solid var(--line)}.fa-o-p{display:flex;align-items:center;gap:10px;flex:1;min-width:150px}.fa-o-p small{display:block;font-size:12px}
 @media(max-width:520px){.fa-hero{padding:14px}.fa-kpi{padding:8px 10px}.fa-kpi b{font-size:17px}.fa-pl{flex-wrap:wrap}.fa-pl-act{width:100%;justify-content:flex-end}}
-:root.no-motion .th::before,:root.no-motion .th-save,:root.no-motion .th-dg.in{animation:none}
+:root.no-motion .th::before,:root.no-motion .th-save{animation:none}
 .save-float{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:9;width:min(560px,calc(100% - 16px));display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:var(--card);border:1px solid var(--acc);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .save-float[hidden]{display:none}.save-float .sf-btns{display:flex;gap:6px;flex:none}
 @media(max-width:640px){.save-float{bottom:calc(84px + env(safe-area-inset-bottom))}}
 /* Argent restant, toujours à l'écran pendant qu'on fait ou modifie ses offres */
 .offer-bar .ob-t{display:flex;flex-direction:column;line-height:1.2;min-width:0}.offer-bar b{font:700 20px 'Space Grotesk',sans-serif;color:var(--acc)}.offer-bar small{font-size:12px;color:var(--mut)}.offer-bar.bad{border-color:var(--bad)}.offer-bar.bad b{color:var(--bad)}.offer-bar button{flex:none}
-.has-offer-bar{padding-bottom:84px}body:has(.offer-bar) .msg{bottom:calc(90px + env(safe-area-inset-bottom))}@media(max-width:640px){body:has(.offer-bar) .msg{bottom:calc(160px + env(safe-area-inset-bottom))}}
+.has-offer-bar{padding-bottom:84px}@media(min-width:641px){.tac-bar.calm{display:none}}@media(max-width:640px){.th-savebar{display:none}}body:has(.offer-bar) .msg{bottom:calc(90px + env(safe-area-inset-bottom))}@media(max-width:640px){body:has(.offer-bar) .msg{bottom:calc(160px + env(safe-area-inset-bottom))}}
 select.one-game:disabled{opacity:1;color:var(--ink);background:var(--acc2);border-color:var(--accline);font-weight:600;cursor:default}
 .one-note{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:var(--acc2);border:1px solid var(--accline)}.one-note.none{background:color-mix(in srgb,var(--bad) 8%,transparent);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}.one-ico{font-size:18px;line-height:1.2}
 table.hist td,table.hist th{font-size:13px;padding:6px 5px}table.hist td:nth-child(4){text-align:left;white-space:normal}table.hist th:nth-child(4){text-align:left}
@@ -2600,10 +2593,9 @@ function posCard(me,offers){const ids=rosterIds(me),miss=posMiss(ids),all=posMis
     h('p',{},!c?'C\x27est bon : tu as le minimum à chaque poste.':ca?'Il te manque encore '+posTxt(all)+(ca<c?', en comptant tes offres en cours':'')+'.':'Avec tes offres en cours, tu aurais le minimum à chaque poste.'),
     h('div',{class:'five-r'},Object.keys(posMin).map(k=>{const v=posMin[k]-miss[k],o=miss[k]-all[k];return h('div',{class:'five-p'+(miss[k]?'':' ok')},h('b',{class:'num'},v+' / '+posMin[k]),h('small',{},SLOT_LBL[k]+'s'),o>0?h('small',{class:'plus'},'+'+o+' en offre'):null)})),
     h('p',{class:'small'},'Ton 5 de départ : 2 arrières, 2 ailiers et 1 pivot. Le reste, c\x27est ton banc.'))}
-function fiveCard(me){const have=fiveHave(roster(me).map(p=>p.id)),need={};for(const s of SLOTS)need[s]=(need[s]||0)+1;const miss=Object.keys(need).filter(s=>have[s]<need[s]),pl2=(s,k)=>SLOT_LBL[s].toLowerCase()+(k>1?'s':'');
-  return h('section',{class:'five',role:'note'},h('strong',{},'Ton 5 de départ : 2 arrières, 2 ailiers et 1 pivot'),
-    h('p',{},miss.length?'Il te manque encore '+miss.map(s=>(need[s]-have[s])+' '+pl2(s,need[s]-have[s])).join(', ').replace(/, ([^,]*)$/,' et $1')+'.':'C\x27est bon : tu as les joueurs qu\x27il faut à chaque poste.'),
-    h('div',{class:'five-r'},Object.keys(need).map(s=>h('div',{class:'five-p'+(have[s]>=need[s]?' ok':'')},h('b',{class:'num'},have[s]+' / '+need[s]),h('small',{},SLOT_LBL[s]+(need[s]>1?'s':''))))))}
+/* Rappel discret quand l'effectif ne permet pas de remplir les 5 cases ; rien quand tout va bien */
+function fiveLine(me){const have=fiveHave(roster(me).map(p=>p.id)),need={};for(const s of SLOTS)need[s]=(need[s]||0)+1;const miss=Object.keys(need).filter(s=>have[s]<need[s]);
+  return miss.length?h('p',{class:'five-l',role:'note'},'Il te manque '+miss.map(s=>{const k=need[s]-have[s];return k+' '+SLOT_LBL[s].toLowerCase()+(k>1?'s':'')}).join(', ').replace(/, ([^,]*)$/,' et $1')+' pour ton 5 de départ.'):null}
 function vFirstFA(){const me=myTeam(),ro=roster(me),pay=payroll(me),bd=myBidDoc(),offers=bd?.offers||[],off=offers.reduce((s,o)=>s+n(o.a),0),fin=faDone(me),miss=Math.max(0,MIN_ROSTER-ro.length,posRule()?posCount(posMiss(rosterIds(me))):0),pre=!!S.cfg.open;
   const step=fin?4:!offers.length?1:!bd?.validated?2:3;
   const slots=Array.from({length:Math.max(MIN_ROSTER,ro.length)},(_,i)=>{const p=ro[i];return p?h('button',{type:'button',class:'ff-slot in','aria-label':p.name+', voir sa fiche',onclick:()=>openPlayer(p.id)},silhouette(p,40)):h('span',{class:'ff-slot','aria-hidden':'true'},String(i+1))});
@@ -2720,7 +2712,7 @@ function vContrats(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.
   else if(open&&!sb&&faOk(me))box.append(h('div',{class:'card'},h('strong',{},'Ton effectif est complet'),h('p',{class:'small',style:'margin:6px 0 10px'},'Tu peux continuer à enchérir ou terminer ta free agency : les '+(BUDGET-pay)+' M$ restants te serviront à faire des offres pendant la saison.'+(offers.length?' Tes offres en cours seront retirées.':'')),
     h('button',{type:'button',class:'sec',onclick:async()=>{if(offers.length&&!await setOffers([]))return;setFaDone(me,true)}},'Terminer ma free agency')));
   /* Pendant la saison : le fonctionnement en 3 étapes (inspiré des « Steps » de 21st.dev) */
-  box.append(sb?h('div',{class:'fa-steps',role:'list','aria-label':'Comment ça marche'},[['1','Offre secrète','Au moins la cote du joueur.'],['2','Attribution à 8 h','Le lendemain matin, heure de Paris.'],['3','La plus haute gagne','À égalité, la première envoyée.']].map(([k,t,d])=>h('div',{class:'fa-step',role:'listitem'},h('b',{},k),h('span',{},h('strong',{},t),h('small',{},d)))))
+  box.append(sb?h('div',{class:'fa-steps',role:'list','aria-label':'Comment ça marche'},[['1','Offre secrète','Au moins la cote du joueur.'],['2','Attribution à '+hourTxt(nextEight()),'Une fois par jour. La date est écrite sous ton offre.'],['3','La plus haute gagne','À égalité, la première envoyée.']].map(([k,t,d])=>h('div',{class:'fa-step',role:'listitem'},h('b',{},k),h('span',{},h('strong',{},t),h('small',{},d)))))
     :first?'':bidsBoard(me,open));
   /* Pendant la saison (sb), les offres sont validées d'office : elles partent toutes à l'attribution de 8 h */
   function setOffers(o){setBidsOk(me,sb);return save(db.doc('bids/'+myKey()),{team:me,offers:o,validated:sb,at:Date.now(),...(bd?.pre?.length?{pre:bd.pre}:{})},o.length?(sb?'Offre enregistrée, réponse '+dueLabel(dueAt(o[o.length-1].t||Date.now())):'Offre enregistrée, pense à valider'):'Offres retirées')}
@@ -2743,7 +2735,7 @@ function vContrats(){const me=myTeam(),pay=payroll(me),bd=myBidDoc(),offers=bd?.
       :h('button',{type:'button',class:'pri',style:'width:100%;margin-top:10px',onclick:submit},okLabel),
     sb||val?null:h('p',{class:'small muted',style:'margin:8px 0 0'},'Change les montants ici, puis valide : tout est enregistré d\x27un coup. Tes offres ne comptent pour le tour que si tu les valides.')));
   /* En saison, le rappel ne revient que s'il manque un poste (après une coupe, un trade) */
-  if(!first&&Object.values(fiveHave(roster(me).map(p=>p.id))).reduce((a,b)=>a+b,0)<SLOTS.length)box.append(fiveCard(me));
+  if(!first&&Object.values(fiveHave(roster(me).map(p=>p.id))).reduce((a,b)=>a+b,0)<SLOTS.length)box.append(fiveLine(me));
   if(!first&&S.rounds.length)box.append(recapCard(me));
   const q=h('input',{type:'search',placeholder:'Chercher un joueur ou une équipe (ex. LAL)…','aria-label':'Chercher un joueur'}),list=h('div',{}),cnt=h('p',{class:'fa-count small muted'});
   const fold=x=>(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -2810,14 +2802,13 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
   const dShort=d=>new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
   const stEl=h('span',{class:'th-st'});const hero=h('section',{class:'th'});
   /* Échéance en clair, avec le match qui ouvre la journée */
-  const g0=fg0&&(S.season?.[fg0.d]||[]).find(g=>tipMin(g.t)===fg0.m),lockTxt=lockAt?new Date(lockAt).toLocaleString('fr-FR',{timeZone:'Europe/Paris',weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+', heure française':'',g0Txt=g0?' ('+ab(g0.v)+' @ '+ab(g0.h)+')':'';
+  const g0=fg0&&(S.season?.[fg0.d]||[]).find(g=>tipMin(g.t)===fg0.m),lockTxt=lockAt?dayHour(lockAt):'',g0Txt=g0?' ('+ab(g0.v)+' @ '+ab(g0.h)+')':'';
   const cdNote=h('span',{class:'th-cd-t'});
-  const setSt=(st,pop)=>{hero.dataset.st=st;cdNote.textContent=st==='ok'?'Ta tactique est enregistrée : tu peux encore la changer jusque-là.':st==='dirty'?'Tu as des modifications à enregistrer avant la fin.':'Enregistre ta tactique avant la fin. Tu pourras encore la changer jusque-là.';stEl.className='th-st '+st+(pop?' pop':'');
-    stEl.replaceChildren(...(st==='ok'?[h('span',{class:'th-ck','aria-hidden':'true',innerHTML:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg>'}),'Prête']:st==='dirty'?[h('i',{'aria-hidden':'true'}),'À enregistrer']:st==='lock'?['Verrouillée']:[h('i',{'aria-hidden':'true'}),'À faire']))};
-  const tiles=[['j','jours'],['h','h'],['m','min'],['s','s']].map(([k,l])=>{const v=h('b',{class:'th-dg'},'00');return{k,v,el:h('span',{class:'th-tile'},v,h('small',{},l))}});
+  const setSt=(st,pop)=>{hero.dataset.st=st;cdNote.textContent=st==='ok'?'Tu peux encore changer ta tactique jusque-là.':'';stEl.className='th-st '+st+(pop?' pop':'');
+    stEl.replaceChildren(...(st==='ok'?[h('span',{class:'th-ck','aria-hidden':'true',innerHTML:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg>'}),'Prête']:st==='dirty'?[h('i',{'aria-hidden':'true'}),'À valider']:st==='lock'?['Verrouillée']:[h('i',{'aria-hidden':'true'}),'À faire']))};
+  const left=h('b',{class:'num'});
   const tick=()=>{if(!hero.isConnected&&hero.dataset.on){clearInterval(cdT);return}hero.dataset.on=1;let r=Math.max(0,Math.floor((lockAt-Date.now())/1000));
-    const val={j:Math.floor(r/86400),h:Math.floor(r%86400/3600),m:Math.floor(r%3600/60),s:r%60};
-    for(const t of tiles){const x=String(val[t.k]).padStart(2,'0');if(t.v.textContent!==x){t.v.textContent=x;t.v.classList.remove('in');void t.v.offsetWidth;t.v.classList.add('in')}}
+    const d=Math.floor(r/86400),H=Math.floor(r%86400/3600),m=Math.floor(r%3600/60);left.textContent=d?d+' j '+H+' h '+m+' min':H?H+' h '+m+' min':m+' min '+r%60+' s';
     if(!r&&!began){clearInterval(cdT);setTimeout(render,1500)}};
   const cdT=lockAt&&!began?setInterval(tick,1000):0;
   const liveJ=(()=>{const cj=cur();if(cj===j||!jStarted(cj))return null;const m=sched(cj).find(x=>x.includes(me));
@@ -2844,8 +2835,7 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
       h('div',{class:'th-j','aria-label':'Journée '+j},h('small',{},'Journée'),h('b',{},String(j))),
       h('div',{class:'th-info'},h('h1',{},'Tactique'),h('p',{class:'th-dates'},wdH.length?dShort(wdH[0])+' → '+dShort(wdH[wdH.length-1]):(j%2?'Lundi → mercredi':'Jeudi → dimanche')),h('p',{class:'th-sub'},'5 titulaires marquent')),
       stEl),
-    !lockAt?null:h('div',{class:'th-cd big'},h('div',{},h('span',{class:'th-cd-l'},began?'Tactique verrouillée':'La journée '+j+' commence dans'),h('strong',{class:'th-cd-w'},began?'La journée a commencé '+lockTxt+g0Txt+'.':lockTxt[0].toUpperCase()+lockTxt.slice(1)+g0Txt),began?h('span',{class:'th-cd-t'},'Dès le premier match, plus personne ne peut changer sa tactique.'):cdNote),
-      began?null:h('div',{class:'th-tiles',role:'timer','aria-label':'Temps restant'},...tiles.map(t=>t.el))),
+    !lockAt?null:h('div',{class:'th-cd'},h('p',{},...(began?['La journée a commencé '+lockTxt+g0Txt+'. Plus personne ne peut changer sa tactique.']:[h('span',{role:'timer'},'Commence dans ',left),h('span',{class:'th-cd-w'},lockTxt+g0Txt)])),began?null:cdNote),
     oppEl,
     liveJ].filter(Boolean));
   setSt(began?'lock':cd?.j?.[j]?'ok':'todo');if(cdT)tick();
@@ -2901,7 +2891,7 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
   ch.forEach((x,i)=>x.addEventListener('change',()=>{if(st[i].value)S.cu.ch[st[i].value]=x.value;drawMatchLine(i)}));
   /* Un seul bouton « Enregistrer la tactique » : enregistre tout (titulaires, matchs, banc, remplacements, bonus). On peut revalider autant qu'on veut jusqu'au premier match de la journée. */
   const valBox=h('div',{class:'th-savebar'});
-  const cpL=h('div',{class:'cp-col'}),cpR=h('div',{class:'cp-col'});box.append(valBox,h('div',{class:'cp-grid'},cpL,cpR));cpL.append(h('h2',{},'Titulaires'),fiveCard(me),h('p',{class:'small muted'},'Un joueur à double poste peut aller dans les deux cases.'),
+  const cpL=h('div',{class:'cp-col'}),cpR=h('div',{class:'cp-col'});box.append(valBox,h('div',{class:'cp-grid'},cpL,cpR));cpL.append(...[h('h2',{},'Titulaires'),h('p',{class:'small muted'},'2 arrières, 2 ailiers et 1 pivot. Un joueur à double poste peut aller dans les deux cases.'),fiveLine(me)].filter(Boolean),
     court);
   st.forEach((s,i)=>{drawSlot(i);drawChoice(i);s.addEventListener('change',()=>{S.cu.st[i]=s.value;drawSlot(i);drawChoice(i)})});
   /* Banc sans ordre : un titulaire qui ne joue pas est remplacé par le remplaçant du même poste qui a le meilleur score */
@@ -2967,16 +2957,16 @@ function vCompo(){const me=myTeam(),j=tacJ(),ro=roster(me);const cd=myCompoDoc()
   /* Empreinte de la tactique : toute modification à l'écran (même un remplacement à moitié rempli) la change */
   const rowSig=s=>[s.o||'',s.s||'pts',n(s.v),s.i||''];
   const sig=(x,raw)=>x?JSON.stringify([x.st||[],[...(x.bench||[])].sort(),(raw||x.subs||[]).filter(s=>s.o||s.i||n(s.v)>0).map(rowSig),Object.keys(x.choice||{}).sort().map(k=>[k,x.choice[k]]),x.bonus||'',x.bp||'']):'';
-  const fg=firstGame(windowDates(j));const dl=fg?nyToDate(fg.d,fg.m).toLocaleString('fr-FR',{timeZone:'Europe/Paris',weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
-  /* Barre flottante en bas de l'écran dès qu'il y a des modifications non enregistrées, visible où qu'on soit dans la page */
-  const floatBar=h('div',{class:'save-float',hidden:true});box.append(floatBar);
+  /* Bandeau du bas pour valider : permanent sur téléphone, seulement avec des modifications non validées (sans .calm) sur grand écran */
+  const floatBar=h('div',{class:'save-float offer-bar tac-bar',role:'status',hidden:true});box.append(floatBar);if(!lk)box.classList.add('has-offer-bar');
   function drawVal(){if(lk){valBox.replaceChildren();valBox.hidden=true;floatBar.hidden=true;return}
     const dirty=!savedC||sig(curC(),subs.map(rowVal))!==sig(savedC);
     /* Plus de texte d'état : le statut vit dans l'en-tête ; ici, seulement le bouton quand il y a quelque chose à enregistrer */
     if(!stEl.classList.contains('pop'))setSt(dirty?(savedC?'dirty':'todo'):'ok');valBox.hidden=!dirty;
-    valBox.replaceChildren(dirty?h('button',{type:'button',class:'pri th-save',onclick:doVal},h('span',{},'Enregistrer la tactique')):'');
-    floatBar.hidden=!(dirty&&savedC);
-    floatBar.replaceChildren(h('span',{},h('strong',{},'Modifications non enregistrées')),h('span',{class:'sf-btns'},h('button',{type:'button',class:'sec',onclick:()=>{S.cu=null;render()}},'Annuler'),h('button',{type:'button',class:'pri',onclick:doVal},'Enregistrer')))}
+    valBox.replaceChildren(dirty?h('button',{type:'button',class:'pri th-save',onclick:doVal},h('span',{},'Valider ma tactique')):'');
+    const mod=dirty&&!!savedC,k=st.filter(x=>x.value).length;floatBar.hidden=false;floatBar.classList.toggle('calm',!mod);
+    floatBar.replaceChildren(h('span',{class:'ob-t'},h('b',{},mod?'Modifiée':dirty?k+' / 5':'Validée ✓'),h('small',{},mod?'pas encore validée':dirty?'titulaire'+(k>1?'s':'')+' choisi'+(k>1?'s':''):'modifiable jusqu\x27au début')),
+      h('span',{class:'sf-btns'},mod?h('button',{type:'button',class:'sec',onclick:()=>{S.cu=null;render()}},'Annuler'):null,dirty?h('button',{type:'button',class:'pri',onclick:doVal},mod?'Valider':'Valider ma tactique'):null))}
   async function doVal(){if(jStarted(j))return toast('La journée a commencé : tactique verrouillée');
     const x=curC(),ids=x.st;if(ids.some(v=>!v)||new Set(ids).size<5)return toast('Choisis tes 5 titulaires');
     const half=subs.map(rowVal).findIndex(r=>!rowFull(r)&&(r.o||r.i||r.v));if(half>=0)return toast('Remplacement '+(half+1)+' à compléter (titulaire, seuil et remplaçant) ou à vider');
@@ -3140,11 +3130,14 @@ function countUpD(el,from,to,delay,dur){const reduce=matchMedia('(prefers-reduce
 const NBA_AB={BRK:'BKN',CHO:'CHA',PHO:'PHX'};const ab=t=>NBA_AB[t]||t;
 const NBA_COL={ATL:['#C8102E','#FDB927'],BOS:['#007A33','#BA9653'],BRK:['#000000','#A1A1A4'],CHO:['#1D1160','#00788C'],CHI:['#CE1141','#000000'],CLE:['#860038','#FDBB30'],DAL:['#00538C','#B8C4CA'],DEN:['#0E2240','#FEC524'],DET:['#C8102E','#1D42BA'],GSW:['#1D428A','#FFC72C'],HOU:['#CE1141','#C4CED4'],IND:['#002D62','#FDBB30'],LAC:['#C8102E','#1D428A'],LAL:['#552583','#FDB927'],MEM:['#5D76A9','#12173F'],MIA:['#98002E','#F9A01B'],MIL:['#00471B','#EEE1C6'],MIN:['#0C2340','#78BE20'],NOP:['#0C2340','#C8102E'],NYK:['#006BB6','#F58426'],OKC:['#007AC1','#EF3B24'],ORL:['#0077C0','#C4CED4'],PHI:['#006BB6','#ED174C'],PHO:['#1D1160','#E56020'],POR:['#E03A3E','#000000'],SAC:['#5A2D81','#63727A'],SAS:['#000000','#C4CED4'],TOR:['#CE1141','#000000'],UTA:['#002B5C','#F9A01B'],WAS:['#002B5C','#E31837']};
 function tBadge(t,sz){const c=NBA_COL[t]||['#5B5F66','#A9ADB4'];const z=sz||40;return h('span',{class:'tbadge','aria-hidden':'true',style:'width:'+z+'px;height:'+z+'px;background:'+c[0]+';box-shadow:inset 0 0 0 3px '+c[1]+';font-size:'+Math.round(z*.3)+'px'},ab(t))}
-/* Heure du match : donnée en heure de New York (ET), affichée à l'heure française (ou New York / Los Angeles, au choix dans les paramètres), quel que soit le fuseau du téléphone */
-function tipoff(d,t){const m=/^(\d+):(\d+)([ap])/.exec(t||'');if(!m)return'';let hh=n(m[1])%12+(m[3]==='p'?12:0);const [y,mo,da]=d.split('-').map(Number);
-  if(PREFS.tz==='ny')return{time:String(hh).padStart(2,'0')+':'+m[2]+' NY',next:false};
+/* Heures : celles de l'appareil (fuseau de l'utilisateur), ou New York / Los Angeles au choix dans les paramètres */
+const tzOpt=()=>PREFS.tz==='ny'?{timeZone:'America/New_York'}:PREFS.tz==='la'?{timeZone:'America/Los_Angeles'}:{};
+const tzTag=()=>PREFS.tz==='ny'?' NY':PREFS.tz==='la'?' LA':'';
+const dayHour=t=>new Date(t).toLocaleString('fr-FR',{...tzOpt(),weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+tzTag();
+/* Heure d'un match, donnée en heure de New York (ET) ; next : il tombe le lendemain de sa date officielle */
+function tipoff(d,t){const m=/^(\d+):(\d+)([ap])/.exec(t||'');if(!m)return'';const hh=n(m[1])%12+(m[3]==='p'?12:0);const [y,mo,da]=d.split('-').map(Number);
   const guess=Date.UTC(y,mo-1,da,hh+5,n(m[2]));const ny=new Date(new Date(guess).toLocaleString('en-US',{timeZone:'America/New_York'}));const want=new Date(y,mo-1,da,hh,n(m[2]));
-  const real=new Date(guess+(want-ny));if(PREFS.tz==='la'){const o={timeZone:'America/Los_Angeles'};return{time:real.toLocaleTimeString('fr-FR',{...o,hour:'2-digit',minute:'2-digit'})+' LA',next:n(real.toLocaleDateString('en-US',{...o,day:'numeric'}))!==da}}const o={timeZone:'Europe/Paris'};return{time:real.toLocaleTimeString('fr-FR',{...o,hour:'2-digit',minute:'2-digit'}),next:n(real.toLocaleDateString('en-US',{...o,day:'numeric'}))!==da}}
+  const real=new Date(guess+(want-ny)),o=tzOpt();return{time:real.toLocaleTimeString('fr-FR',{...o,hour:'2-digit',minute:'2-digit'})+tzTag(),next:n(real.toLocaleDateString('en-US',{...o,day:'numeric'}))!==da}}
 const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const BOX=['id','name','min','pts','reb','ast','stl','blk','fgm','fga','tp','tov','pf'];
 const boxObj=a=>Object.fromEntries(BOX.map((k,i)=>[k,a[i]]));
@@ -3480,7 +3473,7 @@ function vSocial(){const groups=chatGroups();
 function vRules(){const T=(head,rows)=>h('div',{class:'scroll'},h('table',{},h('thead',{},h('tr',{},head.map(x=>h('th',{scope:'col'},x)))),h('tbody',{},rows.map(r=>h('tr',{},r.map(x=>h('td',{},x)))))));
   const root=h('div',{class:'rules'},pageHero('Règles du jeu','regles','Free agency, compo, barème, bonus : tout ce qui fait gagner un match.','Le règlement'),
     h('div',{class:'card'},h('p',{style:'margin:0'},'Chaque manager compose une équipe de vrais joueurs de basket avec 165 M$ de salaires. Deux fois par semaine, les équipes s\'affrontent : le score d\'une équipe est la somme des performances réelles de ses 5 titulaires. Le meilleur bilan remporte la saison.')),
-    h('h2',{},'Free agency'),h('ul',{},h('li',{},'Plafond de 165 M$, 10 joueurs minimum et 17 joueurs maximum par équipe.'),h('li',{},h('strong',{},'Minimum par poste : '+posTxt(posMin)+'.'),' Tu ne peux pas terminer ta première free agency sans eux : garde toujours de quoi les recruter. Un joueur à double poste ne compte que pour un seul poste.'),h('li',{},'Un joueur « Open to work » est un joueur indésirable, dont son manager veut se séparer : c\x27est le moment de proposer un trade.'),h('li',{},h('strong',{},'Luxury tax : '+LUX_LINE+' M$.'),' Les enchères s\x27arrêtent à '+BUDGET+' M$, mais un trade peut faire monter une équipe plus haut. Au-dessus de '+LUX_LINE+' M$ de salaires, elle perd '+LUX_MALUS+' pts à chaque match, tant qu\x27elle y reste.'),h('li',{},'Tes offres ne comptent pour un tour que si tu les valides avec « Valider mes offres ». Tu peux les modifier jusqu\'à la clôture du tour.'),h('li',{},'Dès 10 joueurs, tu peux choisir « Terminer ma free agency » : l\'argent restant est gardé pour recruter des agents libres pendant la saison. Les compos ouvrent quand toutes les équipes ont terminé.'),h('li',{},'La cote d\'un joueur est son prix plancher : 0,032 × (score moyen)², entre 1 et 40 M$. Le score moyen est calculé match par match avec le barème, sur la saison en cours. Moins de 5 matchs joués cette saison : on prend la saison passée, et une blessure fait baisser la cote beaucoup plus vite.'),h('li',{},h('strong',{},'Blessé, avec moins de 5 matchs cette saison :'),' rien ne change pour une semaine d\x27absence ou moins. Ensuite, la cote est divisée par 2 toutes les 2 semaines d\x27absence. Un joueur à 30 M$ vaut au plus 15 M$ s\x27il manque 3 semaines, 8 M$ pour 5 semaines et 2 M$ pour 9 semaines. S\x27il ne revient pas avant la fin de la ligue : 1 M$.'),h('li',{},'Enchères à l\'aveugle : la plus grosse offre l\'emporte, à égalité la première envoyée. Les tours s\'enchaînent jusqu\'à 10 joueurs par équipe.'),h('li',{},'Un joueur n\'appartient qu\'à une équipe. En saison : trades entre managers et '+MAX_CUTS+' coupes au maximum.'),h('li',{},'Agents libres en saison : même principe d\x27enchère à l\x27aveugle, avec l\x27argent qu\x27il te reste (au moins la cote du joueur). Une offre faite un jour est tranchée le lendemain à 8 h, heure de Paris : la plus haute gagne, à égalité la première envoyée. Tu peux la modifier ou la retirer jusque-là.'),h('li',{},h('strong',{},'Trades : '),'chaque équipe donne au moins un joueur, et le trade est conclu dès que les deux managers acceptent, sans validation du commissaire. Une équipe qui reste sous '+BUDGET+' M$ après le trade peut recevoir ce qu\x27elle veut. Au-dessus, ce qu\x27elle reçoit dépend de ce qu\x27elle donne (tableau ci-dessous).'),h('li',{},'Joueurs coupés : impossible pendant la première free agency. Une fois toutes les équipes faites, tu peux couper '+MAX_CUTS+' joueurs au maximum par saison. Tu récupères tout de suite la cote actuelle du joueur coupé, et non le salaire auquel tu l\'as acheté : s\'il a pris de la valeur tu gagnes de la marge, s\'il en a perdu la différence reste comptée dans ta masse salariale. Le joueur redevient libre et tu peux enchérir sur un autre joueur disponible. Un joueur coupé ne revient pas.')),
+    h('h2',{},'Free agency'),h('ul',{},h('li',{},'Plafond de 165 M$, 10 joueurs minimum et 17 joueurs maximum par équipe.'),h('li',{},h('strong',{},'Minimum par poste : '+posTxt(posMin)+'.'),' Tu ne peux pas terminer ta première free agency sans eux : garde toujours de quoi les recruter. Un joueur à double poste ne compte que pour un seul poste.'),h('li',{},'Un joueur « Open to work » est un joueur indésirable, dont son manager veut se séparer : c\x27est le moment de proposer un trade.'),h('li',{},h('strong',{},'Luxury tax : '+LUX_LINE+' M$.'),' Les enchères s\x27arrêtent à '+BUDGET+' M$, mais un trade peut faire monter une équipe plus haut. Au-dessus de '+LUX_LINE+' M$ de salaires, elle perd '+LUX_MALUS+' pts à chaque match, tant qu\x27elle y reste.'),h('li',{},'Tes offres ne comptent pour un tour que si tu les valides avec « Valider mes offres ». Tu peux les modifier jusqu\'à la clôture du tour.'),h('li',{},'Dès 10 joueurs, tu peux choisir « Terminer ma free agency » : l\'argent restant est gardé pour recruter des agents libres pendant la saison. Les compos ouvrent quand toutes les équipes ont terminé.'),h('li',{},'La cote d\'un joueur est son prix plancher : 0,032 × (score moyen)², entre 1 et 40 M$. Le score moyen est calculé match par match avec le barème, sur la saison en cours. Moins de 5 matchs joués cette saison : on prend la saison passée, et une blessure fait baisser la cote beaucoup plus vite.'),h('li',{},h('strong',{},'Blessé, avec moins de 5 matchs cette saison :'),' rien ne change pour une semaine d\x27absence ou moins. Ensuite, la cote est divisée par 2 toutes les 2 semaines d\x27absence. Un joueur à 30 M$ vaut au plus 15 M$ s\x27il manque 3 semaines, 8 M$ pour 5 semaines et 2 M$ pour 9 semaines. S\x27il ne revient pas avant la fin de la ligue : 1 M$.'),h('li',{},'Enchères à l\'aveugle : la plus grosse offre l\'emporte, à égalité la première envoyée. Les tours s\'enchaînent jusqu\'à 10 joueurs par équipe.'),h('li',{},'Un joueur n\'appartient qu\'à une équipe. En saison : trades entre managers et '+MAX_CUTS+' coupes au maximum.'),h('li',{},'Agents libres en saison : même principe d\x27enchère à l\x27aveugle, avec l\x27argent qu\x27il te reste (au moins la cote du joueur). Les offres sont tranchées une fois par jour, à '+hourTxt(nextEight())+' (la date exacte est écrite sous ton offre) : la plus haute gagne, à égalité la première envoyée. Tu peux la modifier ou la retirer jusque-là.'),h('li',{},h('strong',{},'Trades : '),'chaque équipe donne au moins un joueur, et le trade est conclu dès que les deux managers acceptent, sans validation du commissaire. Une équipe qui reste sous '+BUDGET+' M$ après le trade peut recevoir ce qu\x27elle veut. Au-dessus, ce qu\x27elle reçoit dépend de ce qu\x27elle donne (tableau ci-dessous).'),h('li',{},'Joueurs coupés : impossible pendant la première free agency. Une fois toutes les équipes faites, tu peux couper '+MAX_CUTS+' joueurs au maximum par saison. Tu récupères tout de suite la cote actuelle du joueur coupé, et non le salaire auquel tu l\'as acheté : s\'il a pris de la valeur tu gagnes de la marge, s\'il en a perdu la différence reste comptée dans ta masse salariale. Le joueur redevient libre et tu peux enchérir sur un autre joueur disponible. Un joueur coupé ne revient pas.')),
     T(['Trade : salaires donnés','Salaires reçus, au plus'],[['Jusqu\x27à 8,85 M$','le double + 0,25 M$'],['De 8,85 à 35,4 M$','+ '+fmt(TR.buffer)+' M$'],['Plus de 35,4 M$','125 % + 0,25 M$'],['Si l\x27équipe finit au-dessus de '+TR.hardLine+' M$','pas plus que les salaires donnés']]),
     T(['Rookies : rang à la draft','Cote'],[['1er choix','15 M$'],['2 à 4','12 M$'],['5 à 10','7 M$'],['11 à 20','4 M$'],['21 à 30','2 M$'],['2nd tour, non draftés','1 M$']]),
     h('h2',{},'Calendrier'),h('p',{},'Journée impaire : matchs du lundi au mercredi. Journée paire : du jeudi au dimanche. Un seul match compte par joueur et par journée : tu choisis lequel, sinon c\'est le premier. La compo est figée au premier match de la fenêtre.'),
@@ -3561,7 +3554,9 @@ const parisParts=t=>{const o={};for(const x of new Intl.DateTimeFormat('en-CA',{
 /* Lendemain 8 h à Paris pour une offre faite à l'instant t (heure d'été / d'hiver gérées) */
 function dueAt(t){const p=parisParts(t);const g=Date.UTC(+p.year,+p.month-1,+p.day+1,8,0);const q=parisParts(g);return g-(Date.UTC(+q.year,+q.month-1,+q.day,+q.hour,+q.minute)-g)}
 const nextEight=()=>{const a=dueAt(Date.now()-864e5);return a>Date.now()?a:dueAt(Date.now())};
-const dueLabel=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Paris'})+' à 8 h';
+/* L'attribution a lieu à 8 h à Paris ; elle est affichée à l'heure de l'utilisateur */
+const hourTxt=t=>{const p=new Intl.DateTimeFormat('en-GB',{...tzOpt(),hour:'numeric',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t)),g=k=>n(p.find(x=>x.type===k).value);return g('hour')+' h'+(g('minute')?' '+String(g('minute')).padStart(2,'0'):'')+tzTag()};
+const dueLabel=t=>new Date(t).toLocaleDateString('fr-FR',{...tzOpt(),weekday:'long',day:'numeric',month:'long'})+' à '+hourTxt(t);
 const dueOffer=o=>dueAt(n(o.t))<=Date.now();
 const roundReady=()=>seasonBids()?S.bids.some(b=>b.validated&&(b.offers||[]).some(dueOffer))
   :!!S.cfg?.mercatoOpen&&teams().length>0&&teams().every(t=>teamReadyFA(t.k))&&(S.bids.some(b=>b.validated&&(b.offers||[]).length)||teams().some(t=>bidsOk(t.k)));
@@ -3696,7 +3691,7 @@ function openSettings(){document.querySelector('dialog.settings')?.remove();cons
         sw('Vibration au toucher','Petit retour sur téléphone quand tu changes d\'onglet',PREFS.haptic,v=>setPref('haptic',v))),
       sec('Jeu',
         setRow('Page d\'ouverture','Ce qui s\'affiche quand tu ouvres Parquet',seg([['recap','Mon Parquet'],['saison','Saison'],['regles','Règles']],PREFS.start,v=>setPref('start',v),'Page d\'ouverture')),
-        setRow('Heure des matchs',null,seg([['local','France'],['ny','New York'],['la','Los Angeles']],PREFS.tz,v=>{setPref('tz',v);render()},'Heure des matchs')),
+        setRow('Heure des matchs',null,seg([['local','Auto'],['ny','New York'],['la','Los Angeles']],PREFS.tz,v=>{setPref('tz',v);render()},'Heure des matchs')),
         sw('Animation de fin de tour','Le récap animé après chaque tour d\'enchères',PREFS.reveal,v=>setPref('reveal',v))),
       sec('Compte',...acct),
       sec('Données',

@@ -120,9 +120,9 @@ const T = {
   },
 
   async 'OUV-07'(p) {
-    const five = () => p.js('const e=document.querySelector(".five");return e&&[e.querySelector("strong").textContent,e.querySelector("p").textContent,...[...e.querySelectorAll(".five-p b")].map(b=>b.textContent)]'), T5 = 'Ton 5 de départ : 2 arrières, 2 ailiers et 1 pivot', OK5 = [T5, 'C\'est bon : tu as les joueurs qu\'il faut à chaque poste.', '2 / 2', '2 / 2', '1 / 1'];
-    await p.open(league({ season: true }), 'compo'); p.eq('Tactique', await five(), OK5); await p.go(FA); p.eq('en saison, équipe complète : pas de rappel', await five(), null);
-    await p.open(league({ season: true, rosters: { ...ROSTER, A: ROSTER.A.filter((x) => x[0] !== 'C') } }), FA); p.eq('en saison, sans pivot', (await five())[1], 'Il te manque encore 1 pivot.');
+    const line = () => p.js('return[document.querySelector(".five-l")?.textContent??null,!!document.querySelector(".five")]'), NOC = { ...ROSTER, A: [...ROSTER.A.filter((x) => x[0] !== 'C'), 'G17', 'F17'] }, M = ['Il te manque 1 pivot pour ton 5 de départ.', false];
+    await p.open(league({ season: true }), 'compo'); p.eq('Tactique, équipe complète : aucun rappel', await line(), [null, false]); p.ok('la règle en petit', await p.has('2 arrières, 2 ailiers et 1 pivot.')); await p.go(FA); p.eq('Free agency, équipe complète : aucun rappel', await line(), [null, false]);
+    await p.open(league({ season: true, rosters: NOC }), FA); p.eq('Free agency, sans pivot', await line(), M); await p.go('compo'); p.eq('Tactique, sans pivot', await line(), M);
   },
 
   async 'OUV-08'(p) {
@@ -283,17 +283,17 @@ const T = {
     p.eq('plus de proposition', (await p.db())['trades/' + ME].list, []);
   },
 
-  async 'TAC-01'(p) { await p.open(league({ season: true }), 'compo'); await p.five(); await p.click('Enregistrer la tactique'); p.eq('titulaires', await p.compo('st'), FIVE); await p.reload('compo'); p.eq('après rechargement', await p.starters(), FIVE); },
-  async 'TAC-02'(p) { await p.open(league({ season: true }), 'compo'); await p.five(['G1', 'G2', 'F1', 'F2', '']); await p.click('Enregistrer la tactique'); await p.toast('Choisis tes 5 titulaires'); p.eq('rien d\'enregistré', (await p.db())['compos/' + ME], undefined); },
+  async 'TAC-01'(p) { await p.open(league({ season: true }), 'compo'); await p.five(); await p.click('Valider ma tactique'); p.eq('titulaires', await p.compo('st'), FIVE); await p.reload('compo'); p.eq('après rechargement', await p.starters(), FIVE); },
+  async 'TAC-02'(p) { await p.open(league({ season: true }), 'compo'); await p.five(['G1', 'G2', 'F1', 'F2', '']); await p.click('Valider ma tactique'); await p.toast('Choisis tes 5 titulaires'); p.eq('rien d\'enregistré', (await p.db())['compos/' + ME], undefined); },
   async 'TAC-03'(p) {
-    await p.open(league({ season: true, ...tactic() }), 'compo'); await p.five(['G3', 'G2', 'F1', 'F2', 'C1']); await p.until('!document.querySelector(".save-float").hidden', 'la barre du bas');
-    await p.click('Enregistrer', '.save-float'); await wait(300); p.eq('titulaires', await p.compo('st'), ['G3', 'G2', 'F1', 'F2', 'C1']);
+    await p.open(league({ season: true, ...tactic() }), 'compo'); await p.five(['G3', 'G2', 'F1', 'F2', 'C1']); await p.until('!document.querySelector(".tac-bar").classList.contains("calm")', 'la barre du bas');
+    await p.click('Valider', '.save-float'); await wait(300); p.eq('titulaires', await p.compo('st'), ['G3', 'G2', 'F1', 'F2', 'C1']);
   },
-  async 'TAC-04'(p) { await p.open(league({ season: true, ...tactic() }), 'compo'); await p.five(['G3', 'G2', 'F1', 'F2', 'C1']); await p.until('!document.querySelector(".save-float").hidden', 'la barre du bas'); await p.click('Annuler', '.save-float'); await wait(300); p.eq('titulaires à l\'écran', await p.starters(), FIVE); p.eq('titulaires enregistrés', await p.compo('st'), FIVE); },
-  async 'TAC-05'(p) { await p.open(league({ season: true }), 'compo'); await p.five(); await p.js('const s=document.querySelector("select[aria-label=Bonus]"),b=[...document.querySelectorAll(".bcard")][1];b.click()'); await p.click('Enregistrer la tactique'); p.ok('bonus de la ligue', ['Wilt Chamberlain', 'Euro Step'].includes(await p.compo('bonus'))); },
+  async 'TAC-04'(p) { await p.open(league({ season: true, ...tactic() }), 'compo'); await p.five(['G3', 'G2', 'F1', 'F2', 'C1']); await p.until('!document.querySelector(".tac-bar").classList.contains("calm")', 'la barre du bas'); await p.click('Annuler', '.save-float'); await wait(300); p.eq('titulaires à l\'écran', await p.starters(), FIVE); p.eq('titulaires enregistrés', await p.compo('st'), FIVE); },
+  async 'TAC-05'(p) { await p.open(league({ season: true }), 'compo'); await p.five(); await p.js('const s=document.querySelector("select[aria-label=Bonus]"),b=[...document.querySelectorAll(".bcard")][1];b.click()'); await p.click('Valider ma tactique'); p.ok('bonus de la ligue', ['Wilt Chamberlain', 'Euro Step'].includes(await p.compo('bonus'))); },
   async 'TAC-06'(p) {
     await p.open(league({ season: true }), 'compo'); await p.five(); await p.js('document.querySelector(".ss-add").click()'); await p.choose('.ss-card:not([hidden]) select[aria-label="Titulaire concerné"]', 'G1');
-    await p.click('Enregistrer la tactique'); await p.toast('Remplacement 1 à compléter'); p.eq('rien d\'enregistré', (await p.db())['compos/' + ME], undefined);
+    await p.click('Valider ma tactique'); await p.toast('Remplacement 1 à compléter'); p.eq('rien d\'enregistré', (await p.db())['compos/' + ME], undefined);
   },
   async 'TAC-07'(p) { await p.open(league({ season: true, rosters: { ...ROSTER, A: ROSTER.A.slice(0, 7) } }), 'compo'); p.ok('message', await p.has('Tu n\'as pas le nombre de joueurs requis')); p.eq('aucun titulaire à choisir', await p.js('return document.querySelectorAll(".court select").length'), 0); },
   async 'TAC-08'(p) {
@@ -302,21 +302,30 @@ const T = {
   },
 
   async 'TAC-13'(p) {
-    await p.open(league({ season: true }), 'compo'); const cd = () => p.js('const e=document.querySelector(".th-cd");return[e.querySelector(".th-cd-l").textContent,e.querySelector(".th-cd-w").textContent,e.querySelectorAll(".th-dg").length]');
-    p.eq('à venir', await cd(), ['La journée 1 commence dans', 'Mardi 6 janvier à 01:00, heure française', 4]); const sec = () => p.js('return document.querySelectorAll(".th-dg")[3].textContent'), a = await sec(); await wait(1300); p.ok('il avance', a !== await sec());
+    await p.open(league({ season: true }), 'compo'); const cd = () => p.js('return document.querySelector(".th-cd p").textContent'), a = await cd();
+    p.ok('temps restant et heure : ' + a, /^Commence dans \d+ j \d+ h \d+ minmardi 6 janvier à 01:00/.test(a));
+    p.eq('sans cadre ni fond', await p.js('const c=getComputedStyle(document.querySelector(".th-cd"));return[c.borderTopWidth,c.backgroundColor]'), ['0px', 'rgba(0, 0, 0, 0)']);
     p.ok('au-dessus de l\'adversaire', await p.js('return document.querySelector(".th-cd").getBoundingClientRect().bottom<=document.querySelector(".th-opp").getBoundingClientRect().top')); p.eq('dépassement', await p.over(), 0);
-    const l = league({ season: true }); l['league/config'].start = '2026-01-05'; await p.open(l, 'compo'); const x = await cd(); p.eq('commencée', [x[0], /^La journée a commencé .+ à \d\d:\d\d/.test(x[1]), x[2]], ['Tactique verrouillée', true, 0]);
+    const l = league({ season: true }); l['league/config'].start = '2026-01-05'; await p.open(l, 'compo'); p.ok('commencée', /^La journée a commencé .+ à \d\d:\d\d.*Plus personne ne peut changer sa tactique\.$/.test(await cd())); p.eq('plus de bandeau', await p.js('return document.querySelector(".tac-bar").hidden'), true);
   },
   async 'TAC-14'(p) {
     await p.open(league({ season: true, ...tactic() }), 'compo');
-    for (const g of ['G3', 'G4']) { await p.five([g, 'G2', 'F1', 'F2', 'C1']); await p.until('!document.querySelector(".save-float").hidden', 'la barre du bas'); await p.click('Enregistrer', '.save-float'); await wait(300); p.eq('enregistrée avec ' + g, (await p.compo('st'))[0], g); await p.until('document.querySelector(".th-cd-t").textContent.includes("tu peux encore la changer jusque-là")', 'le message « tu peux encore la changer »'); }
+    for (const g of ['G3', 'G4']) { await p.five([g, 'G2', 'F1', 'F2', 'C1']); await p.until('!document.querySelector(".tac-bar").classList.contains("calm")', 'la barre du bas'); await p.click('Valider', '.save-float'); await wait(300); p.eq('enregistrée avec ' + g, (await p.compo('st'))[0], g); await p.until('document.querySelector(".th-cd-t").textContent.includes("Tu peux encore changer ta tactique jusque-là")', 'le message « tu peux encore la changer »'); }
   },
 
   async 'TAC-15'(p) {
-    for (const z of ['America/New_York', 'Asia/Tokyo', 'Europe/Paris']) {
-      await p.tz(z); await p.open(league({ season: true }), 'compo'); p.eq('Tactique, téléphone à ' + z, await p.js('return document.querySelector(".th-cd-w").textContent'), 'Mardi 6 janvier à 01:00, heure française');
-      p.eq('matchs, téléphone à ' + z, await p.js('return[tipoff("2026-12-31","1:00p"),tipoff("2026-12-31","8:00p"),tipoff("2027-03-20","7:00p")].map(x=>[x.time,x.next])'), [['19:00', false], ['02:00', true], ['00:00', true]]);
+    for (const [z, d, t, due] of [['America/New_York', 'lundi 5 janvier à 19:00', [['13:00', false], ['20:00', false], ['19:00', false]], '2 h'], ['Asia/Tokyo', 'mardi 6 janvier à 09:00', [['03:00', true], ['10:00', true], ['08:00', true]], '16 h'], ['Europe/Paris', 'mardi 6 janvier à 01:00', [['19:00', false], ['02:00', true], ['00:00', true]], '8 h']]) {
+      await p.tz(z); await p.open(league({ season: true }), 'compo'); p.ok('Tactique à ' + z, (await p.js('return document.querySelector(".th-cd-w").textContent')).startsWith(d)); p.eq('aucun pays cité', await p.has('heure française'), false);
+      p.eq('matchs à ' + z, await p.js('return[tipoff("2026-12-31","1:00p"),tipoff("2026-12-31","8:00p"),tipoff("2027-03-20","7:00p")].map(x=>[x.time,x.next])'), t);
+      await p.go(FA); p.ok('attribution des offres à ' + z, await p.has('Attribution à ' + due));
     }
+  },
+
+  async 'TAC-16'(p) {
+    const bar = () => p.js('const e=document.querySelector(".tac-bar"),r=e.getBoundingClientRect();return[e.querySelector("b").textContent,[...e.querySelectorAll("button")].map(b=>b.textContent),r.height>0&&r.top>=0&&r.bottom<=innerHeight]');
+    await p.open(league({ season: true }), 'compo'); await p.five(['G1', 'G2', 'F1', 'F2', '']); await p.until('document.querySelector(".tac-bar b").textContent==="4 / 5"', 'le compte des titulaires'); p.eq('à faire', await bar(), ['4 / 5', ['Valider ma tactique'], true]);
+    await p.js('scrollTo(0,document.body.scrollHeight)'); await wait(100); p.eq('toujours là en bas de page', (await bar())[2], true); await p.five(); await p.click('Valider ma tactique', '.tac-bar'); await p.until('document.querySelector(".tac-bar b").textContent==="Validée ✓"', 'la validation'); p.eq('validée', await bar(), ['Validée ✓', [], true]);
+    await p.five(['G3', 'G2', 'F1', 'F2', 'C1']); await p.until('!document.querySelector(".tac-bar").classList.contains("calm")', 'la modification'); p.eq('modifiée', await bar(), ['Modifiée', ['Annuler', 'Valider'], true]); p.eq('dépassement', await p.over(), 0);
   },
 
   async 'TAC-10'(p) {
@@ -324,16 +333,16 @@ const T = {
     p.eq('joueurs du poste', await p.js('return[...document.querySelectorAll("dialog.pick .pk-row strong")].map(x=>x.textContent.split(" ")[0])'), ['Arrière', 'Arrière', 'Arrière', 'Arrière']); p.eq('dépassement', await p.over(), 0);
     for (const x of ['Arrière Num02', 'Arrière Num01', 'Ailier Num03', 'Ailier Num01', 'Pivot Num02']) await p.row(x);
     await p.until('!document.querySelector("dialog.pick")', 'la fermeture du panneau'); p.eq('mon cinq', await p.starters(), ['G2', 'G1', 'F3', 'F1', 'C2']);
-    await p.click('Enregistrer la tactique'); p.eq('enregistré', await p.compo('st'), ['G2', 'G1', 'F3', 'F1', 'C2']);
+    await p.click('Valider ma tactique'); p.eq('enregistré', await p.compo('st'), ['G2', 'G1', 'F3', 'F1', 'C2']);
   },
   async 'TAC-11'(p) { await p.open(league({ season: true, ...tactic() }), 'compo'); await p.js('document.querySelector(".slot-tap").click()'); await p.row('Arrière Num02'); await p.until('!document.querySelector("dialog.pick")', 'la fermeture du panneau'); p.eq('places échangées', await p.starters(), ['G2', 'G1', 'F1', 'F2', 'C1']); },
   async 'TAC-12'(p) {
     const native = () => p.js('return[...document.querySelectorAll("#app select")].filter(x=>x.offsetParent).map(x=>x.getAttribute("aria-label"))');
     await p.open(league({ season: true, ...tactic() }), 'compo'); await p.js('document.querySelector(".ss-add").click();[...document.querySelectorAll(".bcard")].slice(1).forEach(b=>b.click())'); p.eq('listes du téléphone', await native(), []);
     const pk = async (t, name) => { await p.js('[...document.querySelectorAll(".pk-btn")].find(b=>b.offsetParent&&b.getAttribute("aria-label").startsWith(' + Q(t) + ')).click()'); await p.row(name); await p.until('!document.querySelector("dialog.pick")', 'la fermeture du panneau'); };
-    await pk('Titulaire concerné', 'Arrière Num01'); await pk('Remplaçant', 'Arrière Num03'); await p.fill('.ss-card:not([hidden]) input', 15); await p.click('Enregistrer', '.save-float');
+    await pk('Titulaire concerné', 'Arrière Num01'); await pk('Remplaçant', 'Arrière Num03'); await p.fill('.ss-card:not([hidden]) input', 15); await p.click('Valider', '.save-float');
     p.eq('remplacement enregistré', await p.compo('subs'), [{ o: 'G1', s: 'pts', v: 15, i: 'G3' }]);
-    await p.js('document.querySelector(".slot-g.multi button").click()'); await p.row('LAL vs DAL'); await p.until('!document.querySelector("dialog.pick")', 'la fermeture du panneau'); await p.click('Enregistrer', '.save-float');
+    await p.js('document.querySelector(".slot-g.multi button").click()'); await p.row('LAL vs DAL'); await p.until('!document.querySelector("dialog.pick")', 'la fermeture du panneau'); await p.click('Valider', '.save-float');
     p.eq('match choisi (le deuxième)', (await p.compo('choice')).G1, '2099-01-07'); p.eq('listes du téléphone, à la fin', await native(), []);
   },
 
